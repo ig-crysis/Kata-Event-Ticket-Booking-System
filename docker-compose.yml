@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: tickets_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tickets}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tickets}
+      POSTGRES_DB: tickets_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - tickets_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tickets} -d tickets_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db_test:
+    image: postgres:16
+    container_name: tickets_db_test
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tickets}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tickets}
+      POSTGRES_DB: tickets_test
+    ports:
+      - "5433:5432"
+    # No volume: throwaway database for integration tests.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tickets} -d tickets_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tickets_dev_data:
