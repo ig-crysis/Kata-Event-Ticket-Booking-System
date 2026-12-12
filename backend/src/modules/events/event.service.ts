@@ -13,7 +13,10 @@ import { InvalidFieldsError } from '../../errors/AppError';
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
 export interface UpdateEventInput extends EventChanges {
-  /** The seats that the admin saw. Needed to change seatsAvailable, otherwise ignored. */
+  /**
+   * The seats that the admin saw. When given, seatsAvailable only changes if it is still this number,
+   * so an old form cannot undo new bookings. Ignored when seatsAvailable is not changed.
+   */
   expectedSeatsAvailable?: number;
 }
 
