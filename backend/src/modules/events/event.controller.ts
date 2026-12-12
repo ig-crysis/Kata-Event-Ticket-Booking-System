@@ -11,4 +11,8 @@ export class EventController {
     const input = parseBody(createEventSchema, req.body);
     res.status(201).json(await this.events.create(input));
   };
+
+  getById = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.events.getById(String(req.params.id)));
+  };
 }

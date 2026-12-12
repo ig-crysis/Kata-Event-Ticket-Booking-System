@@ -48,4 +48,20 @@ describe('EventService', () => {
       await expect(events.create({ ...jazzNight, startsAt })).resolves.toMatchObject({ startsAt });
     });
   });
+
+  describe('getById', () => {
+    it('returns the event', async () => {
+      const created = await events.create(jazzNight);
+
+      await expect(events.getById(created.id)).resolves.toEqual(created);
+    });
+
+    it('fails with 404 for an unknown id', async () => {
+      await expect(events.getById('event-99')).rejects.toMatchObject({
+        statusCode: 404,
+        code: 'NOT_FOUND',
+        message: 'Event not found',
+      });
+    });
+  });
 });

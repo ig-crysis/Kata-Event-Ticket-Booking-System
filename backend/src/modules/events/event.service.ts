@@ -22,6 +22,10 @@ export class EventService {
     });
   }
 
+  async getById(_id: string): Promise<Event> {
+    throw new Error('Not implemented');
+  }
+
   private assertStartsInFuture(startsAt: Date): void {
     if (startsAt <= this.clock.now()) {
       throw new ValidationError('Some fields are not valid', {
