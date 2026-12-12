@@ -3,15 +3,49 @@ export interface AppErrorOptions {
   details?: unknown[];
 }
 
-// Stubs: status codes and error codes are not implemented yet.
+/** An expected failure that the API reports to the client. */
 export class AppError extends Error {
-  constructor(message: string, _options: AppErrorOptions = {}) {
+  readonly details?: unknown[];
+  readonly code: string;
+
+  constructor(
+    message: string,
+    readonly statusCode: number,
+    defaultCode: string,
+    { code = defaultCode, details }: AppErrorOptions = {},
+  ) {
     super(message);
+    this.code = code;
+    this.details = details;
   }
 }
 
-export class ValidationError extends AppError {}
-export class UnauthorizedError extends AppError {}
-export class ForbiddenError extends AppError {}
-export class NotFoundError extends AppError {}
-export class ConflictError extends AppError {}
+export class ValidationError extends AppError {
+  constructor(message: string, options?: AppErrorOptions) {
+    super(message, 400, 'VALIDATION_ERROR', options);
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message: string, options?: AppErrorOptions) {
+    super(message, 401, 'UNAUTHORIZED', options);
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message: string, options?: AppErrorOptions) {
+    super(message, 403, 'FORBIDDEN', options);
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message: string, options?: AppErrorOptions) {
+    super(message, 404, 'NOT_FOUND', options);
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string, options?: AppErrorOptions) {
+    super(message, 409, 'CONFLICT', options);
+  }
+}
