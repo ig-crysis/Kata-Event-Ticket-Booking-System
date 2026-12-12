@@ -53,9 +53,10 @@ export class PrismaEventRepository implements EventRepository {
     return rows.map(toEvent);
   }
 
-  async update(id: string, changes: EventChanges): Promise<Event | null> {
+  async update(id: string, changes: EventChanges, expectedSeats?: number): Promise<Event | null> {
     try {
-      return toEvent(await this.prisma.event.update({ where: { id }, data: changes }));
+      const where = { id, seatsAvailable: expectedSeats };
+      return toEvent(await this.prisma.event.update({ where, data: changes }));
     } catch (error) {
       if (isMissingRecord(error)) return null;
       if (isUniqueViolation(error)) throw new EventCodeTakenError();

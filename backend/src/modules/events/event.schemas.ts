@@ -51,8 +51,21 @@ export const createEventSchema = z.object({
     .optional(),
 });
 
-/** Every field is optional; a field that is sent follows the same rules as on creation. */
-export const updateEventSchema = createEventSchema.partial();
+/**
+ * Every field is optional; a field that is sent follows the same rules as on creation.
+ * Changing the seats also needs the number the admin saw, because users may be booking.
+ */
+export const updateEventSchema = createEventSchema
+  .partial()
+  .extend({ expectedSeatsAvailable: createEventSchema.shape.seatsAvailable.optional() })
+  .refine(
+    ({ seatsAvailable, expectedSeatsAvailable }) =>
+      seatsAvailable === undefined || expectedSeatsAvailable !== undefined,
+    {
+      path: ['expectedSeatsAvailable'],
+      error: 'Send the current number of seats too, so that new bookings are not overwritten',
+    },
+  );
 
 const ADD_SEATS_RULE = 'Seats must be a whole number of 1 or more';
 
