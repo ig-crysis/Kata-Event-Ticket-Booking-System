@@ -135,4 +135,14 @@ describe('EventService', () => {
       await expect(events.listUpcoming()).resolves.toEqual([]);
     });
   });
+
+  describe('search', () => {
+    it('passes the filters on together with the current time', async () => {
+      const find = jest.spyOn(repository, 'findStartingAfter');
+
+      await events.search({ category: 'CONCERT', maxPrice: 500 });
+
+      expect(find).toHaveBeenCalledWith(clock.now(), { category: 'CONCERT', maxPrice: 500 });
+    });
+  });
 });

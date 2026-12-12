@@ -2,7 +2,12 @@ import type { Clock } from '../../domain/clock';
 import type { Event } from '../../domain/event';
 import { normaliseEventCode } from '../../domain/eventCode';
 import { EventNotFoundError } from '../../domain/eventNotFoundError';
-import type { EventChanges, EventRepository, NewEvent } from '../../domain/eventRepository';
+import type {
+  EventChanges,
+  EventFilters,
+  EventRepository,
+  NewEvent,
+} from '../../domain/eventRepository';
 import { ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
@@ -33,6 +38,10 @@ export class EventService {
 
   listUpcoming(): Promise<Event[]> {
     return this.events.findStartingAfter(this.clock.now());
+  }
+
+  async search(_filters: EventFilters): Promise<Event[]> {
+    throw new Error('Not implemented');
   }
 
   async update(id: string, changes: UpdateEventInput): Promise<Event> {

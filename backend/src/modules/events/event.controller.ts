@@ -31,4 +31,8 @@ export class EventController {
   list = async (_req: Request, res: Response): Promise<void> => {
     res.json(await this.events.listUpcoming());
   };
+
+  search = async (_req: Request, res: Response): Promise<void> => {
+    res.json(await this.events.search({}));
+  };
 }

@@ -12,6 +12,7 @@ export function eventRoutes(eventService: EventService, tokens: TokenService): R
   router.use(authenticate(tokens));
   router.post('/', requireAdmin, controller.create);
   router.get('/', controller.list);
+  router.get('/search', controller.search); // Before /:id, or "search" would be read as an id.
   router.get('/:id', controller.getById);
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.delete);

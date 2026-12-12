@@ -1,9 +1,21 @@
-import type { Event } from './event';
+import type { Event, EventCategory } from './event';
 
 export type NewEvent = Omit<Event, 'id'>;
 
 /** Fields that are missing or undefined keep their value. */
 export type EventChanges = Partial<NewEvent>;
+
+/** An event must match every filter that is given. Text filters match part of the text, in any case. */
+export interface EventFilters {
+  /** The name must contain each of these. */
+  nameContains?: string[];
+  venueContains?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
 
 export interface EventRepository {
   create(event: NewEvent): Promise<Event>;
