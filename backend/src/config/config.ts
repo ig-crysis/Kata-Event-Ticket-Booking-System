@@ -27,6 +27,18 @@ export interface AdminConfig {
   password: string;
 }
 
-export function loadAdminConfig(_env: NodeJS.ProcessEnv): AdminConfig {
-  throw new Error('Not implemented');
+const adminEnvSchema = z.object({
+  ADMIN_NAME: z.string().trim().min(1),
+  ADMIN_EMAIL: z.string().trim().pipe(z.email()),
+  ADMIN_PASSWORD: z.string().min(8),
+});
+
+export function loadAdminConfig(env: NodeJS.ProcessEnv): AdminConfig {
+  const result = adminEnvSchema.safeParse(env);
+  if (!result.success) {
+    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
+  }
+
+  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = result.data;
+  return { name: ADMIN_NAME, email: ADMIN_EMAIL, password: ADMIN_PASSWORD };
 }
