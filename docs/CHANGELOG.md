@@ -212,3 +212,32 @@ Reproduced by a failing test first:
 - A total price that does not fit gives 409 and a sum of seats that does not fit gives 409; nothing changes.
 - A started event is reported as started, even when it is also sold out.
 - Seats can still be added to an event that has started, because the specification does not forbid it.
+
+## Phase 6: My bookings and cancellation
+
+### Added
+- Users see their own bookings, newest first, each with its event and whether it can be cancelled.
+- Users cancel their own bookings until the event starts. The tickets go back to the event.
+- Error codes: `NOT_BOOKING_OWNER` and `BOOKING_ALREADY_CANCELLED`.
+
+### Fixed
+Reproduced by a failing test first:
+- Parallel cancellations of one booking returned its seats more than once.
+
+### Endpoints
+- `GET /api/bookings/me` (logged in)
+- `POST /api/bookings/:id/cancel` (logged in, owner only)
+
+### Main files
+- `backend/src/modules/bookings/`, `backend/src/domain/bookingRepository.ts`, `backend/src/domain/bookingErrors.ts`
+
+### Decisions
+- **Seats return once:** the status changes with one conditional update (confirmed and not started), and the
+  number of changed rows decides. The seats are returned in the same transaction.
+- The checks run in this order: unknown booking, not the owner, already cancelled, event started.
+- An admin cannot cancel someone else's booking.
+- The event in the list is shown as it is now, so its price can differ from the price that was paid.
+  `totalPrice` is always the amount that was booked.
+- If the event cannot hold the returned seats (more than 2147483647), the cancellation gets 409
+  `TOO_MANY_SEATS` and the booking stays confirmed.
+- The list has no pagination, like the event list.

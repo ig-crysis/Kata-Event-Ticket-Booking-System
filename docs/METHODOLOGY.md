@@ -48,7 +48,7 @@ Scopes follow the build plan in [`BUILD_PROMPTS.md`](BUILD_PROMPTS.md).
 | 3     | Event management (admin CRUD)                                   | Unit / API                      | Done        |
 | 4     | Event listing and search                                        | Unit / API                      | Done        |
 | 5     | Booking and seat management                                     | Unit / API                      | Done        |
-| 6     | My bookings and cancellation                                    | Unit / API                      | Pending     |
+| 6     | My bookings and cancellation                                    | Unit / API                      | Done        |
 | 7     | Backend hardening and test report                               | Unit / API                      | Pending     |
 | 8     | Frontend foundation and Selenium harness                        | Unit (Vitest/RTL) / UI-Selenium | Pending     |
 | 9     | Live deployment (Neon, Render, Vercel)                          | Unit / API / UI-Selenium smoke  | Pending     |

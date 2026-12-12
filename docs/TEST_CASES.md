@@ -179,3 +179,30 @@ TC-EVT-18 no longer covers `seatsAvailable`; see TC-SEAT-08 to TC-SEAT-11.
 | TC-EVT-31 | Delete an event with only cancelled bookings | API | Two cancelled bookings | `DELETE /api/events/:id` | 204; event and bookings are gone | Pass |
 | TC-EVT-32 | Other events keep their bookings | API | Two events, one with a cancelled booking | Delete the other event | The booking remains | Pass |
 | TC-EVT-33 | Book during a deletion | API | Ten events | Book and delete at the same time | Either 201 and 409, or 404 and 204; a booking is never lost | Pass |
+
+## Phase 6: My bookings and cancellation
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-MYB-01 | No bookings | API | Logged in | `GET /api/bookings/me` | 200 `[]` | Pass |
+| TC-MYB-02 | Booking with its event | API | One booking | `GET /api/bookings/me` | The booking, `canCancel` true, and the event's id, code, name, venue, category, start and price | Pass |
+| TC-MYB-03 | Paid total after a price change | API | Booked 2 at 100, the price is now 300 | `GET /api/bookings/me` | `totalPrice` 200, event price 300 | Pass |
+| TC-MYB-04 | Order and contents | API | Confirmed, cancelled and past bookings | `GET /api/bookings/me` | All of them, newest first; `canCancel` is true only for the confirmed booking of a future event | Pass |
+| TC-MYB-05 | Only my own bookings | API | Two users with bookings, an admin without | `GET /api/bookings/me` as a user and as the admin | Each sees only their own; the admin gets `[]` | Pass |
+| TC-MYB-06 | Login required | API | None | `GET /api/bookings/me` without a token | 401 | Pass |
+| TC-MYB-07 | `canCancel` follows the clock | Unit | A confirmed booking | List 1 ms before the start and at the start | true, then false | Pass |
+| TC-MYB-08 | `canCancel` of a cancelled booking | Unit | A cancelled booking | List | false | Pass |
+| TC-CANCEL-01 | Cancel a booking | API + Unit | 3 of 10 seats booked | `POST /api/bookings/:id/cancel` | 200, `CANCELLED` with `cancelledAt`; 10 seats again | Pass |
+| TC-CANCEL-02 | Other bookings stay | API | Two bookings of one event | Cancel the first | The second stays confirmed and keeps its seats | Pass |
+| TC-CANCEL-03 | Returned seats can be booked | API | Sold-out event | Cancel, then book as another user | 201 | Pass |
+| TC-CANCEL-04 | Not the owner | API + Unit | A booking of someone else | Cancel as a USER and as an ADMIN | 403 `NOT_BOOKING_OWNER`; nothing changes | Pass |
+| TC-CANCEL-05 | Cancel twice | API | A cancelled booking | `POST /api/bookings/:id/cancel` | 409 `BOOKING_ALREADY_CANCELLED`; seats are not returned again | Pass |
+| TC-CANCEL-06 | Started event | API + Unit | Start in the past, and exactly now | `POST /api/bookings/:id/cancel` | 409 `EVENT_ALREADY_STARTED`; nothing changes | Pass |
+| TC-CANCEL-07 | Possible until the start | Unit | Fixed clock | Cancel 1 ms before the start and at the start | Cancelled, then refused | Pass |
+| TC-CANCEL-08 | Cancelled and started | Unit | Both are true | `POST /api/bookings/:id/cancel` | `BOOKING_ALREADY_CANCELLED` | Pass |
+| TC-CANCEL-09 | Unknown or malformed id | API + Unit | None | `POST /api/bookings/:id/cancel` | 404, 400 | Pass |
+| TC-CANCEL-10 | Login required | API | None | `POST /api/bookings/:id/cancel` without a token | 401 | Pass |
+| TC-CANCEL-11 | Seats that no longer fit | API | The event has the maximum number of seats | `POST /api/bookings/:id/cancel` | 409 `TOO_MANY_SEATS`; the booking stays confirmed | Pass |
+| TC-CANCEL-12 | Parallel cancellations of one booking | API | 3 of 10 seats booked | 2 and 10 cancellations at once | One 200, the others 409; 10 seats | Pass |
+| TC-CANCEL-13 | Cancel and book at the same time | API | 10 bookings, 10 free seats | 10 cancellations and 10 bookings at once | All succeed, 10 seats left | Pass |
+| TC-CANCEL-14 | The event starts during the request | Integration (database) + Unit | A confirmed booking | The conditional update runs after the start, or finds the booking changed | Nothing changes; the rules are checked again | Pass |

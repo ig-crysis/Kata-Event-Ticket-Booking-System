@@ -120,3 +120,25 @@ Notes:
   without login.
 - In one local run the file `registerValidation.test.ts` was also reported as "failed to run". The same
   happened once in Phase 3. It did not come back in four more runs and the cause is unknown.
+
+## Phase 6: My bookings and cancellation
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total  | Passed  | Failed | Skipped |
+|-------------|--------|---------|--------|---------|
+| Unit        | 83     | 83      | 0      | 0       |
+| Integration | 259    | 259     | 0      | 0       |
+| **All**     | **342**| **342** | **0**  | **0**   |
+
+Totals cover the whole suite, including earlier phases.
+
+Coverage: 99.07% statements, 96.12% branches, 100% functions, 99.2% lines. The booking module is at 100%.
+
+Notes:
+- The first cancellation read the booking before writing it. In the parallel test 10 cancellations of one
+  3-ticket booking left 31 seats instead of 10. The conditional update fixed it.
+- Probes that are not part of the suite: 1000 cancellations at once for 500 bookings gave 500 successes
+  and 500 times 409, with every seat returned once. Cancelling a booking while its event was being deleted,
+  40 times, always gave a valid result. No request answered 500.
