@@ -64,8 +64,7 @@ export class BookingService {
     if (booking.event.startsAt <= now) throw new EventAlreadyStartedError();
 
     const cancelled = await this.bookings.cancel(bookingId, now);
-    if (!cancelled) throw new Error('Not implemented');
-    return cancelled;
+    return cancelled ?? this.cancel({ userId, bookingId }); // It changed meanwhile: check again.
   }
 
   private async reasonForRefusal(

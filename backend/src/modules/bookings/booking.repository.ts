@@ -88,19 +88,26 @@ export class PrismaBookingRepository implements BookingRepository {
     return row && toBookingWithEvent(row);
   }
 
-  async cancel(id: string, cancelledAt: Date): Promise<Booking> {
+  /**
+   * Changes the status in one conditional UPDATE. Parallel cancellations of the same booking wait
+   * for each other there, and only the first one still finds it confirmed.
+   */
+  async cancel(id: string, cancelledAt: Date): Promise<Booking | null> {
     const row = await this.prisma.$transaction(async (tx) => {
-      const booking = await tx.booking.update({
-        where: { id },
+      const changed = await tx.booking.updateMany({
+        where: { id, status: 'CONFIRMED', event: { startsAt: { gt: cancelledAt } } },
         data: { status: 'CANCELLED', cancelledAt },
       });
-      const { count } = await tx.event.updateMany({
+      if (changed.count === 0) return null;
+
+      const booking = await tx.booking.findUniqueOrThrow({ where: { id } });
+      const returned = await tx.event.updateMany({
         where: { id: booking.eventId, seatsAvailable: { lte: MAX_SEATS - booking.tickets } },
         data: { seatsAvailable: { increment: booking.tickets } },
       });
-      if (count === 0) throw new TooManySeatsError(); // Rolls back.
+      if (returned.count === 0) throw new TooManySeatsError(); // Rolls back.
       return booking;
     }, TRANSACTION_LIMITS);
-    return toBooking(row);
+    return row && toBooking(row);
   }
 }
