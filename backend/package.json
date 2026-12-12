@@ -21,6 +21,7 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:test": "tsx tests/helpers/runTestMigrations.ts",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:demo": "tsx prisma/seedDemo.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
