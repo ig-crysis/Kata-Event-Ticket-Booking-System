@@ -4,6 +4,7 @@ import type { PasswordHasher } from '../../domain/passwordHasher';
 import type { TokenService } from '../../domain/tokenService';
 import type { PublicUser } from '../../domain/user';
 import type { UserRepository } from '../../domain/userRepository';
+import { UnauthorizedError } from '../../errors/AppError';
 
 export interface RegisterInput {
   name: string;
@@ -19,6 +20,8 @@ export interface AuthResult {
 }
 
 export class AuthService {
+  private decoyHash?: Promise<string>;
+
   constructor(
     private readonly users: UserRepository,
     private readonly hasher: PasswordHasher,
@@ -45,7 +48,24 @@ export class AuthService {
     };
   }
 
-  async login(_input: LoginInput): Promise<AuthResult> {
-    throw new Error('Not implemented');
+  async login({ email, password }: LoginInput): Promise<AuthResult> {
+    const user = await this.users.findByEmail(normaliseEmail(email));
+    // Compare against a decoy for unknown emails, so both failures take equally long.
+    const hash = user?.passwordHash ?? (await this.getDecoyHash());
+    const passwordMatches = await this.hasher.matches(password, hash);
+
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError('Invalid email or password', { code: 'INVALID_CREDENTIALS' });
+    }
+
+    return {
+      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      token: this.tokens.issue({ userId: user.id, role: user.role }),
+    };
+  }
+
+  private getDecoyHash(): Promise<string> {
+    this.decoyHash ??= this.hasher.hash('decoy-password');
+    return this.decoyHash;
   }
 }
