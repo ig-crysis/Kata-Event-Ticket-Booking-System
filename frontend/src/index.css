@@ -1,1 +1,83 @@
 @import 'tailwindcss';
+
+/*
+  Tearline looks like printed tickets: cobalt ink, marigold highlights, and coloured ticket stock.
+  The notched ticket with its tear line is the one decorative shape. Everything else stays plain.
+*/
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-poster: 'Big Shoulders', 'Arial Narrow', sans-serif;
+
+  --color-ink: #14224f;
+  --color-ink-soft: #4a5680;
+  --color-cobalt: #1c3fb7;
+  --color-cobalt-deep: #152f8a;
+  --color-marigold: #ffc42e;
+  --color-marigold-deep: #f2ae00;
+  --color-serial: #b81f3a;
+  --color-serial-deep: #951730;
+  --color-paper: #e9eef8;
+  --color-sheet: #ffffff;
+  --color-line: #c3cde4;
+  --color-field: #6f7ca6;
+
+  /* Ticket stock: one colour for each event category. */
+  --color-stock-concert: #ffc9da;
+  --color-stock-conference: #bfe0ff;
+  --color-stock-sports: #bdeccb;
+  --color-stock-theatre: #dccbff;
+  --color-stock-other: #ffe3a8;
+
+  --radius-control: 0.375rem;
+  --radius-sheet: 0.625rem;
+  --shadow-float: 0 1rem 2.5rem -0.75rem rgb(20 34 79 / 0.45);
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-poster font-extrabold text-balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* On cobalt a cobalt focus ring cannot be seen. */
+@utility on-cobalt {
+  & :focus-visible {
+    outline-color: var(--color-marigold);
+  }
+}
+
+/* Half circles cut out of the top and bottom edge, where the stub is torn off. */
+@utility ticket-notches {
+  --notch: 0.625rem;
+  --tear: calc(100% - var(--stub, 7rem));
+  mask:
+    radial-gradient(circle var(--notch) at var(--tear) 0, transparent 98%, #000) top / 100% 51%
+      no-repeat,
+    radial-gradient(circle var(--notch) at var(--tear) 100%, transparent 98%, #000) bottom / 100%
+      51% no-repeat;
+}
