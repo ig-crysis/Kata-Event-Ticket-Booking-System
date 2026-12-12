@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { eventCategories, MAX_SEATS } from '../../domain/event';
-import { isStorableText } from '../../lib/storableText';
+import { requiredText, text } from '../../lib/textSchemas';
 
 export const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
 
@@ -9,14 +9,6 @@ const CODE_RULE = 'Code must be 3 to 20 letters, digits or hyphens';
 const START_RULE = 'Start must be an ISO 8601 date and time';
 export const CATEGORY_RULE = `Category must be one of ${eventCategories.join(', ')}`;
 const SEATS_RULE = 'Seats must be a whole number of 0 or more';
-
-const requiredText = (label: string, maxLength: number) =>
-  z
-    .string({ error: `${label} is required` })
-    .trim()
-    .min(1, `${label} is required`)
-    .max(maxLength, `${label} is too long`)
-    .refine(isStorableText, `${label} contains an invalid character`);
 
 const hasAtMostTwoDecimals = (price: number) => /^-?\d+(\.\d{1,2})?$/.test(String(price));
 
@@ -41,11 +33,7 @@ export const createEventSchema = z.object({
     .max(MAX_PRICE, 'Price is too high')
     .refine(hasAtMostTwoDecimals, 'Price can have at most 2 decimals'),
   seatsAvailable: z.int({ error: SEATS_RULE }).min(0, SEATS_RULE).max(MAX_SEATS, 'Too many seats'),
-  description: z
-    .string({ error: 'Description must be text' })
-    .trim()
-    .max(2000, 'Description is too long')
-    .refine(isStorableText, 'Description contains an invalid character')
+  description: text('Description', 2000, 'Description must be text')
     .transform((description) => description || null)
     .nullable()
     .optional(),
