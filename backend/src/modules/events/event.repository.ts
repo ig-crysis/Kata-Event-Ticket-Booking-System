@@ -27,6 +27,14 @@ export class PrismaEventRepository implements EventRepository {
     return row && toEvent(row);
   }
 
+  async findStartingAfter(moment: Date): Promise<Event[]> {
+    const rows = await this.prisma.event.findMany({
+      where: { startsAt: { gt: moment } },
+      orderBy: [{ startsAt: 'asc' }, { code: 'asc' }],
+    });
+    return rows.map(toEvent);
+  }
+
   async update(id: string, changes: EventChanges): Promise<Event | null> {
     try {
       return toEvent(await this.prisma.event.update({ where: { id }, data: changes }));

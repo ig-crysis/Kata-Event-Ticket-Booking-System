@@ -31,8 +31,8 @@ export class EventService {
     return event;
   }
 
-  async listUpcoming(): Promise<Event[]> {
-    throw new Error('Not implemented');
+  listUpcoming(): Promise<Event[]> {
+    return this.events.findStartingAfter(this.clock.now());
   }
 
   async update(id: string, changes: UpdateEventInput): Promise<Event> {

@@ -14,6 +14,12 @@ export class InMemoryEventRepository implements EventRepository {
     return this.events.find((event) => event.id === id) ?? null;
   }
 
+  async findStartingAfter(moment: Date): Promise<Event[]> {
+    return this.events
+      .filter((event) => event.startsAt > moment)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  }
+
   async update(id: string, changes: EventChanges): Promise<Event | null> {
     const event = await this.findById(id);
     if (!event) return null;
