@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 
 import type { AppDependencies } from './dependencies';
+import { authRateLimit } from './middleware/authRateLimit';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFoundHandler';
 import { authRoutes } from './modules/auth/auth.routes';
@@ -23,8 +24,10 @@ export interface AppOptions {
 
 export function createApp(deps: AppDependencies, options: AppOptions): Express {
   const app = express();
+  app.set('trust proxy', options.trustedProxies);
   app.use(helmet());
   app.use(cors({ origin: options.corsOrigins }));
+  app.use('/api/auth', authRateLimit(options.authRateLimit)); // Before any work is done.
   app.use(express.json({ limit: MAX_BODY_SIZE }));
   app.use('/api/health', healthRoutes());
   app.use('/api/auth', authRoutes(deps.authService));
