@@ -20,11 +20,44 @@ _TODO_
 
 ### Prerequisites
 
-_TODO_
+- Node.js 20 or newer
+- Docker Desktop (for the two PostgreSQL 16 databases)
 
 ### Backend
 
-_TODO_
+**Backend setup**
+
+1. Start the databases from the repository root: `db` (port 5432, development) and `db_test` (port 5433, tests).
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. Install the dependencies and create your `.env`. The defaults match `docker-compose.yml`.
+
+   ```bash
+   cd backend
+   npm install
+   cp .env.example .env
+   ```
+
+3. Apply the migrations to the development database.
+
+   ```bash
+   npm run db:migrate
+   ```
+
+4. Start the API with reload on change, then open <http://localhost:4000/api/health>. It answers `{"status":"ok"}`.
+
+   ```bash
+   npm run dev
+   ```
+
+5. Run the tests. Integration tests migrate and empty the **test** database by themselves.
+
+   ```bash
+   npm test
+   ```
 
 ### Frontend
 
@@ -36,7 +69,15 @@ _TODO_
 
 ## Running Tests
 
-_TODO_
+Run these in `backend/`:
+
+| Command                    | What it does                                        |
+|----------------------------|-----------------------------------------------------|
+| `npm test`                 | All tests                                           |
+| `npm run test:unit`        | Unit tests only, no database needed                 |
+| `npm run test:integration` | API and database tests against `DATABASE_URL_TEST`  |
+| `npm run test:coverage`    | All tests with a coverage report in `coverage/`     |
+| `npm run lint`             | ESLint and Prettier check                           |
 
 ## Test Report
 

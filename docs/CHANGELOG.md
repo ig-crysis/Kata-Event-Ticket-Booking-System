@@ -20,3 +20,36 @@ endpoints touched, and the decisions taken. Sections are appended in phase order
 - No application code in Phase 0.
 - Phase 0 is committed directly to `main`; every later phase uses a `phase-N-<short-name>` branch and a PR.
 - The test database has no volume so it can be thrown away between runs.
+
+## Phase 1: Backend foundation
+
+### Added
+- Backend project: strict TypeScript, Express 5, ESLint, Prettier, Jest, Supertest, Prisma 6, zod, dotenv.
+- Prisma schema and first migration for `User`, `Event` and `Booking`, with enums, unique email and
+  event code, and indexes.
+- Test infrastructure: automatic migration of the test database, table truncation before each
+  integration test, and `FixedClock`.
+- GitHub Actions workflow that runs migrations, lint, build and tests with coverage.
+- Error handling: `AppError` and its five subclasses, one error middleware, JSON 404s, `INVALID_JSON`.
+- "Backend setup" and test commands in the README.
+- The build plan, `docs/BUILD_PROMPTS.md`.
+
+### Changed
+- `docs/METHODOLOGY.md`: the phase scopes guessed in Phase 0 were replaced with those of the build plan.
+
+### Endpoints
+- `GET /api/health`
+
+### Main files
+- `backend/src/app.ts`, `backend/src/server.ts`, `backend/src/errors/AppError.ts`
+- `backend/src/middleware/errorHandler.ts`, `backend/src/middleware/notFoundHandler.ts`
+- `backend/src/modules/health/`, `backend/prisma/schema.prisma`, `.github/workflows/ci.yml`
+
+### Decisions
+- Prisma stays on 6.x and TypeScript on 5.9, because newer majors did not fit Node 20 or ts-jest.
+- `createApp()` takes no arguments yet. The `deps` parameter arrives in Phase 2 with the first service.
+- Foreign keys use `RESTRICT`, so an event or user with bookings cannot be deleted by accident.
+- Unexpected errors are written with `console.error` until request logging is added in Phase 7.
+- The test helpers refuse to run when `DATABASE_URL_TEST` is missing or equals `DATABASE_URL`,
+  because they empty every table.
+- CI never cancels older runs, so every commit keeps its own result.
