@@ -40,8 +40,9 @@ export class EventService {
     return this.events.findStartingAfter(this.clock.now());
   }
 
-  async search(_filters: EventFilters): Promise<Event[]> {
-    throw new Error('Not implemented');
+  /** Like listUpcoming, narrowed down by the filters. */
+  search(filters: EventFilters): Promise<Event[]> {
+    return this.events.findStartingAfter(this.clock.now(), filters);
   }
 
   async update(id: string, changes: UpdateEventInput): Promise<Event> {

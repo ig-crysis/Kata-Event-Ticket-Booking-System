@@ -4,6 +4,7 @@ import { parseInput } from '../../lib/parseInput';
 import { parseId } from '../../lib/parseId';
 import { createEventSchema, updateEventSchema } from './event.schemas';
 import type { EventService } from './event.service';
+import { searchEventsSchema } from './eventSearch.schema';
 
 export class EventController {
   constructor(private readonly events: EventService) {}
@@ -32,7 +33,8 @@ export class EventController {
     res.json(await this.events.listUpcoming());
   };
 
-  search = async (_req: Request, res: Response): Promise<void> => {
-    res.json(await this.events.search({}));
+  search = async (req: Request, res: Response): Promise<void> => {
+    const filters = parseInput(searchEventsSchema, req.query);
+    res.json(await this.events.search(filters));
   };
 }

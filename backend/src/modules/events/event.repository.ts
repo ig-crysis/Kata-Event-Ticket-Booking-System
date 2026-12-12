@@ -1,13 +1,23 @@
-import type { Event as EventRow, PrismaClient } from '@prisma/client';
+import type { Event as EventRow, Prisma, PrismaClient } from '@prisma/client';
 
 import type { Event } from '../../domain/event';
 import { EventCodeTakenError } from '../../domain/eventCodeTakenError';
-import type { EventChanges, EventRepository, NewEvent } from '../../domain/eventRepository';
+import type {
+  EventChanges,
+  EventFilters,
+  EventRepository,
+  NewEvent,
+} from '../../domain/eventRepository';
 import { isMissingRecord, isUniqueViolation } from '../../lib/prismaErrors';
 
 /** A number keeps all digits of a Decimal(10,2), so the API can return prices as numbers. */
 function toEvent(row: EventRow): Event {
   return { ...row, price: row.price.toNumber() };
+}
+
+/** Prisma does not escape LIKE wildcards, so without this a search for "%" would match everything. */
+function containing(text: string): Prisma.StringFilter {
+  return { contains: text.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' };
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -27,9 +37,16 @@ export class PrismaEventRepository implements EventRepository {
     return row && toEvent(row);
   }
 
-  async findStartingAfter(moment: Date): Promise<Event[]> {
+  async findStartingAfter(moment: Date, filters: EventFilters = {}): Promise<Event[]> {
+    const { nameContains = [], venueContains, category, from, to, minPrice, maxPrice } = filters;
     const rows = await this.prisma.event.findMany({
-      where: { startsAt: { gt: moment } },
+      where: {
+        AND: nameContains.map((part) => ({ name: containing(part) })),
+        venue: venueContains === undefined ? undefined : containing(venueContains),
+        category,
+        startsAt: { gt: moment, gte: from, lte: to },
+        price: { gte: minPrice, lte: maxPrice },
+      },
       orderBy: [{ startsAt: 'asc' }, { code: 'asc' }],
     });
     return rows.map(toEvent);
