@@ -26,6 +26,17 @@ export class ValidationError extends AppError {
   }
 }
 
+export interface InvalidField {
+  field: string;
+  message: string;
+}
+
+export class InvalidFieldsError extends ValidationError {
+  constructor(fields: InvalidField[]) {
+    super('Some fields are not valid', { details: fields });
+  }
+}
+
 export class UnauthorizedError extends AppError {
   constructor(message: string, options?: AppErrorOptions) {
     super(message, 401, 'UNAUTHORIZED', options);

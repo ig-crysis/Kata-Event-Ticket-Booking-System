@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 import { eventCategories } from '../../domain/event';
 import type { EventFilters } from '../../domain/eventRepository';
-import { isStorableText } from '../../lib/storableText';
-import { CATEGORY_RULE, isWithinYear9999, MAX_PRICE } from './event.schemas';
+import { MAX_AMOUNT } from '../../domain/money';
+import { text } from '../../lib/textSchemas';
+import { CATEGORY_RULE, isWithinYear9999 } from './event.schemas';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DECIMAL_NUMBER = /^\d+(\.\d+)?$/;
@@ -15,12 +16,7 @@ const optionalParam = <T extends z.ZodType>(schema: T) =>
     schema.optional(),
   );
 
-const text = (label: string) =>
-  z
-    .string({ error: `${label} must be given once` })
-    .trim()
-    .max(200, `${label} is too long`)
-    .refine(isStorableText, `${label} contains an invalid character`);
+const searchText = (label: string) => text(label, 200, `${label} must be given once`);
 
 /** Accepts a date and time with a time zone, or a date alone, which gets the given time in UTC. */
 const moment = (label: string, timeForDateOnly: string) =>
@@ -43,14 +39,14 @@ const price = (label: string) => {
     .string({ error: rule })
     .regex(DECIMAL_NUMBER, { error: rule, abort: true })
     .transform(Number)
-    .refine((value) => value <= MAX_PRICE, `${label} is too high`);
+    .refine((value) => value <= MAX_AMOUNT, `${label} is too high`);
 };
 
 export const searchEventsSchema = z
   .object({
-    q: optionalParam(text('Search text')),
-    name: optionalParam(text('Name')),
-    venue: optionalParam(text('Venue')),
+    q: optionalParam(searchText('Search text')),
+    name: optionalParam(searchText('Name')),
+    venue: optionalParam(searchText('Venue')),
     category: optionalParam(z.enum(eventCategories, { error: CATEGORY_RULE })),
     from: optionalParam(moment('From', 'T00:00:00.000Z')),
     to: optionalParam(moment('To', 'T23:59:59.999Z')),

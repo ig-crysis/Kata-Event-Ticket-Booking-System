@@ -1,16 +1,12 @@
 import { z } from 'zod';
 
 import { isStorableText } from '../../lib/storableText';
+import { requiredText } from '../../lib/textSchemas';
 
 const BCRYPT_MAX_BYTES = 72;
 
 export const registerSchema = z.object({
-  name: z
-    .string({ error: 'Name is required' })
-    .trim()
-    .min(1, 'Name is required')
-    .max(100, 'Name is too long')
-    .refine(isStorableText, 'Name contains an invalid character'),
+  name: requiredText('Name', 100),
   email: z
     .string({ error: 'Email is required' })
     .trim()

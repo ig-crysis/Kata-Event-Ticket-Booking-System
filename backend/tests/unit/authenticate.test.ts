@@ -2,7 +2,7 @@ import express from 'express';
 import request from 'supertest';
 
 import { JwtTokenService } from '../../src/lib/jwtTokenService';
-import { authenticate } from '../../src/middleware/authenticate';
+import { authenticate, authenticatedUser } from '../../src/middleware/authenticate';
 import { errorHandler } from '../../src/middleware/errorHandler';
 import { FixedClock } from '../helpers/fixedClock';
 
@@ -54,5 +54,17 @@ describe('authenticate', () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('answers 401, not 500, when a route needs the user but forgot to authenticate', async () => {
+    const unprotected = express();
+    unprotected.get('/me', (req, res) => {
+      res.json(authenticatedUser(req));
+    });
+    unprotected.use(errorHandler);
+
+    const response = await request(unprotected).get('/me');
+
+    expect(response.status).toBe(401);
   });
 });

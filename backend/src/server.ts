@@ -10,6 +10,7 @@ import { SystemClock } from './lib/systemClock';
 const config = loadConfig(process.env);
 const app = createApp(
   createDependencies({ prisma: new PrismaClient(), clock: new SystemClock(), jwt: config.jwt }),
+  config.app,
 );
 
 app.listen(config.port, (error) => {

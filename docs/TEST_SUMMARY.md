@@ -142,3 +142,36 @@ Notes:
 - Probes that are not part of the suite: 1000 cancellations at once for 500 bookings gave 500 successes
   and 500 times 409, with every seat returned once. Cancelling a booking while its event was being deleted,
   40 times, always gave a valid result. No request answered 500.
+
+## Phase 7: Backend hardening (final backend numbers)
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`, `npm run test:report`.
+
+| Suite       | Test files | Total  | Passed  | Failed | Skipped |
+|-------------|------------|--------|---------|--------|---------|
+| Unit        | 11         | 108    | 108     | 0      | 0       |
+| Integration | 32         | 287    | 287     | 0      | 0       |
+| **All**     | **43**     | **395**| **395** | **0**  | **0**   |
+
+| Coverage   | Result         | Required |
+|------------|----------------|----------|
+| Statements | 100% (586/586) | 90%      |
+| Branches   | 100% (158/158) | 90%      |
+| Functions  | 100% (151/151) | 90%      |
+| Lines      | 100% (539/539) | 90%      |
+
+`src/server.ts`, which only starts the app, is left out of the coverage.
+
+Report: [HTML](test-reports/backend/index.html) and [coverage](test-reports/backend/coverage-summary.txt).
+
+Notes:
+- The run fails when coverage drops below 90%. This was checked with a threshold that could not be met.
+- The built server was also started on the test database and every endpoint was called once. The examples
+  in `API.md` come from that run.
+- The review of this phase made `expectedSeatsAvailable` optional, test-first. The numbers include it.
+- Two commits without RED in their name are red on CI: the report configuration broke a lint rule. The
+  next commit fixes it.
+- `npm audit` reports 4 high findings for production installs. All come from the Prisma command line tool
+  (`prisma` 6, through `effect` and `deepmerge-ts`), which does not run inside the API. The proposed fix is
+  a new major version of Prisma.

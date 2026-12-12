@@ -1,17 +1,14 @@
 import { z } from 'zod';
 
-import { ValidationError } from '../errors/AppError';
+import { InvalidFieldsError } from '../errors/AppError';
 
-/** Returns the validated input, or throws a ValidationError listing every invalid field. */
+/** Returns the validated input, or throws an InvalidFieldsError listing every invalid field. */
 export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const result = schema.safeParse(input ?? {});
   if (!result.success) {
-    throw new ValidationError('Some fields are not valid', {
-      details: result.error.issues.map((issue) => ({
-        field: issue.path.join('.'),
-        message: issue.message,
-      })),
-    });
+    throw new InvalidFieldsError(
+      result.error.issues.map(({ path, message }) => ({ field: path.join('.'), message })),
+    );
   }
   return result.data;
 }

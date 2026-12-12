@@ -1,15 +1,17 @@
 import type { Event as EventRow, Prisma, PrismaClient } from '@prisma/client';
 
 import { type Event, MAX_SEATS } from '../../domain/event';
-import { EventCodeTakenError } from '../../domain/eventCodeTakenError';
-import { EventHasBookingsError } from '../../domain/eventHasBookingsError';
+import {
+  EventCodeTakenError,
+  EventHasBookingsError,
+  TooManySeatsError,
+} from '../../domain/eventErrors';
 import type {
   EventChanges,
   EventFilters,
   EventRepository,
   NewEvent,
 } from '../../domain/eventRepository';
-import { TooManySeatsError } from '../../domain/tooManySeatsError';
 import { isBrokenReference, isMissingRecord, isUniqueViolation } from '../../lib/prismaErrors';
 
 /** A number keeps all digits of a Decimal(10,2), so the API can return prices as numbers. */

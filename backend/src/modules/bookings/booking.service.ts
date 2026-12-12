@@ -9,7 +9,7 @@ import {
 } from '../../domain/bookingErrors';
 import type { BookingRepository } from '../../domain/bookingRepository';
 import type { Clock } from '../../domain/clock';
-import { EventNotFoundError } from '../../domain/eventNotFoundError';
+import { EventNotFoundError } from '../../domain/eventErrors';
 import type { EventRepository } from '../../domain/eventRepository';
 import type { AppError } from '../../errors/AppError';
 
@@ -41,7 +41,7 @@ export class BookingService {
     const booking = await this.bookings.create({ ...input, bookedAt: now });
     if (booking) return booking;
 
-    const reason = await this.reasonForRefusal(input, now);
+    const reason = await this.reasonNotToBook(input, now);
     if (reason) throw reason;
     return this.book(input); // Seats became free in the meantime.
   }
@@ -51,7 +51,7 @@ export class BookingService {
     const bookings = await this.bookings.findByUser(userId);
     return bookings.map((booking) => ({
       ...booking,
-      canCancel: booking.status === 'CONFIRMED' && booking.event.startsAt > now,
+      canCancel: this.reasonNotToCancel(booking, now) === null,
     }));
   }
 
@@ -60,14 +60,20 @@ export class BookingService {
     const booking = await this.bookings.findById(bookingId);
     if (!booking) throw new BookingNotFoundError();
     if (booking.userId !== userId) throw new NotBookingOwnerError();
-    if (booking.status === 'CANCELLED') throw new BookingAlreadyCancelledError();
-    if (booking.event.startsAt <= now) throw new EventAlreadyStartedError();
+    const reason = this.reasonNotToCancel(booking, now);
+    if (reason) throw reason;
 
     const cancelled = await this.bookings.cancel(bookingId, now);
     return cancelled ?? this.cancel({ userId, bookingId }); // It changed meanwhile: check again.
   }
 
-  private async reasonForRefusal(
+  private reasonNotToCancel({ status, event }: BookingWithEvent, now: Date): AppError | null {
+    if (status === 'CANCELLED') return new BookingAlreadyCancelledError();
+    if (event.startsAt <= now) return new EventAlreadyStartedError();
+    return null;
+  }
+
+  private async reasonNotToBook(
     { eventId, tickets }: BookInput,
     now: Date,
   ): Promise<AppError | null> {

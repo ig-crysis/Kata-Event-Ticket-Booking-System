@@ -1,4 +1,4 @@
-import { EventCodeTakenError } from '../src/domain/eventCodeTakenError';
+import { EventCodeTakenError } from '../src/domain/eventErrors';
 import type { EventRepository, NewEvent } from '../src/domain/eventRepository';
 
 interface DemoEvent extends Omit<NewEvent, 'startsAt'> {

@@ -1,5 +1,5 @@
 import { logInAs, seatsOf } from '../helpers/bookingApi';
-import { callEvents } from '../helpers/eventApi';
+import { callEvents, jazzNight } from '../helpers/eventApi';
 import { storeEvent } from '../helpers/eventListing';
 
 describe('PUT /api/events/:id seats', () => {
@@ -36,19 +36,27 @@ describe('PUT /api/events/:id seats', () => {
     expect((await callEvents('get', `/${event.id}`)).body.name).toBe('Old');
   });
 
-  it('answers 400 when the admin does not say how many seats they saw', async () => {
+  it('changes the seats when the admin does not say how many they saw', async () => {
     const event = await storeEvent('JAZZ', { seatsAvailable: 10 });
 
     const response = await edit(event.id, { seatsAvailable: 50 });
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.details).toEqual([
-      {
-        field: 'expectedSeatsAvailable',
-        message: 'Send the current number of seats too, so that new bookings are not overwritten',
-      },
-    ]);
-    expect(await seatsOf(event.id)).toBe(10);
+    expect(response.status).toBe(200);
+    expect(response.body.seatsAvailable).toBe(50);
+    expect(await seatsOf(event.id)).toBe(50);
+  });
+
+  it('accepts a complete event, as it was created', async () => {
+    const created = await callEvents('post', '', jazzNight);
+
+    const response = await edit(created.body.id, {
+      ...jazzNight,
+      name: 'Late Jazz',
+      seatsAvailable: 80,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ...created.body, name: 'Late Jazz', seatsAvailable: 80 });
   });
 
   it.each([-1, 1.5, '10', null])('answers 400 for expected seats of %j', async (expected) => {
