@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { eventCategories } from '../../domain/event';
-import { hasNoNullCharacter } from '../../lib/nullCharacter';
+import { isStorableText } from '../../lib/storableText';
 
 const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
 const MAX_SEATS = 2_147_483_647; // PostgreSQL integer
@@ -16,7 +16,7 @@ const requiredText = (label: string, maxLength: number) =>
     .trim()
     .min(1, `${label} is required`)
     .max(maxLength, `${label} is too long`)
-    .refine(hasNoNullCharacter, `${label} contains an invalid character`);
+    .refine(isStorableText, `${label} contains an invalid character`);
 
 const hasAtMostTwoDecimals = (price: number) => /^-?\d+(\.\d{1,2})?$/.test(String(price));
 
@@ -32,7 +32,8 @@ export const createEventSchema = z.object({
   }),
   startsAt: z.iso
     .datetime({ offset: true, error: START_RULE })
-    .transform((startsAt) => new Date(startsAt)),
+    .transform((startsAt) => new Date(startsAt))
+    .refine((startsAt) => startsAt.getUTCFullYear() <= 9999, 'Start is too far in the future'),
   price: z
     .number({ error: 'Price must be a number' })
     .min(0, 'Price must be 0 or more')
@@ -43,7 +44,7 @@ export const createEventSchema = z.object({
     .string({ error: 'Description must be text' })
     .trim()
     .max(2000, 'Description is too long')
-    .refine(hasNoNullCharacter, 'Description contains an invalid character')
+    .refine(isStorableText, 'Description contains an invalid character')
     .transform((description) => description || null)
     .nullable()
     .optional(),
