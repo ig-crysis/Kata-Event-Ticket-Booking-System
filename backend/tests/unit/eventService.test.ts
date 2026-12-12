@@ -14,11 +14,13 @@ const jazzNight = {
 
 describe('EventService', () => {
   let repository: InMemoryEventRepository;
+  let clock: FixedClock;
   let events: EventService;
 
   beforeEach(() => {
     repository = new InMemoryEventRepository();
-    events = new EventService(repository, new FixedClock('2030-01-01T12:00:00.000Z'));
+    clock = new FixedClock('2030-01-01T12:00:00.000Z');
+    events = new EventService(repository, clock);
   });
 
   describe('create', () => {
@@ -78,6 +80,29 @@ describe('EventService', () => {
       await expect(events.update('event-99', { price: 10 })).rejects.toMatchObject({
         statusCode: 404,
         message: 'Event not found',
+      });
+    });
+  });
+
+  describe('update rules', () => {
+    it('refuses a new start that is not in the future', async () => {
+      const created = await events.create(jazzNight);
+
+      await expect(
+        events.update(created.id, { startsAt: new Date('2030-01-01T12:00:00.000Z') }),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+        details: [{ field: 'startsAt', message: 'Start must be in the future' }],
+      });
+      expect(repository.events[0]?.startsAt).toEqual(jazzNight.startsAt);
+    });
+
+    it('still lets other fields of a past event change', async () => {
+      const created = await events.create(jazzNight);
+      clock.set('2031-01-01T00:00:00.000Z');
+
+      await expect(events.update(created.id, { venue: 'Archive' })).resolves.toMatchObject({
+        venue: 'Archive',
       });
     });
   });

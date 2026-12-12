@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { callEvents, jazzNight } from '../helpers/eventApi';
+import { invalidEventFields } from '../helpers/invalidEventFields';
 import { prisma } from '../helpers/testDatabase';
 
 describe('PUT /api/events/:id', () => {
@@ -62,5 +63,36 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(status);
     const stored = await prisma.event.findUniqueOrThrow({ where: { id } });
     expect(stored.price.toNumber()).toBe(jazzNight.price);
+  });
+
+  it.each(invalidEventFields)('rejects %s', async (_description, field, value, message) => {
+    const response = await callEvents('put', `/${id}`, { [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toEqual({
+      code: 'VALIDATION_ERROR',
+      message: 'Some fields are not valid',
+      details: [{ field, message }],
+    });
+    const reloaded = await callEvents('get', `/${id}`);
+    expect(reloaded.body).toEqual({ ...jazzNight, id });
+  });
+
+  it('answers 409 EVENT_CODE_TAKEN for the code of another event, in any case', async () => {
+    const other = await callEvents('post', '', { ...jazzNight, code: 'BLUES-1' });
+
+    const response = await callEvents('put', `/${other.body.id}`, { code: 'jazz-2099', price: 1 });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EVENT_CODE_TAKEN');
+    const reloaded = await callEvents('get', `/${other.body.id}`);
+    expect(reloaded.body).toEqual(other.body);
+  });
+
+  it('lets an event keep its own code', async () => {
+    const response = await callEvents('put', `/${id}`, { code: 'jazz-2099', price: 1 });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ code: 'JAZZ-2099', price: 1 });
   });
 });
