@@ -25,7 +25,7 @@ describe('BookingService', () => {
       description: null,
     });
     bookings = new InMemoryBookingRepository(events);
-    service = new BookingService(bookings, clock);
+    service = new BookingService(bookings, events, clock);
   });
 
   const book = (tickets: number, eventId = event.id) =>
@@ -43,6 +43,34 @@ describe('BookingService', () => {
         bookedAt: new Date(now),
       });
       expect(event.seatsAvailable).toBe(3);
+    });
+
+    it('is possible until the moment the event starts', async () => {
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(book(1)).resolves.toMatchObject({ status: 'CONFIRMED' });
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(book(1)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('is refused when there are fewer seats than tickets', async () => {
+      await expect(book(6)).rejects.toMatchObject({ code: 'INSUFFICIENT_SEATS' });
+      expect(event.seatsAvailable).toBe(5);
+    });
+
+    it('is refused when the event is sold out', async () => {
+      await book(5);
+      await expect(book(1)).rejects.toMatchObject({ code: 'SOLD_OUT' });
+    });
+
+    it('reports a started event as started, even when it is sold out', async () => {
+      await book(5);
+      clock.set('2030-06-02T00:00:00.000Z');
+      await expect(book(1)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('is refused for an unknown event', async () => {
+      await expect(book(1, 'event-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });
   });
 });

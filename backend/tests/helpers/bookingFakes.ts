@@ -7,9 +7,10 @@ export class InMemoryBookingRepository implements BookingRepository {
 
   constructor(private readonly events: InMemoryEventRepository) {}
 
-  async create(request: BookingRequest): Promise<Booking> {
+  async create(request: BookingRequest): Promise<Booking | null> {
     const event = await this.events.findById(request.eventId);
-    if (!event) throw new Error('No such event');
+    if (!event || event.startsAt <= request.bookedAt) return null;
+    if (event.seatsAvailable < request.tickets) return null;
 
     event.seatsAvailable -= request.tickets;
     const booking: Booking = {

@@ -36,7 +36,7 @@ export function createDependencies(options: DependencyOptions): AppDependencies 
   return {
     authService: new AuthService(users, hasher, tokens),
     eventService: new EventService(events, options.clock),
-    bookingService: new BookingService(bookings, options.clock),
+    bookingService: new BookingService(bookings, events, options.clock),
     tokenService: tokens,
   };
 }

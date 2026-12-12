@@ -8,6 +8,9 @@ export interface BookingRequest {
 }
 
 export interface BookingRepository {
-  /** Stores a confirmed booking and takes its tickets from the event's seats, both or neither. */
-  create(request: BookingRequest): Promise<Booking>;
+  /**
+   * Stores a confirmed booking and takes its tickets from the event's seats, both or neither.
+   * Returns null when the event does not exist, has started by `bookedAt` or has too few seats.
+   */
+  create(request: BookingRequest): Promise<Booking | null>;
 }
