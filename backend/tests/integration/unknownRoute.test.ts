@@ -1,10 +1,10 @@
 import request from 'supertest';
 
-import { createApp } from '../../src/app';
+import { createTestApp } from '../helpers/testApp';
 
 describe('unknown routes', () => {
   it('answers 404 with the standard error JSON', async () => {
-    const response = await request(createApp()).get('/api/does-not-exist');
+    const response = await request(createTestApp()).get('/api/does-not-exist');
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({
@@ -13,7 +13,7 @@ describe('unknown routes', () => {
   });
 
   it('answers 404 for a known path with an unsupported method', async () => {
-    const response = await request(createApp()).delete('/api/health');
+    const response = await request(createTestApp()).delete('/api/health');
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({

@@ -1,10 +1,10 @@
 import request from 'supertest';
 
-import { createApp } from '../../src/app';
+import { createTestApp } from '../helpers/testApp';
 
 describe('malformed JSON body', () => {
   it('answers 400 INVALID_JSON with the standard error JSON', async () => {
-    const response = await request(createApp())
+    const response = await request(createTestApp())
       .post('/api/health')
       .set('Content-Type', 'application/json')
       .send('{ "email": "asha@example.com", ');
@@ -16,7 +16,7 @@ describe('malformed JSON body', () => {
   });
 
   it('lets a well-formed body through to routing', async () => {
-    const response = await request(createApp()).post('/api/health').send({ any: 'thing' });
+    const response = await request(createTestApp()).post('/api/health').send({ any: 'thing' });
 
     expect(response.status).toBe(404);
   });
