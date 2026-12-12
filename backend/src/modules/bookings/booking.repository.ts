@@ -7,6 +7,8 @@ import type { BookingRepository, BookingRequest } from '../../domain/bookingRepo
 import { UnauthorizedError } from '../../errors/AppError';
 import { isBrokenReference } from '../../lib/prismaErrors';
 
+/** In milliseconds. Prisma's defaults (2 and 5 seconds) are too short when a popular event goes on sale. */
+const TRANSACTION_LIMITS = { maxWait: 10_000, timeout: 10_000 };
 const MAX_TOTAL_PRICE = 99_999_999.99; // Decimal(10,2)
 
 function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
@@ -46,7 +48,7 @@ export class PrismaBookingRepository implements BookingRepository {
       const totalPrice = price.mul(tickets);
       if (totalPrice.gt(MAX_TOTAL_PRICE)) throw new TotalPriceTooHighError(); // Rolls back.
       return tx.booking.create({ data: { ...request, totalPrice } });
-    });
+    }, TRANSACTION_LIMITS);
     return row && toBooking(row);
   }
 }
