@@ -136,3 +136,37 @@ Both found by probing the API, each reproduced by a failing test first:
 ### Known issues
 - Deleting an event that has bookings is refused by the database and answers 500. Bookings cannot be
   made yet; Phase 5 adds the proper 409.
+
+## Phase 4: Event listing and search
+
+### Added
+- List of upcoming events, soonest first, for any logged-in user.
+- Search by `q` or `name`, `venue`, `category`, `from`, `to`, `minPrice` and `maxPrice`. All filters are
+  optional and combine with AND.
+- `npm run db:seed:demo`, which adds 12 demo events with dates relative to the day it runs.
+
+### Changed
+- README: added the demo seed step.
+
+### Fixed
+Found by probing the API and reproduced by a failing test first:
+- A search date that an offset moves before the year 0 answered 500. It now answers 400.
+
+### Endpoints
+- `GET /api/events` (logged in)
+- `GET /api/events/search` (logged in)
+
+### Main files
+- `backend/src/modules/events/eventSearch.schema.ts`, `backend/src/modules/events/event.repository.ts`
+- `backend/prisma/demoEvents.ts`, `backend/prisma/seedDemo.ts`
+
+### Decisions
+- No pagination. It was optional, and both endpoints return a plain array. Adding it later would change
+  the response of both.
+- A date without a time means the whole day in UTC. Clients in another time zone should send a full
+  date and time with an offset, and encode its `+` as `%2B`.
+- Blank filters count as not given, because a search form sends empty fields too.
+- `%` and `_` are escaped, because Prisma passes them to the database as wildcards.
+- Sold-out events stay in the list.
+- The demo seed is separate from the admin seed, so production gets no demo data by accident. A second
+  run leaves existing demo events, including their dates, as they are.

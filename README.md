@@ -53,6 +53,12 @@ _TODO_
    npm run db:seed
    ```
 
+   To have something to look at, also add 12 demo events. This is optional.
+
+   ```bash
+   npm run db:seed:demo
+   ```
+
 5. Start the API with reload on change, then open <http://localhost:4000/api/health>. It answers `{"status":"ok"}`.
 
    ```bash
