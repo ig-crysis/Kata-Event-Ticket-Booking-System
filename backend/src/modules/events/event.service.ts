@@ -9,7 +9,7 @@ import type {
   NewEvent,
 } from '../../domain/eventRepository';
 import { SeatsChangedError } from '../../domain/seatsChangedError';
-import { ValidationError } from '../../errors/AppError';
+import { InvalidFieldsError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
@@ -75,9 +75,7 @@ export class EventService {
 
   private assertStartsInFuture(startsAt: Date): void {
     if (startsAt <= this.clock.now()) {
-      throw new ValidationError('Some fields are not valid', {
-        details: [{ field: 'startsAt', message: 'Start must be in the future' }],
-      });
+      throw new InvalidFieldsError([{ field: 'startsAt', message: 'Start must be in the future' }]);
     }
   }
 }
