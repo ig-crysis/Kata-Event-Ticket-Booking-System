@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 
-import { parseBody } from '../../lib/parseBody';
+import { parseInput } from '../../lib/parseInput';
 import { parseId } from '../../lib/parseId';
 import { createEventSchema } from './event.schemas';
 import type { EventService } from './event.service';
@@ -9,7 +9,7 @@ export class EventController {
   constructor(private readonly events: EventService) {}
 
   create = async (req: Request, res: Response): Promise<void> => {
-    const input = parseBody(createEventSchema, req.body);
+    const input = parseInput(createEventSchema, req.body);
     res.status(201).json(await this.events.create(input));
   };
 
