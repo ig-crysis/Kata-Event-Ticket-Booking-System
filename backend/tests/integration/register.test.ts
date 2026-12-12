@@ -41,4 +41,21 @@ describe('POST /api/auth/register', () => {
     const stored = await prisma.user.findUniqueOrThrow({ where: { email: asha.email } });
     expect(stored.role).toBe('USER');
   });
+
+  it('answers 409 EMAIL_TAKEN for a registered email in another case', async () => {
+    await register(asha);
+
+    const response = await register({ ...asha, email: ' ASHA@Example.com ' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('EMAIL_TAKEN');
+    expect(await prisma.user.count()).toBe(1);
+  });
+
+  it('creates one user when the same email registers several times at once', async () => {
+    const responses = await Promise.all([1, 2, 3, 4].map(() => register(asha)));
+
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409, 409, 409]);
+    expect(await prisma.user.count()).toBe(1);
+  });
 });

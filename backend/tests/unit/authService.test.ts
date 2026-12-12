@@ -25,5 +25,21 @@ describe('AuthService', () => {
 
       expect(users.users[0]?.passwordHash).toBe('hashed(s3cret-pass)');
     });
+
+    it('trims and lowercases the email', async () => {
+      const { user } = await auth.register({ ...asha, email: '  Asha@Example.COM ' });
+
+      expect(user.email).toBe('asha@example.com');
+    });
+
+    it('rejects an email that is already registered, whatever its case', async () => {
+      await auth.register(asha);
+
+      await expect(auth.register({ ...asha, email: 'ASHA@example.com' })).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EMAIL_TAKEN',
+      });
+      expect(users.users).toHaveLength(1);
+    });
   });
 });
