@@ -1,0 +1,27 @@
+import { loadConfig } from '../../src/config/config';
+
+describe('loadConfig', () => {
+  it('reads the settings from the environment', () => {
+    const env = { PORT: '5050', JWT_SECRET: 'top-secret', JWT_EXPIRES_IN: '15m' };
+
+    expect(loadConfig(env)).toEqual({
+      port: 5050,
+      jwt: { secret: 'top-secret', expiresIn: '15m' },
+    });
+  });
+
+  it('has defaults for everything except the secret', () => {
+    expect(loadConfig({ JWT_SECRET: 'top-secret' })).toEqual({
+      port: 4000,
+      jwt: { secret: 'top-secret', expiresIn: '1h' },
+    });
+  });
+
+  it.each([{}, { JWT_SECRET: '' }])('refuses to start without JWT_SECRET (%j)', (env) => {
+    expect(() => loadConfig(env)).toThrow('JWT_SECRET is required');
+  });
+
+  it('refuses a port that is not a number', () => {
+    expect(() => loadConfig({ JWT_SECRET: 'x', PORT: 'abc' })).toThrow(/PORT/);
+  });
+});
