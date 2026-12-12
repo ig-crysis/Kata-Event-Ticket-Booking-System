@@ -54,8 +54,11 @@ describe('POST /api/auth/login', () => {
     });
   });
 
-  it('answers 400 for an email with a null character', async () => {
-    const response = await login({ email: 'asha\u0000@example.com', password: asha.password });
+  it.each([
+    ['a null character', 'asha\u0000@example.com'],
+    ['half an emoji', 'asha\ud83c@example.com'],
+  ])('answers 400 for an email with %s', async (_description, email) => {
+    const response = await login({ email, password: asha.password });
 
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({
