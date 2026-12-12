@@ -1,4 +1,4 @@
-import { loadConfig } from '../../src/config/config';
+import { loadAdminConfig, loadConfig } from '../../src/config/config';
 
 describe('loadConfig', () => {
   it('reads the settings from the environment', () => {
@@ -23,5 +23,29 @@ describe('loadConfig', () => {
 
   it('refuses a port that is not a number', () => {
     expect(() => loadConfig({ JWT_SECRET: 'x', PORT: 'abc' })).toThrow(/PORT/);
+  });
+});
+
+describe('loadAdminConfig', () => {
+  const env = {
+    ADMIN_NAME: 'Admin',
+    ADMIN_EMAIL: 'admin@example.com',
+    ADMIN_PASSWORD: 'admin-pass',
+  };
+
+  it('reads the admin account from the environment', () => {
+    expect(loadAdminConfig(env)).toEqual({
+      name: 'Admin',
+      email: 'admin@example.com',
+      password: 'admin-pass',
+    });
+  });
+
+  it.each(['ADMIN_NAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'])('requires %s', (name) => {
+    expect(() => loadAdminConfig({ ...env, [name]: undefined })).toThrow(name);
+  });
+
+  it('refuses an admin password under 8 characters', () => {
+    expect(() => loadAdminConfig({ ...env, ADMIN_PASSWORD: 'short' })).toThrow('ADMIN_PASSWORD');
   });
 });

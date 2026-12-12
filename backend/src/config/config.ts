@@ -20,3 +20,13 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const { PORT, JWT_SECRET, JWT_EXPIRES_IN } = result.data;
   return { port: PORT, jwt: { secret: JWT_SECRET, expiresIn: JWT_EXPIRES_IN } };
 }
+
+export interface AdminConfig {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export function loadAdminConfig(_env: NodeJS.ProcessEnv): AdminConfig {
+  throw new Error('Not implemented');
+}
