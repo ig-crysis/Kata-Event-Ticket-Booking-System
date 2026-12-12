@@ -1,56 +1,154 @@
-import type { EventCategory } from '../src/domain/event';
 import { EventCodeTakenError } from '../src/domain/eventCodeTakenError';
 import type { EventRepository, NewEvent } from '../src/domain/eventRepository';
 
-type DemoEvent = [
-  code: string,
-  name: string,
-  venue: string,
-  category: EventCategory,
-  daysFromNow: number,
-  startTimeUtc: [hours: number, minutes: number],
-  price: number,
-  seatsAvailable: number,
-  description: string | null,
-];
+interface DemoEvent extends Omit<NewEvent, 'startsAt'> {
+  daysFromNow: number;
+  /** Start time such as "14:30". */
+  timeUtc: string;
+}
 
 const DEMO_EVENTS: DemoEvent[] = [
-  // prettier-ignore
-  ['DEMO-JAZZ', 'Midnight Jazz Sessions', 'Blue Note Hall', 'CONCERT', 3, [14, 30], 799, 120, 'An evening of live jazz with four local bands.'],
-  // prettier-ignore
-  ['DEMO-ROCK', 'Rock the Harbour', 'Harbour Arena', 'CONCERT', 14, [13, 0], 1499.5, 2500, 'Open-air rock festival by the sea.'],
-  // prettier-ignore
-  ['DEMO-ACOUSTIC', 'Acoustic Sundays', 'Riverside Cafe', 'CONCERT', 24, [12, 0], 249, 8, 'A small unplugged set. Only a few seats left.'],
-  // prettier-ignore
-  ['DEMO-TSCONF', 'TypeScript Summit', 'City Convention Centre', 'CONFERENCE', 30, [4, 0], 4999, 400, 'Talks and workshops on large TypeScript projects.'],
-  // prettier-ignore
-  ['DEMO-TDD', 'Test-Driven Development Day', 'City Convention Centre', 'CONFERENCE', 45, [4, 30], 999.99, 80, 'A hands-on day of red, green and refactor.'],
-  // prettier-ignore
-  ['DEMO-DERBY', 'City Derby', 'National Stadium', 'SPORTS', 7, [13, 30], 599, 0, 'The biggest match of the season. Sold out.'],
-  // prettier-ignore
-  ['DEMO-MARATHON', 'Sunrise Marathon', 'Lakeside Park', 'SPORTS', 60, [0, 30], 0, 5000, 'Free entry for runners of every level.'],
-  // prettier-ignore
-  ['DEMO-TENNIS', 'Open Tennis Finals', 'Greenfield Courts', 'SPORTS', 21, [10, 0], 1200, 300, null],
-  // prettier-ignore
-  ['DEMO-HAMLET', 'Hamlet', 'Old Town Theatre', 'THEATRE', 10, [13, 45], 650, 180, 'A modern staging of the classic tragedy.'],
-  // prettier-ignore
-  ['DEMO-IMPROV', 'Improv Comedy Night', 'Old Town Theatre', 'THEATRE', 5, [15, 0], 350, 60, 'No script, no plan, plenty of laughs.'],
-  // prettier-ignore
-  ['DEMO-FOOD', 'Street Food Fair', 'Lakeside Park', 'OTHER', 35, [6, 30], 99, 1000, 'Forty stalls from around the world.'],
-  // prettier-ignore
-  ['DEMO-PAST', 'Last Month Gala', 'Harbour Arena', 'OTHER', -30, [14, 0], 1999, 50, 'Already over, so it must not show up in lists.'],
+  {
+    code: 'DEMO-JAZZ',
+    name: 'Midnight Jazz Sessions',
+    venue: 'Blue Note Hall',
+    category: 'CONCERT',
+    daysFromNow: 3,
+    timeUtc: '14:30',
+    price: 799,
+    seatsAvailable: 120,
+    description: 'An evening of live jazz with four local bands.',
+  },
+  {
+    code: 'DEMO-ROCK',
+    name: 'Rock the Harbour',
+    venue: 'Harbour Arena',
+    category: 'CONCERT',
+    daysFromNow: 14,
+    timeUtc: '13:00',
+    price: 1499.5,
+    seatsAvailable: 2500,
+    description: 'Open-air rock festival by the sea.',
+  },
+  {
+    code: 'DEMO-ACOUSTIC',
+    name: 'Acoustic Sundays',
+    venue: 'Riverside Cafe',
+    category: 'CONCERT',
+    daysFromNow: 24,
+    timeUtc: '12:00',
+    price: 249,
+    seatsAvailable: 8,
+    description: 'A small unplugged set. Only a few seats left.',
+  },
+  {
+    code: 'DEMO-TSCONF',
+    name: 'TypeScript Summit',
+    venue: 'City Convention Centre',
+    category: 'CONFERENCE',
+    daysFromNow: 30,
+    timeUtc: '04:00',
+    price: 4999,
+    seatsAvailable: 400,
+    description: 'Talks and workshops on large TypeScript projects.',
+  },
+  {
+    code: 'DEMO-TDD',
+    name: 'Test-Driven Development Day',
+    venue: 'City Convention Centre',
+    category: 'CONFERENCE',
+    daysFromNow: 45,
+    timeUtc: '04:30',
+    price: 999.99,
+    seatsAvailable: 80,
+    description: 'A hands-on day of red, green and refactor.',
+  },
+  {
+    code: 'DEMO-DERBY',
+    name: 'City Derby',
+    venue: 'National Stadium',
+    category: 'SPORTS',
+    daysFromNow: 7,
+    timeUtc: '13:30',
+    price: 599,
+    seatsAvailable: 0,
+    description: 'The biggest match of the season. Sold out.',
+  },
+  {
+    code: 'DEMO-MARATHON',
+    name: 'Sunrise Marathon',
+    venue: 'Lakeside Park',
+    category: 'SPORTS',
+    daysFromNow: 60,
+    timeUtc: '00:30',
+    price: 0,
+    seatsAvailable: 5000,
+    description: 'Free entry for runners of every level.',
+  },
+  {
+    code: 'DEMO-TENNIS',
+    name: 'Open Tennis Finals',
+    venue: 'Greenfield Courts',
+    category: 'SPORTS',
+    daysFromNow: 21,
+    timeUtc: '10:00',
+    price: 1200,
+    seatsAvailable: 300,
+    description: null,
+  },
+  {
+    code: 'DEMO-HAMLET',
+    name: 'Hamlet',
+    venue: 'Old Town Theatre',
+    category: 'THEATRE',
+    daysFromNow: 10,
+    timeUtc: '13:45',
+    price: 650,
+    seatsAvailable: 180,
+    description: 'A modern staging of the classic tragedy.',
+  },
+  {
+    code: 'DEMO-IMPROV',
+    name: 'Improv Comedy Night',
+    venue: 'Old Town Theatre',
+    category: 'THEATRE',
+    daysFromNow: 5,
+    timeUtc: '15:00',
+    price: 350,
+    seatsAvailable: 60,
+    description: 'No script, no plan, plenty of laughs.',
+  },
+  {
+    code: 'DEMO-FOOD',
+    name: 'Street Food Fair',
+    venue: 'Lakeside Park',
+    category: 'OTHER',
+    daysFromNow: 35,
+    timeUtc: '06:30',
+    price: 99,
+    seatsAvailable: 1000,
+    description: 'Forty stalls from around the world.',
+  },
+  {
+    code: 'DEMO-PAST',
+    name: 'Last Month Gala',
+    venue: 'Harbour Arena',
+    category: 'OTHER',
+    daysFromNow: -30,
+    timeUtc: '14:00',
+    price: 1999,
+    seatsAvailable: 50,
+    description: 'Already over, so it must not show up in lists.',
+  },
 ];
 
 /** Sample events for manual testing and the UI tests, with dates relative to now. */
 export function demoEvents(now: Date): NewEvent[] {
-  return DEMO_EVENTS.map(
-    ([code, name, venue, category, days, [hours, minutes], price, seatsAvailable, description]) => {
-      const startsAt = new Date(now);
-      startsAt.setUTCDate(startsAt.getUTCDate() + days);
-      startsAt.setUTCHours(hours, minutes, 0, 0);
-      return { code, name, venue, category, startsAt, price, seatsAvailable, description };
-    },
-  );
+  return DEMO_EVENTS.map(({ daysFromNow, timeUtc, ...event }) => {
+    const day = new Date(now);
+    day.setUTCDate(day.getUTCDate() + daysFromNow);
+    return { ...event, startsAt: new Date(`${day.toISOString().slice(0, 10)}T${timeUtc}:00.000Z`) };
+  });
 }
 
 /** Adds the events that are missing and returns how many that were. Existing ones stay as they are. */
