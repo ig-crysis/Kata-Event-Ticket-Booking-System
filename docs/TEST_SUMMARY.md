@@ -30,3 +30,24 @@ Notes:
 - `src/server.ts` is left out of coverage because it only starts the app. It was checked by running
   the compiled server and calling `/api/health`.
 - The CI runs for the four RED commits fail on purpose; each one is followed by a passing GREEN commit.
+
+## Phase 2: Authentication
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total | Passed | Failed | Skipped |
+|-------------|-------|--------|--------|---------|
+| Unit        | 53    | 53     | 0      | 0       |
+| Integration | 32    | 32     | 0      | 0       |
+| **All**     | **85**| **85** | **0**  | **0**   |
+
+Totals cover the whole suite, including Phase 1.
+
+Coverage: 99.47% statements, 95% branches, 100% functions, 99.45% lines.
+
+Notes:
+- Not covered: the default bcrypt cost (tests use a lower one for speed), and passing on database
+  errors other than a duplicate email in `user.repository.ts`.
+- Also checked by hand: `npm run db:seed` twice on the development database, and the compiled server
+  answering a login request.
