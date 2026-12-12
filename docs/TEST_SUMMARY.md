@@ -12,3 +12,21 @@ At the end of every phase, a section is added with the commands that were run, t
 - Totals: 0 passed, 0 failed, 0 skipped.
 - Coverage: n/a.
 - Notes: Phase 0 contains no application code.
+
+## Phase 1: Backend foundation
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total | Passed | Failed | Skipped |
+|-------------|-------|--------|--------|---------|
+| Unit        | 11    | 11     | 0      | 0       |
+| Integration | 8     | 8      | 0      | 0       |
+| **All**     | **19**| **19** | **0**  | **0**   |
+
+Coverage: 100% statements, branches, functions and lines.
+
+Notes:
+- `src/server.ts` is left out of coverage because it only starts the app. It was checked by running
+  the compiled server and calling `/api/health`.
+- The CI runs for the four RED commits fail on purpose; each one is followed by a passing GREEN commit.
