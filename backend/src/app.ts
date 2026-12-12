@@ -15,6 +15,10 @@ const MAX_BODY_SIZE = '20kb';
 export interface AppOptions {
   /** Websites that may call the API from a browser. */
   corsOrigins: string[];
+  /** Requests that one address may send to /api/auth within 15 minutes. */
+  authRateLimit: number;
+  /** Number of proxies in front of the app, needed to see the real address of a client. */
+  trustedProxies: number;
 }
 
 export function createApp(deps: AppDependencies, options: AppOptions): Express {
