@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { eventCategories, MAX_SEATS } from '../../domain/event';
+import { positiveWholeNumber } from '../../lib/positiveWholeNumber';
 import { requiredText, text } from '../../lib/textSchemas';
 
 export const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
@@ -55,11 +56,9 @@ export const updateEventSchema = createEventSchema
     },
   );
 
-const ADD_SEATS_RULE = 'Seats must be a whole number of 1 or more';
-
 export const addSeatsSchema = z.object({
-  seats: z
-    .number({ error: ADD_SEATS_RULE })
-    .refine((seats) => Number.isInteger(seats) && seats >= 1, ADD_SEATS_RULE)
-    .max(MAX_SEATS, 'Too many seats'),
+  seats: positiveWholeNumber('Seats must be a whole number of 1 or more').max(
+    MAX_SEATS,
+    'Too many seats',
+  ),
 });
