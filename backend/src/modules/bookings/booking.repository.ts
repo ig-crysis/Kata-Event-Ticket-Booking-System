@@ -83,7 +83,18 @@ export class PrismaBookingRepository implements BookingRepository {
     throw new Error('Not implemented');
   }
 
-  async cancel(_id: string, _cancelledAt: Date): Promise<Booking> {
-    throw new Error('Not implemented');
+  async cancel(id: string, cancelledAt: Date): Promise<Booking> {
+    const row = await this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.update({
+        where: { id },
+        data: { status: 'CANCELLED', cancelledAt },
+      });
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      return booking;
+    }, TRANSACTION_LIMITS);
+    return toBooking(row);
   }
 }

@@ -52,8 +52,8 @@ export class BookingService {
     }));
   }
 
-  async cancel(_input: CancelInput): Promise<Booking> {
-    throw new Error('Not implemented');
+  cancel({ bookingId }: CancelInput): Promise<Booking> {
+    return this.bookings.cancel(bookingId, this.clock.now());
   }
 
   private async reasonForRefusal(
