@@ -73,3 +73,24 @@ Notes:
 - Not covered: the default bcrypt cost, and passing on unexpected database errors in both repositories.
 - A probe with unusual input at the end of the phase found two requests that wrongly answered 500.
   They were fixed test-first; see "Fixed" in the changelog.
+
+## Phase 4: Event listing and search
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total  | Passed  | Failed | Skipped |
+|-------------|--------|---------|--------|---------|
+| Unit        | 68     | 68      | 0      | 0       |
+| Integration | 181    | 181     | 0      | 0       |
+| **All**     | **249**| **249** | **0**  | **0**   |
+
+Totals cover the whole suite, including earlier phases.
+
+Coverage: 99.16% statements, 95.6% branches, 100% functions, 99.12% lines.
+
+Notes:
+- Not covered: the default bcrypt cost, and passing on unexpected database errors in both repositories.
+- A probe with unusual queries at the end of the phase found one request that wrongly answered 500.
+  It was fixed test-first; see "Fixed" in the changelog.
+- Also checked by hand: `npm run db:seed:demo` twice on the development database.

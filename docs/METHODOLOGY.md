@@ -46,7 +46,7 @@ Scopes follow the build plan in [`BUILD_PROMPTS.md`](BUILD_PROMPTS.md).
 | 1     | Backend foundation (tooling, Prisma schema, CI, error handling) | Unit / API                      | Done        |
 | 2     | Authentication (register, login, JWT middleware, admin seed)    | Unit / API                      | Done        |
 | 3     | Event management (admin CRUD)                                   | Unit / API                      | Done        |
-| 4     | Event listing and search                                        | Unit / API                      | Pending     |
+| 4     | Event listing and search                                        | Unit / API                      | Done        |
 | 5     | Booking and seat management                                     | Unit / API                      | Pending     |
 | 6     | My bookings and cancellation                                    | Unit / API                      | Pending     |
 | 7     | Backend hardening and test report                               | Unit / API                      | Pending     |

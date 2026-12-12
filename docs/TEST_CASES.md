@@ -106,3 +106,35 @@ No test cases. Phase 0 only sets up the repository structure and documentation.
 | TC-EVT-28 | Delete an unknown, deleted or malformed id | API + Unit | None | `DELETE /api/events/:id` | 404, 404, 400 | Pass |
 | TC-EVT-29 | Delete needs an admin | API | An event | Delete without a token, and as a USER | 401, 403, the event remains | Pass |
 | TC-AUTH-25 | Half an emoji in the name or email | API | None | Register and log in with a lone surrogate | 400 `VALIDATION_ERROR` with the field | Pass |
+
+## Phase 4: Event listing and search
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-LIST-01 | Empty list | API | No events | `GET /api/events` | 200 `[]` | Pass |
+| TC-LIST-02 | Only upcoming events, soonest first | API | Events before, at, just after and well after now | `GET /api/events` | Only events with `startsAt` later than now, in ascending order | Pass |
+| TC-LIST-03 | An event leaves the list when it starts | Unit | Fixed clock | List one millisecond before the start and at the start | Listed before, gone at the start | Pass |
+| TC-LIST-04 | Complete events, sold-out ones included | API | A sold-out event | `GET /api/events` | All fields, `seatsAvailable` 0 | Pass |
+| TC-LIST-05 | Stable order | API | Three events with the same start | `GET /api/events` | Sorted by code | Pass |
+| TC-LIST-06 | Login required | API | None | `GET /api/events` and `GET /api/events/search` without a token | 401 | Pass |
+| TC-SEARCH-01 | Filter by `q` | API | Four upcoming events, one past | `q=NIGHT` | Names containing the text, in any case | Pass |
+| TC-SEARCH-02 | Filter by `name` | API | As above | `name=summ` | Names containing the text, in any case | Pass |
+| TC-SEARCH-03 | `q` and `name` together | API | As above | `q=night&name=rock` | Names containing both | Pass |
+| TC-SEARCH-04 | Filter by `venue` | API | As above | `venue=city` | Venues containing the text, in any case | Pass |
+| TC-SEARCH-05 | Filter by `category` | API | As above | `category=CONFERENCE` | Only that category | Pass |
+| TC-SEARCH-06 | Filter by `from` | API | As above | A date and time, and a date alone | Events at or after it; a date alone counts from 00:00 UTC | Pass |
+| TC-SEARCH-07 | Filter by `to` | API | As above | A date and time, and a date alone | Events at or before it; a date alone includes the whole day in UTC | Pass |
+| TC-SEARCH-08 | Filter by `minPrice` | API | As above | `minPrice=1500` | Price 1500 or more | Pass |
+| TC-SEARCH-09 | Filter by `maxPrice` | API | As above | `maxPrice=500`, `maxPrice=0` | Price up to the limit; 0 gives free events | Pass |
+| TC-SEARCH-10 | Combined filters | API | As above | Category with price and date ranges, and all filters at once | Only events that match every filter | Pass |
+| TC-SEARCH-11 | SQL wildcards are plain text | API | An event named `100% Free_Run` | Search for `%`, `_` and a backslash | Only names containing that character | Pass |
+| TC-SEARCH-12 | Past events never appear | API | A past event that matches | A date range that includes it | The past event is not returned | Pass |
+| TC-SEARCH-13 | No filters | API | As above | No parameters, and all parameters blank | Same result as the list | Pass |
+| TC-SEARCH-14 | Invalid category | API | None | `CIRCUS`, `concert` | 400 with detail `category` | Pass |
+| TC-SEARCH-15 | Invalid price | API | None | Text, negative, `0x10`, 400 digits | 400 with detail `minPrice` or `maxPrice` | Pass |
+| TC-SEARCH-16 | Invalid date | API | None | Text, 30 February, no time zone, before the year 0, after the year 9999 | 400 with detail `from` or `to` | Pass |
+| TC-SEARCH-17 | Reversed ranges | API | None | `minPrice` above `maxPrice`, `from` after `to` | 400 with detail `minPrice` or `from`; equal limits are accepted | Pass |
+| TC-SEARCH-18 | Invalid text | API | None | Over 200 characters, a null character, the same parameter twice | 400 with the parameter | Pass |
+| TC-SEARCH-19 | All invalid filters are reported | API | None | Three invalid filters | 400 listing all three | Pass |
+| TC-SEED-04 | Demo events are varied and valid | API (database) | None | Build the demo events | 12 events, every category, one sold out, one past, all within the field rules | Pass |
+| TC-SEED-05 | Demo seed can run twice | API (database) | No events | Seed, change an event, seed again | 12 added, then 0; the changed event is left alone | Pass |
