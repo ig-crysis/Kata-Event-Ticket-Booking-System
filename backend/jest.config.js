@@ -11,6 +11,8 @@ module.exports = {
       ...shared,
       displayName: 'integration',
       testMatch: ['<rootDir>/tests/integration/**/*.test.ts'],
+      globalSetup: '<rootDir>/tests/helpers/globalSetup.ts',
+      setupFilesAfterEnv: ['<rootDir>/tests/helpers/integrationSetup.ts'],
     },
   ],
   collectCoverageFrom: ['src/**/*.ts', '!src/server.ts'],
