@@ -4,13 +4,13 @@ import type { User } from '../../domain/user';
 import type { NewUser, UserRepository } from '../../domain/userRepository';
 
 export class PrismaUserRepository implements UserRepository {
-  constructor(_prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient) {}
 
-  async findByEmail(_email: string): Promise<User | null> {
-    throw new Error('Not implemented');
+  findByEmail(email: string): Promise<User | null> {
+    return this.prisma.user.findUnique({ where: { email } });
   }
 
-  async create(_user: NewUser): Promise<User> {
-    throw new Error('Not implemented');
+  create(user: NewUser): Promise<User> {
+    return this.prisma.user.create({ data: user });
   }
 }

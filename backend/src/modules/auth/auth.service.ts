@@ -15,9 +15,19 @@ export interface AuthResult {
 }
 
 export class AuthService {
-  constructor(_users: UserRepository, _hasher: PasswordHasher, _tokens: TokenService) {}
+  constructor(
+    private readonly users: UserRepository,
+    private readonly hasher: PasswordHasher,
+    private readonly tokens: TokenService,
+  ) {}
 
-  async register(_input: RegisterInput): Promise<AuthResult> {
-    throw new Error('Not implemented');
+  async register({ name, email, password }: RegisterInput): Promise<AuthResult> {
+    const passwordHash = await this.hasher.hash(password);
+    const user = await this.users.create({ name, email, passwordHash, role: 'USER' });
+
+    return {
+      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      token: this.tokens.issue({ userId: user.id, role: user.role }),
+    };
   }
 }
