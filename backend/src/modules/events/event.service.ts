@@ -1,8 +1,9 @@
 import type { Clock } from '../../domain/clock';
 import type { Event } from '../../domain/event';
 import { normaliseEventCode } from '../../domain/eventCode';
+import { EventNotFoundError } from '../../domain/eventNotFoundError';
 import type { EventChanges, EventRepository, NewEvent } from '../../domain/eventRepository';
-import { NotFoundError, ValidationError } from '../../errors/AppError';
+import { ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
@@ -26,7 +27,7 @@ export class EventService {
 
   async getById(id: string): Promise<Event> {
     const event = await this.events.findById(id);
-    if (!event) throw new NotFoundError('Event not found');
+    if (!event) throw new EventNotFoundError();
     return event;
   }
 
@@ -35,13 +36,13 @@ export class EventService {
 
     const code = changes.code === undefined ? undefined : normaliseEventCode(changes.code);
     const event = await this.events.update(id, { ...changes, code });
-    if (!event) throw new NotFoundError('Event not found');
+    if (!event) throw new EventNotFoundError();
     return event;
   }
 
   async delete(id: string): Promise<void> {
     const deleted = await this.events.delete(id);
-    if (!deleted) throw new NotFoundError('Event not found');
+    if (!deleted) throw new EventNotFoundError();
   }
 
   private assertStartsInFuture(startsAt: Date): void {
