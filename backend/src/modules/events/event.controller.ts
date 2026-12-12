@@ -37,4 +37,9 @@ export class EventController {
     const filters = parseInput(searchEventsSchema, req.query);
     res.json(await this.events.search(filters));
   };
+
+  addSeats = async (req: Request, res: Response): Promise<void> => {
+    const { seats } = req.body ?? {};
+    res.json(await this.events.addSeats(parseId(req.params), seats));
+  };
 }

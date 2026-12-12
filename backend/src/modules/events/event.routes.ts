@@ -25,6 +25,7 @@ export function eventRoutes(deps: EventRouteDependencies): Router {
   router.get('/:id', controller.getById);
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.delete);
+  router.post('/:id/add-seats', requireAdmin, controller.addSeats);
   router.post('/:id/book', bookings.book);
   return router;
 }
