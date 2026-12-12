@@ -1,7 +1,9 @@
+import { normaliseEmail } from '../../domain/email';
 import type { PasswordHasher } from '../../domain/passwordHasher';
 import type { TokenService } from '../../domain/tokenService';
 import type { PublicUser } from '../../domain/user';
 import type { UserRepository } from '../../domain/userRepository';
+import { ConflictError } from '../../errors/AppError';
 
 export interface RegisterInput {
   name: string;
@@ -22,8 +24,18 @@ export class AuthService {
   ) {}
 
   async register({ name, email, password }: RegisterInput): Promise<AuthResult> {
+    const normalisedEmail = normaliseEmail(email);
+    if (await this.users.findByEmail(normalisedEmail)) {
+      throw new ConflictError('This email is already registered', { code: 'EMAIL_TAKEN' });
+    }
+
     const passwordHash = await this.hasher.hash(password);
-    const user = await this.users.create({ name, email, passwordHash, role: 'USER' });
+    const user = await this.users.create({
+      name,
+      email: normalisedEmail,
+      passwordHash,
+      role: 'USER',
+    });
 
     return {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
