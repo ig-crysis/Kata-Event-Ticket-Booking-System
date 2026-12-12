@@ -16,6 +16,9 @@ coverage/
 # E2E temporary reports
 e2e/reports/tmp/
 
+# Browser driver downloaded by Selenium Manager
+e2e/.cache/
+
 # Logs
 *.log
 npm-debug.log*

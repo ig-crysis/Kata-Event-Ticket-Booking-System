@@ -1,0 +1,88 @@
+import { randomUUID } from 'node:crypto';
+
+import { config } from './config';
+
+export interface Session {
+  token: string;
+  user: { id: string; name: string; email: string; role: 'USER' | 'ADMIN' };
+}
+
+export interface TestUser extends Session {
+  password: string;
+}
+
+export interface NewEvent {
+  code: string;
+  name: string;
+  venue: string;
+  category: 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE' | 'OTHER';
+  startsAt: string;
+  price: number;
+  seatsAvailable: number;
+  description?: string;
+}
+
+export type TestEvent = NewEvent & { id: string };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const uniqueId = () => randomUUID().slice(0, 8).toUpperCase();
+
+async function request<T>(method: string, path: string, body?: object, token?: string): Promise<T> {
+  const response = await fetch(config.apiUrl + path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: body && JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const hint = response.status === 429 ? ' Raise AUTH_RATE_LIMIT in backend/.env.' : '';
+    throw new Error(`${method} ${path} gave ${response.status}: ${await response.text()}${hint}`);
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** Registers a new user with a unique email address. */
+export async function createUser(name = 'Test User'): Promise<TestUser> {
+  const id = uniqueId();
+  const account = { name, email: `e2e-${id}@example.com`, password: `password-${id}` };
+  const session = await request<Session>('POST', '/auth/register', account);
+  return { ...session, password: account.password };
+}
+
+let adminSession: Promise<Session> | undefined;
+
+/** Logs in the seeded admin, once for the whole run. */
+export function loginAdmin(): Promise<Session> {
+  const { email, password } = config.admin;
+  if (!email || !password) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD, see .env.example');
+  }
+  adminSession ??= request<Session>('POST', '/auth/login', { email, password });
+  return adminSession;
+}
+
+/** Creates an event for one test: in a week, with 10 seats and a unique code and name. */
+export async function createEvent(changes: Partial<NewEvent> = {}): Promise<TestEvent> {
+  const { token } = await loginAdmin();
+  const id = uniqueId();
+  const event: NewEvent = {
+    code: `E2E-${id}`,
+    name: `Test event ${id}`,
+    venue: 'Test Hall',
+    category: 'CONCERT',
+    startsAt: new Date(Date.now() + 7 * DAY_MS).toISOString(),
+    price: 100,
+    seatsAvailable: 10,
+    ...changes,
+  };
+  return request<TestEvent>('POST', '/events', event, token);
+}
+
+/** Deletes an event. The API refuses this while the event has a confirmed booking. */
+export async function deleteEvent(id: string): Promise<void> {
+  const { token } = await loginAdmin();
+  await request('DELETE', `/events/${id}`, undefined, token);
+}
