@@ -69,6 +69,12 @@ describe('BookingService', () => {
       await expect(book(1)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
     });
 
+    it('is tried again when seats became free after the refusal', async () => {
+      jest.spyOn(bookings, 'create').mockResolvedValueOnce(null);
+
+      await expect(book(2)).resolves.toMatchObject({ status: 'CONFIRMED' });
+    });
+
     it('is refused for an unknown event', async () => {
       await expect(book(1, 'event-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });

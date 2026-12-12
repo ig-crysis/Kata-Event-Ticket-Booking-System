@@ -67,4 +67,37 @@ describe('POST /api/events/:id/book refusals', () => {
     expect(unknown.body.error.code).toBe('NOT_FOUND');
     expect(malformed.status).toBe(400);
   });
+
+  it('answers 409 and takes no seats when the total price is too high to store', async () => {
+    const event = await storeEvent('GALA', { price: '99999999.99', seatsAvailable: 10 });
+
+    const response = await asha.book(event.id, 2);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error).toEqual({
+      code: 'TOTAL_PRICE_TOO_HIGH',
+      message: 'The total price is too high, please book fewer tickets',
+    });
+    expect(await seatsOf(event.id)).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('accepts the highest total price that can be stored', async () => {
+    const event = await storeEvent('GALA', { price: '99999999.99' });
+
+    const response = await asha.book(event.id, 1);
+
+    expect(response.status).toBe(201);
+    expect(response.body.totalPrice).toBe(99999999.99);
+  });
+
+  it('answers 401 when the account of the token no longer exists', async () => {
+    const event = await storeEvent('JAZZ', { seatsAvailable: 10 });
+    await prisma.user.delete({ where: { id: asha.id } });
+
+    const response = await asha.book(event.id, 1);
+
+    expect(response.status).toBe(401);
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
