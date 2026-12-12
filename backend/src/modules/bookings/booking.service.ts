@@ -1,7 +1,10 @@
 import type { Booking, BookingWithEvent } from '../../domain/booking';
 import {
+  BookingAlreadyCancelledError,
+  BookingNotFoundError,
   EventAlreadyStartedError,
   InsufficientSeatsError,
+  NotBookingOwnerError,
   SoldOutError,
 } from '../../domain/bookingErrors';
 import type { BookingRepository } from '../../domain/bookingRepository';
@@ -52,8 +55,15 @@ export class BookingService {
     }));
   }
 
-  cancel({ bookingId }: CancelInput): Promise<Booking> {
-    return this.bookings.cancel(bookingId, this.clock.now());
+  async cancel({ userId, bookingId }: CancelInput): Promise<Booking> {
+    const now = this.clock.now();
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) throw new BookingNotFoundError();
+    if (booking.userId !== userId) throw new NotBookingOwnerError();
+    if (booking.status === 'CANCELLED') throw new BookingAlreadyCancelledError();
+    if (booking.event.startsAt <= now) throw new EventAlreadyStartedError();
+
+    return this.bookings.cancel(bookingId, now);
   }
 
   private async reasonForRefusal(

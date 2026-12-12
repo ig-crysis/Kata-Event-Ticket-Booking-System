@@ -4,6 +4,7 @@ import type { Booking, BookingWithEvent } from '../../domain/booking';
 import { TotalPriceTooHighError } from '../../domain/bookingErrors';
 import { MAX_SEATS } from '../../domain/event';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
+import { TooManySeatsError } from '../../domain/tooManySeatsError';
 import { UnauthorizedError } from '../../errors/AppError';
 import { isBrokenReference } from '../../lib/prismaErrors';
 
@@ -79,8 +80,12 @@ export class PrismaBookingRepository implements BookingRepository {
     return rows.map(toBookingWithEvent);
   }
 
-  async findById(_id: string): Promise<BookingWithEvent | null> {
-    throw new Error('Not implemented');
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    const row = await this.prisma.booking.findUnique({
+      where: { id },
+      include: { event: { select: eventSummary } },
+    });
+    return row && toBookingWithEvent(row);
   }
 
   async cancel(id: string, cancelledAt: Date): Promise<Booking> {
@@ -89,10 +94,11 @@ export class PrismaBookingRepository implements BookingRepository {
         where: { id },
         data: { status: 'CANCELLED', cancelledAt },
       });
-      await tx.event.update({
-        where: { id: booking.eventId },
+      const { count } = await tx.event.updateMany({
+        where: { id: booking.eventId, seatsAvailable: { lte: MAX_SEATS - booking.tickets } },
         data: { seatsAvailable: { increment: booking.tickets } },
       });
+      if (count === 0) throw new TooManySeatsError(); // Rolls back.
       return booking;
     }, TRANSACTION_LIMITS);
     return toBooking(row);
