@@ -31,4 +31,27 @@ describe('POST /api/events', () => {
     expect(response.body.error.code).toBe(code);
     expect(await prisma.event.count()).toBe(0);
   });
+
+  it('answers 409 EVENT_CODE_TAKEN for a used code in another case and creates nothing', async () => {
+    await callEvents('post', '', jazzNight);
+
+    const response = await callEvents('post', '', {
+      ...jazzNight,
+      code: 'jazz-2099',
+      name: 'Copy',
+    });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: { code: 'EVENT_CODE_TAKEN', message: 'Another event already uses this code' },
+    });
+    expect(await prisma.event.findMany()).toMatchObject([{ name: 'Jazz Night' }]);
+  });
+
+  it('creates one event when the same code is sent several times at once', async () => {
+    const responses = await Promise.all([1, 2, 3].map(() => callEvents('post', '', jazzNight)));
+
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409, 409]);
+    expect(await prisma.event.count()).toBe(1);
+  });
 });
