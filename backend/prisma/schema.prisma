@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+  OTHER
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  /// Stored lowercased.
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         Role      @default(USER)
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model Event {
+  id             String        @id @default(uuid()) @db.Uuid
+  /// Stored UPPERCASE.
+  code           String        @unique
+  name           String
+  venue          String
+  category       EventCategory
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz(3)
+  price          Decimal       @db.Decimal(10, 2)
+  seatsAvailable Int           @map("seats_available")
+  description    String?
+  bookings       Booking[]
+
+  @@index([startsAt])
+  @@index([category])
+  @@map("events")
+}
+
+model Booking {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  eventId     String        @map("event_id") @db.Uuid
+  tickets     Int
+  /// Event price at booking time multiplied by tickets.
+  totalPrice  Decimal       @map("total_price") @db.Decimal(10, 2)
+  status      BookingStatus @default(CONFIRMED)
+  bookedAt    DateTime      @map("booked_at") @db.Timestamptz(3)
+  cancelledAt DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  user        User          @relation(fields: [userId], references: [id])
+  event       Event         @relation(fields: [eventId], references: [id])
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
+}
