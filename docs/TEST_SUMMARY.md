@@ -94,3 +94,29 @@ Notes:
 - A probe with unusual queries at the end of the phase found one request that wrongly answered 500.
   It was fixed test-first; see "Fixed" in the changelog.
 - Also checked by hand: `npm run db:seed:demo` twice on the development database.
+
+## Phase 5: Booking and seat management
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total  | Passed  | Failed | Skipped |
+|-------------|--------|---------|--------|---------|
+| Unit        | 75     | 75      | 0      | 0       |
+| Integration | 238    | 238     | 0      | 0       |
+| **All**     | **313**| **313** | **0**  | **0**   |
+
+Totals cover the whole suite, including earlier phases.
+
+Coverage: 98.97% statements, 94.81% branches, 100% functions, 99.12% lines. The booking module has 100%
+of its statements covered.
+
+Notes:
+- The first booking version read the seats before writing them. The parallel test showed the damage: all
+  20 users got one of 5 seats. The conditional update fixed it.
+- Load probe, not part of the suite: 1000 bookings at once for 900 seats gave 900 bookings, 100 refusals
+  and 0 seats left, in about 5 seconds on the development machine.
+- Not covered: passing on unexpected database errors, the default bcrypt cost, and a guard for a route
+  without login.
+- In one local run the file `registerValidation.test.ts` was also reported as "failed to run". The same
+  happened once in Phase 3. It did not come back in four more runs and the cause is unknown.

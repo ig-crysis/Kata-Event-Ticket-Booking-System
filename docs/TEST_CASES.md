@@ -138,3 +138,44 @@ No test cases. Phase 0 only sets up the repository structure and documentation.
 | TC-SEARCH-19 | All invalid filters are reported | API | None | Three invalid filters | 400 listing all three | Pass |
 | TC-SEED-04 | Demo events are varied and valid | API (database) | None | Build the demo events | 12 events, every category, one sold out, one past, all within the field rules | Pass |
 | TC-SEED-05 | Demo seed can run twice | API (database) | No events | Seed, change an event, seed again | 12 added, then 0; the changed event is left alone | Pass |
+
+## Phase 5: Booking and seat management
+
+TC-EVT-18 no longer covers `seatsAvailable`; see TC-SEAT-08 to TC-SEAT-11.
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-BOOK-01 | Book tickets | API + Unit | Logged in, event with 10 seats | `POST /api/events/:id/book` with 3 tickets | 201 CONFIRMED booking; 7 seats left in the database | Pass |
+| TC-BOOK-02 | Book the last seats | API | 2 seats | Book 2 | 201, 0 seats left | Pass |
+| TC-BOOK-03 | Exact total price | API | Prices 0.10, 19.99 and 0 | Book 3, 7 and 4 | 0.3, 139.93 and 0 | Pass |
+| TC-BOOK-04 | Price is fixed at booking time | API | A booking at price 100 | Change the price to 300, book again | The first total stays 200, the second is 600 | Pass |
+| TC-BOOK-05 | Login required | API | None | `POST /api/events/:id/book` without a token | 401 | Pass |
+| TC-BOOK-06 | Invalid ticket count | API | 10 seats | No body, missing, an array as body, null, 0, -1, 2.5, text, a boolean, a list | 400 `INVALID_TICKET_COUNT`; seats and bookings unchanged | Pass |
+| TC-BOOK-07 | More tickets than seats | API + Unit | 4 seats, 1 seat | Book 5, 2, and 3,000,000,000 | 409 `INSUFFICIENT_SEATS` with the available count; nothing changes | Pass |
+| TC-BOOK-08 | Sold-out event | API + Unit | 0 seats | Book 1 | 409 `SOLD_OUT` | Pass |
+| TC-BOOK-09 | Started event | API + Unit | Start in the past, and exactly now | Book 1 | 409 `EVENT_ALREADY_STARTED`; nothing changes | Pass |
+| TC-BOOK-10 | Bookable until the start | Unit | Fixed clock | Book 1 ms before the start and at the start | Confirmed, then refused | Pass |
+| TC-BOOK-11 | Started and sold out | Unit | Both are true | Book 1 | `EVENT_ALREADY_STARTED` | Pass |
+| TC-BOOK-12 | Unknown or malformed event id | API + Unit | None | `POST /api/events/:id/book` | 404, 400 | Pass |
+| TC-BOOK-13 | Parallel requests for the last seats | API | 20 users, 5 seats | All book 1 ticket at once | Exactly 5 succeed, 15 get 409, 0 seats left | Pass |
+| TC-BOOK-14 | Parallel bookings are never split | API | 10 seats | 10 requests for 3 tickets at once | 3 succeed, 1 seat left | Pass |
+| TC-BOOK-15 | Every parallel sale is counted | API | 100 seats | 20 requests for 2 tickets at once | 40 tickets sold, 60 seats left | Pass |
+| TC-BOOK-16 | Total price too high to store | API | Price 99999999.99 | Book 2, then 1 | 409 `TOTAL_PRICE_TOO_HIGH` with seats unchanged, then 201 | Pass |
+| TC-BOOK-17 | Deleted account | API | A token of a deleted user | Book 1 | 401, seats unchanged | Pass |
+| TC-BOOK-18 | Seats become free after a refusal | Unit | The first attempt is refused | Book 2 | Tried again and confirmed | Pass |
+| TC-BOOK-19 | Busy database | Integration (database) | The only connection is busy for 2.5 seconds | Book 1 | The booking waits and is confirmed | Pass |
+| TC-SEAT-01 | Add seats | API | Admin, 120 seats | `POST /api/events/:id/add-seats` with 30 | 200, the event has 150 seats | Pass |
+| TC-SEAT-02 | Sold-out event becomes bookable | API | 0 seats | Add 1, then book 1 | 201 | Pass |
+| TC-SEAT-03 | Invalid seats | API | Admin | No body, missing, null, 0, -5, 1.5, text, above the database limit | 400 with detail `seats`; nothing changes | Pass |
+| TC-SEAT-04 | New total above the database limit | API | 120 seats | Add one too many, then the exact maximum | 409 `TOO_MANY_SEATS` and nothing changes, then 200 | Pass |
+| TC-SEAT-05 | Unknown or malformed event id | API | Admin | Add 1 | 404, 400 | Pass |
+| TC-SEAT-06 | Adding seats needs an admin | API | None | Without a token, and as a USER | 401, 403, nothing changes | Pass |
+| TC-SEAT-07 | Add seats while users book | API | 10 seats | 10 bookings of 1 and 10 additions of 2 at once | 20 seats left | Pass |
+| TC-SEAT-08 | Edit the seats | API | 10 seats | `PUT` with `seatsAvailable` 4 and `expectedSeatsAvailable` 10 | 200, 4 seats | Pass |
+| TC-SEAT-09 | Edit based on old seats | API | 3 of 10 seats were just booked | `PUT` a new name and 10 seats, expecting 10 | 409 `SEATS_CHANGED`; nothing changes, the name included | Pass |
+| TC-SEAT-10 | Edit seats without the expected number | API | 10 seats | `PUT` with only `seatsAvailable`, or an invalid expected number | 400 with detail `expectedSeatsAvailable` | Pass |
+| TC-SEAT-11 | Edit other fields | API | 3 of 10 seats were just booked | `PUT` a new price | 200, still 7 seats | Pass |
+| TC-EVT-30 | Delete an event with a confirmed booking | API | One confirmed and one cancelled booking | `DELETE /api/events/:id` | 409 `EVENT_HAS_BOOKINGS`; event and both bookings remain | Pass |
+| TC-EVT-31 | Delete an event with only cancelled bookings | API | Two cancelled bookings | `DELETE /api/events/:id` | 204; event and bookings are gone | Pass |
+| TC-EVT-32 | Other events keep their bookings | API | Two events, one with a cancelled booking | Delete the other event | The booking remains | Pass |
+| TC-EVT-33 | Book during a deletion | API | Ten events | Book and delete at the same time | Either 201 and 409, or 404 and 204; a booking is never lost | Pass |
