@@ -31,7 +31,7 @@ export function UserMenu({ user }: { user: User }) {
           <button
             type="button"
             data-testid="logout-button"
-            className="flex min-h-11 w-full items-center gap-2 rounded-control px-3 font-semibold outline-offset-0 hover:bg-paper focus-visible:outline-cobalt"
+            className="flex min-h-11 w-full items-center gap-2 rounded-control px-3 font-semibold outline-offset-0 hover:bg-paper focus-visible:outline-cobalt!"
             onClick={logout}
           >
             <LogOut aria-hidden="true" className="size-5" />
