@@ -1,0 +1,44 @@
+import { randomUUID } from 'node:crypto';
+
+import { callEvents, jazzNight } from '../helpers/eventApi';
+import { prisma } from '../helpers/testDatabase';
+
+describe('DELETE /api/events/:id', () => {
+  let id: string;
+
+  beforeEach(async () => {
+    id = (await callEvents('post', '', jazzNight)).body.id;
+  });
+
+  it('answers 204, after which the event is gone and others remain', async () => {
+    const other = await callEvents('post', '', { ...jazzNight, code: 'BLUES-1' });
+
+    const response = await callEvents('delete', `/${id}`);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    expect((await callEvents('get', `/${id}`)).status).toBe(404);
+    expect((await callEvents('get', `/${other.body.id}`)).status).toBe(200);
+  });
+
+  it('answers 404 when the event is already gone or never existed', async () => {
+    await callEvents('delete', `/${id}`);
+
+    expect((await callEvents('delete', `/${id}`)).status).toBe(404);
+    expect((await callEvents('delete', `/${randomUUID()}`)).status).toBe(404);
+  });
+
+  it('answers 400 for a malformed id', async () => {
+    expect((await callEvents('delete', '/42')).status).toBe(400);
+  });
+
+  it.each([
+    ['nobody is logged in', null, 401],
+    ['a regular user is logged in', 'USER' as const, 403],
+  ])('deletes nothing when %s', async (_description, role, status) => {
+    const response = await callEvents('delete', `/${id}`, undefined, role);
+
+    expect(response.status).toBe(status);
+    expect(await prisma.event.count()).toBe(1);
+  });
+});

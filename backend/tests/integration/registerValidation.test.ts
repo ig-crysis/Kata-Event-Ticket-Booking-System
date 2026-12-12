@@ -20,6 +20,12 @@ describe('POST /api/auth/register validation', () => {
       'name',
       'Name contains an invalid character',
     ],
+    [
+      'a name with half an emoji',
+      { ...valid, name: 'Asha \ud83c' },
+      'name',
+      'Name contains an invalid character',
+    ],
     ['a missing email', { ...valid, email: undefined }, 'email', 'Email is required'],
     ['an invalid email', { ...valid, email: 'asha@' }, 'email', 'Email is not valid'],
     ['a missing password', { ...valid, password: undefined }, 'password', 'Password is required'],

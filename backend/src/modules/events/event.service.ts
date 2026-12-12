@@ -1,0 +1,55 @@
+import type { Clock } from '../../domain/clock';
+import type { Event } from '../../domain/event';
+import { normaliseEventCode } from '../../domain/eventCode';
+import { EventNotFoundError } from '../../domain/eventNotFoundError';
+import type { EventChanges, EventRepository, NewEvent } from '../../domain/eventRepository';
+import { ValidationError } from '../../errors/AppError';
+
+export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
+
+export type UpdateEventInput = EventChanges;
+
+export class EventService {
+  constructor(
+    private readonly events: EventRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async create(input: CreateEventInput): Promise<Event> {
+    this.assertStartsInFuture(input.startsAt);
+
+    return this.events.create({
+      ...input,
+      code: normaliseEventCode(input.code),
+      description: input.description ?? null,
+    });
+  }
+
+  async getById(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) throw new EventNotFoundError();
+    return event;
+  }
+
+  async update(id: string, changes: UpdateEventInput): Promise<Event> {
+    if (changes.startsAt) this.assertStartsInFuture(changes.startsAt);
+
+    const code = changes.code === undefined ? undefined : normaliseEventCode(changes.code);
+    const event = await this.events.update(id, { ...changes, code });
+    if (!event) throw new EventNotFoundError();
+    return event;
+  }
+
+  async delete(id: string): Promise<void> {
+    const deleted = await this.events.delete(id);
+    if (!deleted) throw new EventNotFoundError();
+  }
+
+  private assertStartsInFuture(startsAt: Date): void {
+    if (startsAt <= this.clock.now()) {
+      throw new ValidationError('Some fields are not valid', {
+        details: [{ field: 'startsAt', message: 'Start must be in the future' }],
+      });
+    }
+  }
+}

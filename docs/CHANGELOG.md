@@ -96,3 +96,43 @@ Found while reviewing the phase, each reproduced by a failing test first:
   rights to whoever registered that address first.
 - The role is read from the token, so a role change takes effect at the next login.
 - The `JWT_SECRET` check was planned for Phase 7 and was brought forward, because tokens need it now.
+
+## Phase 3: Event management (admin)
+
+### Added
+- Admins can create, update and delete events; any logged-in user can read one.
+- Field validation shared by create and update, with a message per field.
+- `EVENT_CODE_TAKEN` for a code that another event uses, whatever its case.
+
+### Changed
+- `parseBody` is now `parseInput`, because it also checks URL parameters.
+
+### Fixed
+Both found by probing the API, each reproduced by a failing test first:
+- Text with half an emoji (a lone surrogate) answered 500, also in registration and login. It now
+  answers 400 `VALIDATION_ERROR`.
+- A start that falls after the year 9999 in UTC answered 500. It now answers 400.
+
+### Endpoints
+- `POST /api/events` (admin)
+- `GET /api/events/:id` (logged in)
+- `PUT /api/events/:id` (admin)
+- `DELETE /api/events/:id` (admin)
+
+### Main files
+- `backend/src/modules/events/`, `backend/src/domain/event*.ts`
+- `backend/src/lib/parseInput.ts`, `backend/src/lib/parseId.ts`, `backend/src/lib/prismaErrors.ts`,
+  `backend/src/lib/storableText.ts`
+
+### Decisions
+- Limits the specification leaves open: 200 characters for name and venue, 2000 for the description.
+  Price and seats are limited by their database columns.
+- `startsAt` must include a time zone (`Z` or an offset), so it cannot be misread. It is returned in UTC.
+- `PUT` with an empty body changes nothing and answers 200. A `null` description clears it.
+- Other fields of an event that has started can still be corrected, but a start that is sent must be
+  in the future.
+- The unique index alone decides about duplicate codes, so simultaneous requests are safe.
+
+### Known issues
+- Deleting an event that has bookings is refused by the database and answers 500. Bookings cannot be
+  made yet; Phase 5 adds the proper 409.
