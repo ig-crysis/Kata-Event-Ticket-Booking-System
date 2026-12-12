@@ -10,9 +10,12 @@ function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async create(request: BookingRequest): Promise<Booking> {
+  async create(request: BookingRequest): Promise<Booking | null> {
     const row = await this.prisma.$transaction(async (tx) => {
-      const event = await tx.event.findUniqueOrThrow({ where: { id: request.eventId } });
+      const event = await tx.event.findUnique({ where: { id: request.eventId } });
+      if (!event || event.startsAt <= request.bookedAt) return null;
+      if (event.seatsAvailable < request.tickets) return null;
+
       await tx.event.update({
         where: { id: event.id },
         data: { seatsAvailable: event.seatsAvailable - request.tickets },
@@ -21,6 +24,6 @@ export class PrismaBookingRepository implements BookingRepository {
         data: { ...request, totalPrice: event.price.mul(request.tickets) },
       });
     });
-    return toBooking(row);
+    return row && toBooking(row);
   }
 }
