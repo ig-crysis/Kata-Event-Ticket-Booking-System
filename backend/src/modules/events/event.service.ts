@@ -31,6 +31,8 @@ export class EventService {
   }
 
   async update(id: string, changes: UpdateEventInput): Promise<Event> {
+    if (changes.startsAt) this.assertStartsInFuture(changes.startsAt);
+
     const code = changes.code === undefined ? undefined : normaliseEventCode(changes.code);
     const event = await this.events.update(id, { ...changes, code });
     if (!event) throw new NotFoundError('Event not found');

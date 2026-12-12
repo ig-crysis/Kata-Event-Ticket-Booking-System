@@ -32,6 +32,7 @@ export class PrismaEventRepository implements EventRepository {
       return toEvent(await this.prisma.event.update({ where: { id }, data: changes }));
     } catch (error) {
       if (isMissingRecord(error)) return null;
+      if (isUniqueViolation(error)) throw new EventCodeTakenError();
       throw error;
     }
   }
