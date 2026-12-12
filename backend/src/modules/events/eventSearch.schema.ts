@@ -34,6 +34,7 @@ const moment = (label: string, timeForDateOnly: string) =>
       }),
     )
     .transform((value) => new Date(value))
+    .refine((date) => date.getUTCFullYear() >= 0, `${label} is too far in the past`)
     .refine(isWithinYear9999, `${label} is too far in the future`);
 
 const price = (label: string) => {
