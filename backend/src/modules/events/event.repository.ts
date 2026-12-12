@@ -36,4 +36,9 @@ export class PrismaEventRepository implements EventRepository {
       throw error;
     }
   }
+
+  async delete(id: string): Promise<boolean> {
+    const { count } = await this.prisma.event.deleteMany({ where: { id } });
+    return count === 1;
+  }
 }

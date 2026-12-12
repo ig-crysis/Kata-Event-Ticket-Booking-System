@@ -10,4 +10,6 @@ export interface EventRepository {
   findById(id: string): Promise<Event | null>;
   /** Returns null when the event does not exist. */
   update(id: string, changes: EventChanges): Promise<Event | null>;
+  /** Returns false when the event does not exist. */
+  delete(id: string): Promise<boolean>;
 }

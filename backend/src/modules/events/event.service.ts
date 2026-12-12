@@ -39,8 +39,9 @@ export class EventService {
     return event;
   }
 
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async delete(id: string): Promise<void> {
+    const deleted = await this.events.delete(id);
+    if (!deleted) throw new NotFoundError('Event not found');
   }
 
   private assertStartsInFuture(startsAt: Date): void {

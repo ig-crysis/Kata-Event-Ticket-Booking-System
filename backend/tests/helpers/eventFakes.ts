@@ -21,4 +21,11 @@ export class InMemoryEventRepository implements EventRepository {
     const given = Object.entries(changes).filter(([, value]) => value !== undefined);
     return Object.assign(event, Object.fromEntries(given));
   }
+
+  async delete(id: string): Promise<boolean> {
+    const index = this.events.findIndex((event) => event.id === id);
+    if (index === -1) return false;
+    this.events.splice(index, 1);
+    return true;
+  }
 }
