@@ -31,6 +31,10 @@ export class EventService {
     return event;
   }
 
+  async listUpcoming(): Promise<Event[]> {
+    throw new Error('Not implemented');
+  }
+
   async update(id: string, changes: UpdateEventInput): Promise<Event> {
     if (changes.startsAt) this.assertStartsInFuture(changes.startsAt);
 

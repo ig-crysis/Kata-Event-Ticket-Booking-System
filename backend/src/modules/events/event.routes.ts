@@ -11,6 +11,7 @@ export function eventRoutes(eventService: EventService, tokens: TokenService): R
   const router = Router();
   router.use(authenticate(tokens));
   router.post('/', requireAdmin, controller.create);
+  router.get('/', controller.list);
   router.get('/:id', controller.getById);
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.delete);

@@ -123,4 +123,16 @@ describe('EventService', () => {
       });
     });
   });
+
+  describe('listUpcoming', () => {
+    it('follows the clock: an event leaves the list once it starts', async () => {
+      const event = await events.create(jazzNight);
+
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(events.listUpcoming()).resolves.toEqual([event]);
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(events.listUpcoming()).resolves.toEqual([]);
+    });
+  });
 });
