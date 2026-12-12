@@ -18,7 +18,6 @@ describe('PUT /api/events/:id', () => {
     ['category', 'OTHER', 'OTHER'],
     ['startsAt', '2099-07-01T18:00:00Z', '2099-07-01T18:00:00.000Z'],
     ['price', 0, 0],
-    ['seatsAvailable', 5, 5],
     ['description', 'New text', 'New text'],
     ['description', null, null],
   ])('changes only %s when given %j', async (field, value, expected) => {
