@@ -16,6 +16,11 @@ export interface BookInput {
   tickets: number;
 }
 
+export interface CancelInput {
+  userId: string;
+  bookingId: string;
+}
+
 export interface UserBooking extends BookingWithEvent {
   /** True while the booking is confirmed and the event has not started. */
   canCancel: boolean;
@@ -45,6 +50,10 @@ export class BookingService {
       ...booking,
       canCancel: booking.status === 'CONFIRMED' && booking.event.startsAt > now,
     }));
+  }
+
+  async cancel(_input: CancelInput): Promise<Booking> {
+    throw new Error('Not implemented');
   }
 
   private async reasonForRefusal(

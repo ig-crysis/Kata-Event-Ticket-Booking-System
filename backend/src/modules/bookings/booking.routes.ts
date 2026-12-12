@@ -15,5 +15,6 @@ export function bookingRoutes(deps: BookingRouteDependencies): Router {
   const router = Router();
   router.use(authenticate(deps.tokenService));
   router.get('/me', controller.listMine);
+  router.post('/:id/cancel', controller.cancel);
   return router;
 }

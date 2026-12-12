@@ -25,6 +25,7 @@ export async function logInAs(name: string, role: Role = 'USER') {
     id,
     send,
     myBookings: () => send('get', '/bookings/me'),
+    cancel: (bookingId: string) => send('post', `/bookings/${bookingId}/cancel`),
     book: (eventId: string, tickets: unknown) =>
       send('post', `/events/${eventId}/book`, { tickets }),
   };

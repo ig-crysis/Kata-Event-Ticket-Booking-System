@@ -16,4 +16,7 @@ export interface BookingRepository {
   create(request: BookingRequest): Promise<Booking | null>;
   /** All bookings of the user, newest first. */
   findByUser(userId: string): Promise<BookingWithEvent[]>;
+  findById(id: string): Promise<BookingWithEvent | null>;
+  /** Marks the booking as cancelled and returns its tickets to the event, both or neither. */
+  cancel(id: string, cancelledAt: Date): Promise<Booking>;
 }

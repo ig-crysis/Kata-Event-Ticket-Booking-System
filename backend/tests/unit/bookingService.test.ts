@@ -98,4 +98,20 @@ describe('BookingService', () => {
       await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: false }]);
     });
   });
+
+  describe('cancel', () => {
+    it('cancels the booking at the current time and returns the seats', async () => {
+      const booking = await book(2);
+      clock.set('2030-02-01T00:00:00.000Z');
+
+      const cancelled = await service.cancel({ userId: 'user-1', bookingId: booking.id });
+
+      expect(cancelled).toMatchObject({
+        id: booking.id,
+        status: 'CANCELLED',
+        cancelledAt: new Date('2030-02-01T00:00:00.000Z'),
+      });
+      expect(event.seatsAvailable).toBe(5);
+    });
+  });
 });

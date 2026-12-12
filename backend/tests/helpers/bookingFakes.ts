@@ -28,6 +28,20 @@ export class InMemoryBookingRepository implements BookingRepository {
     return Promise.all(own.map((booking) => this.withEvent(booking)));
   }
 
+  async findById(id: string): Promise<BookingWithEvent | null> {
+    const booking = this.bookings.find((candidate) => candidate.id === id);
+    return booking ? this.withEvent(booking) : null;
+  }
+
+  async cancel(id: string, cancelledAt: Date): Promise<Booking> {
+    const booking = this.bookings.find((candidate) => candidate.id === id);
+    if (!booking) throw new Error('No such booking');
+
+    const event = await this.events.findById(booking.eventId);
+    if (event) event.seatsAvailable += booking.tickets;
+    return Object.assign(booking, { status: 'CANCELLED', cancelledAt });
+  }
+
   private async withEvent(booking: Booking): Promise<BookingWithEvent> {
     const event = await this.events.findById(booking.eventId);
     if (!event) throw new Error('No such event');
