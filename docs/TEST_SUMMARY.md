@@ -38,16 +38,18 @@ Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`
 
 | Suite       | Total | Passed | Failed | Skipped |
 |-------------|-------|--------|--------|---------|
-| Unit        | 53    | 53     | 0      | 0       |
-| Integration | 32    | 32     | 0      | 0       |
-| **All**     | **85**| **85** | **0**  | **0**   |
+| Unit        | 54    | 54     | 0      | 0       |
+| Integration | 36    | 36     | 0      | 0       |
+| **All**     | **90**| **90** | **0**  | **0**   |
 
 Totals cover the whole suite, including Phase 1.
 
-Coverage: 99.47% statements, 95% branches, 100% functions, 99.45% lines.
+Coverage: 99.49% statements, 95.91% branches, 100% functions, 99.47% lines.
 
 Notes:
 - Not covered: the default bcrypt cost (tests use a lower one for speed), and passing on database
   errors other than a duplicate email in `user.repository.ts`.
 - Also checked by hand: `npm run db:seed` twice on the development database, and the compiled server
   answering a login request.
+- The review of this phase found five requests that wrongly answered 500. They were fixed test-first;
+  see "Fixed" in the changelog.

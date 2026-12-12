@@ -60,9 +60,14 @@ No test cases. Phase 0 only sets up the repository structure and documentation.
 | TC-AUTH-20 | authenticate accepts a valid token | Unit | Test-only route | Send `Bearer` and `bearer` tokens | 200, `req.user` holds id and role | Pass |
 | TC-AUTH-21 | authenticate refuses everything else | Unit | Test-only route | Send no header, another scheme, no scheme, no token, a bad signature, an expired token | 401 `UNAUTHORIZED` | Pass |
 | TC-AUTH-22 | requireAdmin | Unit | Test-only route | Call as ADMIN, as USER, and with no user | ADMIN passes; the others get 403 `FORBIDDEN` | Pass |
+| TC-AUTH-23 | Null character in the name | API | None | Register with a null character in the name | 400 `VALIDATION_ERROR` with detail `name`, nothing stored | Pass |
+| TC-AUTH-24 | Null character in the email | API | None | Log in with a null character in the email | 400 `VALIDATION_ERROR` with detail `email` | Pass |
 | TC-SEED-01 | Seed creates the admin | Unit | No users | Run the seed | One ADMIN with a lowercased email and a hashed password | Pass |
 | TC-SEED-02 | Seed can run twice | API + Unit | No users | Run the seed twice, then log in as the admin | One user, login works with role `ADMIN` | Pass |
 | TC-SEED-03 | Seed never promotes a regular user | Unit | A USER has the admin email | Run the seed | An error; the user stays `USER` | Pass |
 | TC-CONF-01 | App settings | Unit | None | Load with all settings, and with only `JWT_SECRET` | Typed settings; defaults for the port and token lifetime | Pass |
 | TC-CONF-02 | Invalid app settings | Unit | None | Load without `JWT_SECRET`, with an empty one, or with a non-numeric `PORT` | An error naming the setting | Pass |
 | TC-CONF-03 | Admin settings | Unit | None | Load complete, incomplete and short-password settings | Typed settings, or an error naming the setting | Pass |
+| TC-ERR-14 | Body over the size limit | API | None | `POST /api/auth/login` with a 200 KB body | 413 `PAYLOAD_TOO_LARGE` | Pass |
+| TC-ERR-15 | Unsupported charset | API | None | `POST /api/auth/login` with `charset=foo` | 415 `UNSUPPORTED_MEDIA_TYPE` | Pass |
+| TC-ERR-16 | Malformed URL | Unit | Test app with an `/events/:id` route | `GET /events/%` | 400 `BAD_REQUEST` | Pass |

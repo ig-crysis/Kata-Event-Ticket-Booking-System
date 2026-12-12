@@ -68,6 +68,17 @@ endpoints touched, and the decisions taken. Sections are appended in phase order
   real implementations.
 - README: added the admin seed step.
 
+### Fixed
+Found while reviewing the phase, each reproduced by a failing test first:
+- A body over the size limit, an unsupported charset and a malformed URL answered 500. They now answer
+  413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE` and 400 `BAD_REQUEST`.
+- A null character in the name (registration) or email (login) answered 500. It now answers 400
+  `VALIDATION_ERROR`.
+
+### Known issues
+- `JWT_EXPIRES_IN` is not checked at start-up. An invalid value makes every login fail, and a plain
+  number such as `3600` is read as milliseconds. To be fixed before deployment (Phase 9).
+
 ### Endpoints
 - `POST /api/auth/register`
 - `POST /api/auth/login`
