@@ -24,3 +24,9 @@ export function authenticate(tokens: TokenService): RequestHandler {
     next();
   };
 }
+
+/** The user that authenticate put on the request. */
+export function authenticatedUser(req: Request): NonNullable<Request['user']> {
+  if (!req.user) throw new UnauthorizedError('Please log in first');
+  return req.user;
+}

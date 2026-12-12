@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Event, Prisma } from '@prisma/client';
 import request from 'supertest';
 
 import { JwtTokenService } from '../../src/lib/jwtTokenService';
@@ -26,8 +26,8 @@ export function readEvents(path = '') {
 export async function storeEvent(
   code: string,
   fields: Partial<Prisma.EventCreateInput> = {},
-): Promise<void> {
-  await prisma.event.create({
+): Promise<Event> {
+  return prisma.event.create({
     data: {
       code,
       name: 'Some Event',
