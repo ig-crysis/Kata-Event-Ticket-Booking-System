@@ -20,6 +20,7 @@ export interface AppOptions {
   authRateLimit: number;
   /** Number of proxies in front of the app, needed to see the real address of a client. */
   trustedProxies: number;
+  logRequests: boolean;
 }
 
 export function createApp(deps: AppDependencies, options: AppOptions): Express {

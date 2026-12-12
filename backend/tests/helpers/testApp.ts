@@ -10,6 +10,7 @@ export const testAppOptions: AppOptions = {
   corsOrigins: ['http://localhost:5173', 'https://tickets.example.com'],
   authRateLimit: 100,
   trustedProxies: 0,
+  logRequests: false,
 };
 
 /** The real app on the test database, with a low bcrypt cost for speed. */

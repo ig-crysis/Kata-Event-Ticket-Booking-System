@@ -23,6 +23,7 @@ describe('loadConfig', () => {
         corsOrigins: ['https://tickets.example.com', 'https://admin.example.com'],
         authRateLimit: 100,
         trustedProxies: 1,
+        logRequests: true,
       },
     });
   });
@@ -31,8 +32,17 @@ describe('loadConfig', () => {
     expect(loadConfig(required)).toEqual({
       port: 4000,
       jwt: { secret: 'top-secret', expiresIn: '1h' },
-      app: { corsOrigins: ['http://localhost:5173'], authRateLimit: 30, trustedProxies: 0 },
+      app: {
+        corsOrigins: ['http://localhost:5173'],
+        authRateLimit: 30,
+        trustedProxies: 0,
+        logRequests: true,
+      },
     });
+  });
+
+  it('turns request logging off in tests', () => {
+    expect(loadConfig({ ...required, NODE_ENV: 'test' }).app.logRequests).toBe(false);
   });
 
   it.each(['DATABASE_URL', 'JWT_SECRET'])('refuses to start without %s', (name) => {

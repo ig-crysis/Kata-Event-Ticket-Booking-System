@@ -58,6 +58,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       corsOrigins: settings.CORS_ORIGIN,
       authRateLimit: settings.AUTH_RATE_LIMIT,
       trustedProxies: settings.TRUSTED_PROXIES,
+      logRequests: false, // Not implemented
     },
   };
 }
