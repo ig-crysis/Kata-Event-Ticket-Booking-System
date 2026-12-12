@@ -1,0 +1,41 @@
+import jwt from 'jsonwebtoken';
+import request from 'supertest';
+
+import { createTestApp, testJwt } from '../helpers/testApp';
+
+const asha = { name: 'Asha', email: 'asha@example.com', password: 's3cret-pass' };
+
+describe('POST /api/auth/login', () => {
+  const app = createTestApp();
+  const login = (body: object) => request(app).post('/api/auth/login').send(body);
+
+  beforeEach(async () => {
+    await request(app).post('/api/auth/register').send(asha);
+  });
+
+  it('returns the user and a token with the user id and role', async () => {
+    const response = await login({ email: 'Asha@Example.com', password: asha.password });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      user: { id: expect.any(String), name: 'Asha', email: 'asha@example.com', role: 'USER' },
+      token: expect.any(String),
+    });
+    expect(jwt.verify(response.body.token, testJwt.secret)).toMatchObject({
+      sub: response.body.user.id,
+      role: 'USER',
+    });
+  });
+
+  it('gives an identical 401 for a wrong password and an unknown email', async () => {
+    const wrongPassword = await login({ email: asha.email, password: 'wrong-pass' });
+    const unknownEmail = await login({ email: 'nobody@example.com', password: asha.password });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(unknownEmail.status).toBe(401);
+    expect(wrongPassword.body).toEqual({
+      error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+    });
+    expect(unknownEmail.body).toEqual(wrongPassword.body);
+  });
+});

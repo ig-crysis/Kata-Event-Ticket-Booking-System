@@ -11,4 +11,8 @@ export class AuthController {
     const input = parseBody(registerSchema, req.body);
     res.status(201).json(await this.auth.register(input));
   };
+
+  login = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.auth.login(req.body));
+  };
 }

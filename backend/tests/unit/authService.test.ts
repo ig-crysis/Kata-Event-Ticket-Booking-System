@@ -42,4 +42,41 @@ describe('AuthService', () => {
       expect(users.users).toHaveLength(1);
     });
   });
+
+  describe('login', () => {
+    beforeEach(async () => {
+      await auth.register(asha);
+    });
+
+    it('returns the user and a token for the right password, whatever the email case', async () => {
+      await expect(
+        auth.login({ email: ' ASHA@example.com', password: asha.password }),
+      ).resolves.toEqual({
+        user: { id: 'user-1', name: 'Asha', email: 'asha@example.com', role: 'USER' },
+        token: 'token:user-1:USER',
+      });
+    });
+
+    it.each([
+      ['a wrong password', { email: asha.email, password: 'wrong-pass' }],
+      ['an unknown email', { email: 'nobody@example.com', password: asha.password }],
+    ])('answers %s with the same 401', async (_description, credentials) => {
+      await expect(auth.login(credentials)).rejects.toMatchObject({
+        statusCode: 401,
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password',
+      });
+    });
+
+    it('checks a password for an unknown email too, so response time reveals nothing', async () => {
+      const matches = jest.spyOn(FakePasswordHasher.prototype, 'matches');
+
+      await expect(
+        auth.login({ email: 'nobody@example.com', password: 'x' }),
+      ).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+
+      expect(matches).toHaveBeenCalledTimes(1);
+      matches.mockRestore();
+    });
+  });
 });

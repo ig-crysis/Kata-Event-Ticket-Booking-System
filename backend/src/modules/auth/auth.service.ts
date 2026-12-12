@@ -11,6 +11,8 @@ export interface RegisterInput {
   password: string;
 }
 
+export type LoginInput = Pick<RegisterInput, 'email' | 'password'>;
+
 export interface AuthResult {
   user: PublicUser;
   token: string;
@@ -41,5 +43,9 @@ export class AuthService {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
       token: this.tokens.issue({ userId: user.id, role: user.role }),
     };
+  }
+
+  async login(_input: LoginInput): Promise<AuthResult> {
+    throw new Error('Not implemented');
   }
 }
