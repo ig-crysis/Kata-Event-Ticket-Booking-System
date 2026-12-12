@@ -1,6 +1,10 @@
+import { PrismaClient } from '@prisma/client';
+
+import { PrismaBookingRepository } from '../../src/modules/bookings/booking.repository';
 import { logInAs, seatsOf } from '../helpers/bookingApi';
 import { storeEvent } from '../helpers/eventListing';
 import { prisma } from '../helpers/testDatabase';
+import { testDatabaseUrl } from '../helpers/testDatabaseUrl';
 
 describe('parallel booking requests', () => {
   const ticketsBooked = async (eventId: string) => {
@@ -46,5 +50,28 @@ describe('parallel booking requests', () => {
 
     expect(await ticketsBooked(event.id)).toBe(40);
     expect(await seatsOf(event.id)).toBe(60);
+  });
+
+  it('wait their turn when all database connections are busy', async () => {
+    const event = await storeEvent('JAZZ', { seatsAvailable: 5 });
+    const asha = await logInAs('Asha');
+    const url = new URL(testDatabaseUrl());
+    url.searchParams.set('connection_limit', '1');
+    const busyDatabase = new PrismaClient({ datasourceUrl: url.toString() });
+
+    try {
+      const otherWork = busyDatabase.$transaction((tx) => tx.$executeRaw`SELECT pg_sleep(2.5)`);
+      const booking = new PrismaBookingRepository(busyDatabase).create({
+        userId: asha.id,
+        eventId: event.id,
+        tickets: 1,
+        bookedAt: new Date('2030-01-01T12:00:00.000Z'),
+      });
+
+      await expect(booking).resolves.toMatchObject({ status: 'CONFIRMED' });
+      await otherWork;
+    } finally {
+      await busyDatabase.$disconnect();
+    }
   });
 });
