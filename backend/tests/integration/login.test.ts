@@ -38,4 +38,19 @@ describe('POST /api/auth/login', () => {
     });
     expect(unknownEmail.body).toEqual(wrongPassword.body);
   });
+
+  it.each([
+    ['email', { password: asha.password }, 'Email is required'],
+    ['email', { email: '  ', password: asha.password }, 'Email is required'],
+    ['password', { email: asha.email }, 'Password is required'],
+    ['password', { email: asha.email, password: '' }, 'Password is required'],
+  ])('answers 400 when %s is missing: %j', async (field, body, message) => {
+    const response = await login(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      details: [{ field, message }],
+    });
+  });
 });
