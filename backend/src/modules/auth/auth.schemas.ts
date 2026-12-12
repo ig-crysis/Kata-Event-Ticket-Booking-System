@@ -17,3 +17,9 @@ export const registerSchema = z.object({
     .min(8, 'Password must have at least 8 characters')
     .refine((password) => Buffer.byteLength(password) <= BCRYPT_MAX_BYTES, 'Password is too long'),
 });
+
+/** Only checks presence: telling which format rule failed would help nobody log in. */
+export const loginSchema = z.object({
+  email: z.string({ error: 'Email is required' }).trim().min(1, 'Email is required'),
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+});

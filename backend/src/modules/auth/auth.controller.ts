@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 
 import { parseBody } from '../../lib/parseBody';
-import { registerSchema } from './auth.schemas';
+import { loginSchema, registerSchema } from './auth.schemas';
 import type { AuthService } from './auth.service';
 
 export class AuthController {
@@ -13,6 +13,6 @@ export class AuthController {
   };
 
   login = async (req: Request, res: Response): Promise<void> => {
-    res.json(await this.auth.login(req.body));
+    res.json(await this.auth.login(parseBody(loginSchema, req.body)));
   };
 }
