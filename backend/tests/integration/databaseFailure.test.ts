@@ -9,7 +9,7 @@ import { PrismaUserRepository } from '../../src/modules/auth/user.repository';
 import { PrismaBookingRepository } from '../../src/modules/bookings/booking.repository';
 import { PrismaEventRepository } from '../../src/modules/events/event.repository';
 import { tokenFor } from '../helpers/eventApi';
-import { testJwt } from '../helpers/testApp';
+import { testAppOptions, testJwt } from '../helpers/testApp';
 
 const id = '5d0f7f0e-3c1c-4f0a-9d8e-0a4a3c1b2d10';
 
@@ -30,7 +30,7 @@ describe('when the database cannot be reached', () => {
       jwt: testJwt,
     });
 
-    const response = await request(createApp(deps))
+    const response = await request(createApp(deps, testAppOptions))
       .get('/api/events')
       .set('Authorization', `Bearer ${tokenFor('USER')}`);
 

@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { callEvents, jazzNight } from '../helpers/eventApi';
 import { createTestApp } from '../helpers/testApp';
 
 describe('requests that cannot be read', () => {
@@ -15,6 +16,19 @@ describe('requests that cannot be read', () => {
     expect(response.body).toEqual({
       error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
     });
+  });
+
+  it('limits a body to 20 kB, which leaves room for the longest valid event', async () => {
+    const tooLarge = await callEvents('post', '', { ...jazzNight, extra: 'x'.repeat(20_500) });
+    const longest = await callEvents('post', '', {
+      ...jazzNight,
+      name: '音'.repeat(200),
+      venue: '音'.repeat(200),
+      description: '音'.repeat(2000),
+    });
+
+    expect(tooLarge.status).toBe(413);
+    expect(longest.status).toBe(201);
   });
 
   it('answers 415 UNSUPPORTED_MEDIA_TYPE for an unknown charset', async () => {
