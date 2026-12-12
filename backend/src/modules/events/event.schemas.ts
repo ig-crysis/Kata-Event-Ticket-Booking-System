@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
 import { eventCategories, MAX_SEATS } from '../../domain/event';
+import { MAX_AMOUNT } from '../../domain/money';
 import { positiveWholeNumber } from '../../lib/positiveWholeNumber';
 import { requiredText, text } from '../../lib/textSchemas';
-
-export const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
 
 const CODE_RULE = 'Code must be 3 to 20 letters, digits or hyphens';
 const START_RULE = 'Start must be an ISO 8601 date and time';
@@ -31,7 +30,7 @@ export const createEventSchema = z.object({
   price: z
     .number({ error: 'Price must be a number' })
     .min(0, 'Price must be 0 or more')
-    .max(MAX_PRICE, 'Price is too high')
+    .max(MAX_AMOUNT, 'Price is too high')
     .refine(hasAtMostTwoDecimals, 'Price can have at most 2 decimals'),
   seatsAvailable: z.int({ error: SEATS_RULE }).min(0, SEATS_RULE).max(MAX_SEATS, 'Too many seats'),
   description: text('Description', 2000, 'Description must be text')

@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 import { eventCategories } from '../../domain/event';
 import type { EventFilters } from '../../domain/eventRepository';
+import { MAX_AMOUNT } from '../../domain/money';
 import { text } from '../../lib/textSchemas';
-import { CATEGORY_RULE, isWithinYear9999, MAX_PRICE } from './event.schemas';
+import { CATEGORY_RULE, isWithinYear9999 } from './event.schemas';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const DECIMAL_NUMBER = /^\d+(\.\d+)?$/;
@@ -38,7 +39,7 @@ const price = (label: string) => {
     .string({ error: rule })
     .regex(DECIMAL_NUMBER, { error: rule, abort: true })
     .transform(Number)
-    .refine((value) => value <= MAX_PRICE, `${label} is too high`);
+    .refine((value) => value <= MAX_AMOUNT, `${label} is too high`);
 };
 
 export const searchEventsSchema = z
