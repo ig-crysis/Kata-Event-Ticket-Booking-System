@@ -1,4 +1,6 @@
-export type EventCategory = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE' | 'OTHER';
+export const eventCategories = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'] as const;
+
+export type EventCategory = (typeof eventCategories)[number];
 
 export interface Event {
   id: string;

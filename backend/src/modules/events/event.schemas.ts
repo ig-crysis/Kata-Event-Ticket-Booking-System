@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+import { eventCategories } from '../../domain/event';
+import { hasNoNullCharacter } from '../../lib/nullCharacter';
+
+const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
+const MAX_SEATS = 2_147_483_647; // PostgreSQL integer
+
+const CODE_RULE = 'Code must be 3 to 20 letters, digits or hyphens';
+const START_RULE = 'Start must be an ISO 8601 date and time';
+const SEATS_RULE = 'Seats must be a whole number of 0 or more';
+
+const requiredText = (label: string, maxLength: number) =>
+  z
+    .string({ error: `${label} is required` })
+    .trim()
+    .min(1, `${label} is required`)
+    .max(maxLength, `${label} is too long`)
+    .refine(hasNoNullCharacter, `${label} contains an invalid character`);
+
+const hasAtMostTwoDecimals = (price: number) => /^-?\d+(\.\d{1,2})?$/.test(String(price));
+
+export const createEventSchema = z.object({
+  code: z
+    .string({ error: 'Code is required' })
+    .trim()
+    .regex(/^[A-Za-z0-9-]{3,20}$/, CODE_RULE),
+  name: requiredText('Name', 200),
+  venue: requiredText('Venue', 200),
+  category: z.enum(eventCategories, {
+    error: `Category must be one of ${eventCategories.join(', ')}`,
+  }),
+  startsAt: z.iso
+    .datetime({ offset: true, error: START_RULE })
+    .transform((startsAt) => new Date(startsAt)),
+  price: z
+    .number({ error: 'Price must be a number' })
+    .min(0, 'Price must be 0 or more')
+    .max(MAX_PRICE, 'Price is too high')
+    .refine(hasAtMostTwoDecimals, 'Price can have at most 2 decimals'),
+  seatsAvailable: z.int({ error: SEATS_RULE }).min(0, SEATS_RULE).max(MAX_SEATS, 'Too many seats'),
+  description: z
+    .string({ error: 'Description must be text' })
+    .trim()
+    .max(2000, 'Description is too long')
+    .refine(hasNoNullCharacter, 'Description contains an invalid character')
+    .transform((description) => description || null)
+    .nullable()
+    .optional(),
+});
