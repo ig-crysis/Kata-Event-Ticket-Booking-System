@@ -1,5 +1,6 @@
 import { EventService } from '../../src/modules/events/event.service';
 import { InMemoryEventRepository } from '../helpers/eventFakes';
+import { FixedClock } from '../helpers/fixedClock';
 
 const jazzNight = {
   code: 'jazz-2030',
@@ -17,7 +18,7 @@ describe('EventService', () => {
 
   beforeEach(() => {
     repository = new InMemoryEventRepository();
-    events = new EventService(repository);
+    events = new EventService(repository, new FixedClock('2030-01-01T12:00:00.000Z'));
   });
 
   describe('create', () => {
@@ -26,6 +27,25 @@ describe('EventService', () => {
 
       expect(event).toEqual({ ...jazzNight, id: 'event-1', code: 'JAZZ-2030', description: null });
       expect(repository.events).toEqual([event]);
+    });
+
+    it.each(['2030-01-01T12:00:00.000Z', '2029-12-31T23:59:59.000Z'])(
+      'refuses an event that starts now or earlier (%s)',
+      async (startsAt) => {
+        await expect(
+          events.create({ ...jazzNight, startsAt: new Date(startsAt) }),
+        ).rejects.toMatchObject({
+          code: 'VALIDATION_ERROR',
+          details: [{ field: 'startsAt', message: 'Start must be in the future' }],
+        });
+        expect(repository.events).toHaveLength(0);
+      },
+    );
+
+    it('accepts an event that starts a moment from now', async () => {
+      const startsAt = new Date('2030-01-01T12:00:00.001Z');
+
+      await expect(events.create({ ...jazzNight, startsAt })).resolves.toMatchObject({ startsAt });
     });
   });
 });
