@@ -33,12 +33,13 @@ export class InMemoryBookingRepository implements BookingRepository {
     return booking ? this.withEvent(booking) : null;
   }
 
-  async cancel(id: string, cancelledAt: Date): Promise<Booking> {
+  async cancel(id: string, cancelledAt: Date): Promise<Booking | null> {
     const booking = this.bookings.find((candidate) => candidate.id === id);
-    if (!booking) throw new Error('No such booking');
+    if (booking?.status !== 'CONFIRMED') return null;
 
     const event = await this.events.findById(booking.eventId);
-    if (event) event.seatsAvailable += booking.tickets;
+    if (!event || event.startsAt <= cancelledAt) return null;
+    event.seatsAvailable += booking.tickets;
     return Object.assign(booking, { status: 'CANCELLED', cancelledAt });
   }
 

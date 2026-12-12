@@ -145,6 +145,17 @@ describe('BookingService', () => {
       await expect(cancel(id)).rejects.toMatchObject({ code: 'BOOKING_ALREADY_CANCELLED' });
     });
 
+    it('checks the rules again when the booking changed in the meantime', async () => {
+      const { id } = await book(1);
+      jest.spyOn(bookings, 'cancel').mockImplementationOnce(async () => {
+        await bookings.cancel(id, clock.now());
+        return null;
+      });
+
+      await expect(cancel(id)).rejects.toMatchObject({ code: 'BOOKING_ALREADY_CANCELLED' });
+      expect(event.seatsAvailable).toBe(5);
+    });
+
     it('refuses an unknown booking', async () => {
       await expect(cancel('booking-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });
