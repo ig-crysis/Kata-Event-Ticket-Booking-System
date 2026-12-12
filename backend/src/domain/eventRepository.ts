@@ -26,6 +26,9 @@ export interface EventRepository {
   update(id: string, changes: EventChanges, expectedSeats?: number): Promise<Event | null>;
   /** Returns null when the event does not exist. Throws TooManySeatsError above MAX_SEATS. */
   addSeats(id: string, seats: number): Promise<Event | null>;
-  /** Returns false when the event does not exist. */
+  /**
+   * Deletes the event and its cancelled bookings. Returns false when the event does not exist.
+   * Throws EventHasBookingsError, and deletes nothing, when a booking is confirmed.
+   */
   delete(id: string): Promise<boolean>;
 }

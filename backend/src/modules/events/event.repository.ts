@@ -2,6 +2,7 @@ import type { Event as EventRow, Prisma, PrismaClient } from '@prisma/client';
 
 import { type Event, MAX_SEATS } from '../../domain/event';
 import { EventCodeTakenError } from '../../domain/eventCodeTakenError';
+import { EventHasBookingsError } from '../../domain/eventHasBookingsError';
 import type {
   EventChanges,
   EventFilters,
@@ -9,7 +10,7 @@ import type {
   NewEvent,
 } from '../../domain/eventRepository';
 import { TooManySeatsError } from '../../domain/tooManySeatsError';
-import { isMissingRecord, isUniqueViolation } from '../../lib/prismaErrors';
+import { isBrokenReference, isMissingRecord, isUniqueViolation } from '../../lib/prismaErrors';
 
 /** A number keeps all digits of a Decimal(10,2), so the API can return prices as numbers. */
 function toEvent(row: EventRow): Event {
@@ -75,7 +76,16 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const { count } = await this.prisma.event.deleteMany({ where: { id } });
-    return count === 1;
+    try {
+      const [, { count }] = await this.prisma.$transaction([
+        this.prisma.booking.deleteMany({ where: { eventId: id, status: 'CANCELLED' } }),
+        this.prisma.event.deleteMany({ where: { id } }),
+      ]);
+      return count === 1;
+    } catch (error) {
+      // A confirmed booking still points to the event. The cancelled ones are restored.
+      if (isBrokenReference(error)) throw new EventHasBookingsError();
+      throw error;
+    }
   }
 }
