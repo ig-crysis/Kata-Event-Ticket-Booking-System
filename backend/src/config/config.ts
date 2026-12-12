@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.infer<T> {
+  const result = schema.safeParse(env);
+  if (!result.success) {
+    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+
 export interface Config {
   port: number;
   jwt: { secret: string; expiresIn: string };
@@ -12,12 +20,7 @@ const envSchema = z.object({
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
-  const result = envSchema.safeParse(env);
-  if (!result.success) {
-    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
-  }
-
-  const { PORT, JWT_SECRET, JWT_EXPIRES_IN } = result.data;
+  const { PORT, JWT_SECRET, JWT_EXPIRES_IN } = parseEnv(envSchema, env);
   return { port: PORT, jwt: { secret: JWT_SECRET, expiresIn: JWT_EXPIRES_IN } };
 }
 
@@ -34,11 +37,6 @@ const adminEnvSchema = z.object({
 });
 
 export function loadAdminConfig(env: NodeJS.ProcessEnv): AdminConfig {
-  const result = adminEnvSchema.safeParse(env);
-  if (!result.success) {
-    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
-  }
-
-  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = result.data;
+  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = parseEnv(adminEnvSchema, env);
   return { name: ADMIN_NAME, email: ADMIN_EMAIL, password: ADMIN_PASSWORD };
 }
