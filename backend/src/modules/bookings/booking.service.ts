@@ -9,7 +9,7 @@ import {
 } from '../../domain/bookingErrors';
 import type { BookingRepository } from '../../domain/bookingRepository';
 import type { Clock } from '../../domain/clock';
-import { EventNotFoundError } from '../../domain/eventNotFoundError';
+import { EventNotFoundError } from '../../domain/eventErrors';
 import type { EventRepository } from '../../domain/eventRepository';
 import type { AppError } from '../../errors/AppError';
 

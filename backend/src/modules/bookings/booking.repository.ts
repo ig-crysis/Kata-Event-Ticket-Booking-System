@@ -5,7 +5,7 @@ import { TotalPriceTooHighError } from '../../domain/bookingErrors';
 import { MAX_SEATS } from '../../domain/event';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
 import { MAX_AMOUNT } from '../../domain/money';
-import { TooManySeatsError } from '../../domain/tooManySeatsError';
+import { TooManySeatsError } from '../../domain/eventErrors';
 import { UnauthorizedError } from '../../errors/AppError';
 import { isBrokenReference } from '../../lib/prismaErrors';
 

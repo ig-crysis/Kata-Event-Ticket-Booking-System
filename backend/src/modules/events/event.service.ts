@@ -1,14 +1,13 @@
 import type { Clock } from '../../domain/clock';
 import type { Event } from '../../domain/event';
 import { normaliseEventCode } from '../../domain/eventCode';
-import { EventNotFoundError } from '../../domain/eventNotFoundError';
+import { EventNotFoundError, SeatsChangedError } from '../../domain/eventErrors';
 import type {
   EventChanges,
   EventFilters,
   EventRepository,
   NewEvent,
 } from '../../domain/eventRepository';
-import { SeatsChangedError } from '../../domain/seatsChangedError';
 import { InvalidFieldsError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
