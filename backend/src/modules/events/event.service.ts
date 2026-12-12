@@ -1,12 +1,17 @@
 import type { Event } from '../../domain/event';
+import { normaliseEventCode } from '../../domain/eventCode';
 import type { EventRepository, NewEvent } from '../../domain/eventRepository';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
 export class EventService {
-  constructor(_events: EventRepository) {}
+  constructor(private readonly events: EventRepository) {}
 
-  async create(_input: CreateEventInput): Promise<Event> {
-    throw new Error('Not implemented');
+  create(input: CreateEventInput): Promise<Event> {
+    return this.events.create({
+      ...input,
+      code: normaliseEventCode(input.code),
+      description: input.description ?? null,
+    });
   }
 }

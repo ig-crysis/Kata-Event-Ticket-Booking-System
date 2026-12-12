@@ -1,11 +1,15 @@
 import { Router } from 'express';
 
+import type { TokenService } from '../../domain/tokenService';
+import { authenticate } from '../../middleware/authenticate';
+import { requireAdmin } from '../../middleware/requireAdmin';
 import { EventController } from './event.controller';
 import type { EventService } from './event.service';
 
-export function eventRoutes(eventService: EventService): Router {
+export function eventRoutes(eventService: EventService, tokens: TokenService): Router {
   const controller = new EventController(eventService);
   const router = Router();
-  router.post('/', controller.create);
+  router.use(authenticate(tokens));
+  router.post('/', requireAdmin, controller.create);
   return router;
 }

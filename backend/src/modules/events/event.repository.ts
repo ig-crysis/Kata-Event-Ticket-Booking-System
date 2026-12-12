@@ -1,12 +1,17 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Event as EventRow, PrismaClient } from '@prisma/client';
 
 import type { Event } from '../../domain/event';
 import type { EventRepository, NewEvent } from '../../domain/eventRepository';
 
-export class PrismaEventRepository implements EventRepository {
-  constructor(_prisma: PrismaClient) {}
+/** A number keeps all digits of a Decimal(10,2), so the API can return prices as numbers. */
+function toEvent(row: EventRow): Event {
+  return { ...row, price: row.price.toNumber() };
+}
 
-  async create(_event: NewEvent): Promise<Event> {
-    throw new Error('Not implemented');
+export class PrismaEventRepository implements EventRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async create(event: NewEvent): Promise<Event> {
+    return toEvent(await this.prisma.event.create({ data: event }));
   }
 }
