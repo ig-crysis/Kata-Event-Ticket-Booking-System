@@ -161,7 +161,8 @@ describe('API client', () => {
       expect(onSessionExpired).toHaveBeenCalledExactlyOnceWith('old');
     });
 
-    it('is not reported for a wrong password', async () => {
+    it('is not reported for a wrong password, also when someone is still logged in', async () => {
+      token = 'abc';
       answer(401, errorBody('INVALID_CREDENTIALS', 'Invalid email or password'));
 
       await expect(api.post('/auth/login', {})).rejects.toMatchObject({
