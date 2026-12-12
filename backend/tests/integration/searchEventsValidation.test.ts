@@ -46,6 +46,12 @@ describe('GET /api/events/search validation', () => {
       'To is too far in the future',
     ],
     [
+      'a from before the year 0 in UTC',
+      { from: '0000-01-01T00:00:00+23:59' },
+      'from',
+      'From is too far in the past',
+    ],
+    [
       'a minPrice above maxPrice',
       { minPrice: '500.01', maxPrice: '500' },
       'minPrice',
