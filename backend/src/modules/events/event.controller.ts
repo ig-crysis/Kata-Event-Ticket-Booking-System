@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 
 import { parseBody } from '../../lib/parseBody';
+import { parseId } from '../../lib/parseId';
 import { createEventSchema } from './event.schemas';
 import type { EventService } from './event.service';
 
@@ -13,6 +14,6 @@ export class EventController {
   };
 
   getById = async (req: Request, res: Response): Promise<void> => {
-    res.json(await this.events.getById(String(req.params.id)));
+    res.json(await this.events.getById(parseId(req.params)));
   };
 }

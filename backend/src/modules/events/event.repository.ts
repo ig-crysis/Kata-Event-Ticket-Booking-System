@@ -21,4 +21,9 @@ export class PrismaEventRepository implements EventRepository {
       throw error;
     }
   }
+
+  async findById(id: string): Promise<Event | null> {
+    const row = await this.prisma.event.findUnique({ where: { id } });
+    return row && toEvent(row);
+  }
 }

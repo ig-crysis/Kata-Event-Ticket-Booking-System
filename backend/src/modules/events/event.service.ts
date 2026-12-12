@@ -2,7 +2,7 @@ import type { Clock } from '../../domain/clock';
 import type { Event } from '../../domain/event';
 import { normaliseEventCode } from '../../domain/eventCode';
 import type { EventRepository, NewEvent } from '../../domain/eventRepository';
-import { ValidationError } from '../../errors/AppError';
+import { NotFoundError, ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
@@ -22,8 +22,10 @@ export class EventService {
     });
   }
 
-  async getById(_id: string): Promise<Event> {
-    throw new Error('Not implemented');
+  async getById(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) throw new NotFoundError('Event not found');
+    return event;
   }
 
   private assertStartsInFuture(startsAt: Date): void {

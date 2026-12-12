@@ -9,4 +9,8 @@ export class InMemoryEventRepository implements EventRepository {
     this.events.push(created);
     return created;
   }
+
+  async findById(id: string): Promise<Event | null> {
+    return this.events.find((event) => event.id === id) ?? null;
+  }
 }
