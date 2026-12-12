@@ -38,8 +38,13 @@ export class BookingService {
     return this.book(input); // Seats became free in the meantime.
   }
 
-  async listForUser(_userId: string): Promise<UserBooking[]> {
-    throw new Error('Not implemented');
+  async listForUser(userId: string): Promise<UserBooking[]> {
+    const now = this.clock.now();
+    const bookings = await this.bookings.findByUser(userId);
+    return bookings.map((booking) => ({
+      ...booking,
+      canCancel: booking.status === 'CONFIRMED' && booking.event.startsAt > now,
+    }));
   }
 
   private async reasonForRefusal(

@@ -1,4 +1,4 @@
-import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
+import type { Booking as BookingRow, Prisma, PrismaClient } from '@prisma/client';
 
 import type { Booking, BookingWithEvent } from '../../domain/booking';
 import { TotalPriceTooHighError } from '../../domain/bookingErrors';
@@ -13,6 +13,24 @@ const MAX_TOTAL_PRICE = 99_999_999.99; // Decimal(10,2)
 
 function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
   return { ...row, totalPrice: totalPrice.toNumber(), ...(cancelledAt && { cancelledAt }) };
+}
+
+const eventSummary = {
+  id: true,
+  code: true,
+  name: true,
+  venue: true,
+  category: true,
+  startsAt: true,
+  price: true,
+} satisfies Prisma.EventSelect;
+
+type BookingWithEventRow = Prisma.BookingGetPayload<{
+  include: { event: { select: typeof eventSummary } };
+}>;
+
+function toBookingWithEvent({ event, ...booking }: BookingWithEventRow): BookingWithEvent {
+  return { ...toBooking(booking), event: { ...event, price: event.price.toNumber() } };
 }
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -52,7 +70,12 @@ export class PrismaBookingRepository implements BookingRepository {
     return row && toBooking(row);
   }
 
-  async findByUser(_userId: string): Promise<BookingWithEvent[]> {
-    throw new Error('Not implemented');
+  async findByUser(userId: string): Promise<BookingWithEvent[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { userId },
+      include: { event: { select: eventSummary } },
+      orderBy: [{ bookedAt: 'desc' }, { id: 'asc' }],
+    });
+    return rows.map(toBookingWithEvent);
   }
 }
