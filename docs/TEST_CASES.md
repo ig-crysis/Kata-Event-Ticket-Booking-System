@@ -206,3 +206,31 @@ TC-EVT-18 no longer covers `seatsAvailable`; see TC-SEAT-08 to TC-SEAT-11.
 | TC-CANCEL-12 | Parallel cancellations of one booking | API | 3 of 10 seats booked | 2 and 10 cancellations at once | One 200, the others 409; 10 seats | Pass |
 | TC-CANCEL-13 | Cancel and book at the same time | API | 10 bookings, 10 free seats | 10 cancellations and 10 bookings at once | All succeed, 10 seats left | Pass |
 | TC-CANCEL-14 | The event starts during the request | Integration (database) + Unit | A confirmed booking | The conditional update runs after the start, or finds the booking changed | Nothing changes; the rules are checked again | Pass |
+
+## Phase 7: Backend hardening
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-SEC-01 | Security headers | API | None | Request health, a protected route and an unknown page | The headers of helmet are set; `X-Powered-By` is not | Pass |
+| TC-SEC-02 | Allowed websites | API | Two configured origins | Send each as `Origin`, also on a request that gives 401 | The origin is allowed, errors included | Pass |
+| TC-SEC-03 | Other websites | API | As above | Another site, another port, `null` | No `Access-Control-Allow-Origin` header | Pass |
+| TC-SEC-04 | Browser check before a request | API | As above | `OPTIONS` for a PUT with a token and JSON | 204, method and headers allowed | Pass |
+| TC-SEC-05 | Body size limit | API | None | A body over 20 kB, and the longest valid event | 413, 201 | Pass |
+| TC-SEC-06 | Rate limit | API | Limit of 2 | Three logins | The third gives 429 with `Retry-After` | Pass |
+| TC-SEC-07 | What counts for the limit | API | Limit of 2 | A registration, broken JSON, then a login | The login gives 429 | Pass |
+| TC-SEC-08 | The rest of the API is not limited | API | Limit of 1, reached | Request health and events | 200, 401 | Pass |
+| TC-SEC-09 | Clients behind a proxy | API | One trusted proxy, limit of 1 | Two clients log in | Each has its own limit | Pass |
+| TC-SEC-10 | Made-up client address | API | With and without a trusted proxy | Change `X-Forwarded-For` between logins | Still 429 | Pass |
+| TC-CFG-01 | Missing database or secret | Unit | None | Start without, with an empty and with a blank `DATABASE_URL` or `JWT_SECRET` | Refused, the message names the setting | Pass |
+| TC-CFG-02 | Several wrong settings | Unit | None | Three wrong settings | All are named; no secret is shown | Pass |
+| TC-CFG-03 | Token lifetime | Unit | None | `30s`, `15m`, `1h`, `7d`; and text, a plain number, 0, negative, decimal | Accepted; refused with an example | Pass |
+| TC-CFG-04 | `CORS_ORIGIN` | Unit | None | A list of two; and `*`, no protocol, a path, a slash at the end, ftp, an empty part | Accepted; refused with an example | Pass |
+| TC-CFG-05 | Numeric settings | Unit | None | Wrong port, rate limit and proxy count | Refused, the message names the setting | Pass |
+| TC-LOG-01 | One line per request | API | Logging on | A refused search and an unknown page | Method, path, status and duration | Pass |
+| TC-LOG-02 | Requests refused early | API | Logging on | Broken JSON and a 429 | Both are logged | Pass |
+| TC-LOG-03 | No private data in the log | API | Logging on | Log in with a token header | No password, email or token | Pass |
+| TC-LOG-04 | Nothing is logged for health checks or in tests | API + Unit | None | Request health; load the settings with `NODE_ENV=test` | No lines; logging is off | Pass |
+| TC-DB-04 | Database cannot be reached | API | A database that does not exist | `GET /api/events` | 500 without any database details | Pass |
+| TC-DB-05 | A failure is not a broken rule | Integration (database) | As above | Register, create, update, delete, book | The original error, not a 4xx error | Pass |
+| TC-AUTH-26 | Default password strength | Unit | None | Hash without a configured cost | bcrypt cost 12 | Pass |
+| TC-AUTH-27 | Route that forgets to check the login | Unit | None | Use the current user without authentication | 401 | Pass |

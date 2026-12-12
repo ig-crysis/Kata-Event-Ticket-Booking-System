@@ -88,12 +88,15 @@ Run these in `backend/`:
 | `npm test`                 | All tests                                           |
 | `npm run test:unit`        | Unit tests only, no database needed                 |
 | `npm run test:integration` | API and database tests against `DATABASE_URL_TEST`  |
-| `npm run test:coverage`    | All tests with a coverage report in `coverage/`     |
+| `npm run test:coverage`    | All tests with coverage; fails below 90%            |
+| `npm run test:report`      | All tests, and renews the committed test report     |
 | `npm run lint`             | ESLint and Prettier check                           |
 
 ## Test Report
 
-_TODO_
+- Backend: [HTML report](docs/test-reports/backend/index.html) (download it and open it in a browser) and
+  [coverage](docs/test-reports/backend/coverage-summary.txt)
+- Numbers per phase: [docs/TEST_SUMMARY.md](docs/TEST_SUMMARY.md)
 
 ## Screenshots
 
@@ -101,7 +104,7 @@ _TODO_
 
 ## API Reference
 
-_TODO_
+See [docs/API.md](docs/API.md) for every endpoint, with its rules, examples and errors.
 
 ## Deployment
 

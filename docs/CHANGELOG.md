@@ -78,6 +78,7 @@ Found while reviewing the phase, each reproduced by a failing test first:
 ### Known issues
 - `JWT_EXPIRES_IN` is not checked at start-up. An invalid value makes every login fail, and a plain
   number such as `3600` is read as milliseconds. To be fixed before deployment (Phase 9).
+  (Done in Phase 7.)
 
 ### Endpoints
 - `POST /api/auth/register`
@@ -241,3 +242,41 @@ Reproduced by a failing test first:
 - If the event cannot hold the returned seats (more than 2147483647), the cancellation gets 409
   `TOO_MANY_SEATS` and the booking stays confirmed.
 - The list has no pagination, like the event list.
+
+## Phase 7: Backend hardening
+
+### Added
+- Security headers on every response (helmet).
+- CORS: only the websites in `CORS_ORIGIN` may call the API from a browser.
+- A limit of 20 kB for request bodies.
+- A rate limit on `/api/auth/*`: 30 requests per address in 15 minutes, then 429 `TOO_MANY_REQUESTS`.
+- One log line per request with method, path, status and duration.
+- [API reference](API.md), [test report](test-reports/backend/index.html) and `npm run test:report`.
+- A coverage threshold of 90%.
+
+### Changed
+- The server checks every setting at start-up and names the wrong ones. `DATABASE_URL` is now checked too.
+- New optional settings: `AUTH_RATE_LIMIT` and `TRUSTED_PROXIES`. `CORS_ORIGIN` is now used.
+- Refactoring without a change in behaviour: shared rules for text, counts and amounts, one error for
+  invalid fields, all event errors in one file, and one rule for `canCancel` and cancelling.
+
+### Fixed
+- `JWT_EXPIRES_IN` was not checked. An invalid value broke every login, and a plain number was read as
+  milliseconds. Such values now stop the start.
+
+### Main files
+- `backend/src/app.ts`, `backend/src/config/config.ts`
+- `backend/src/middleware/authRateLimit.ts`, `backend/src/middleware/requestLogger.ts`
+- `backend/src/lib/textSchemas.ts`, `backend/src/domain/eventErrors.ts`
+- `backend/jest.report.config.mjs`
+
+### Decisions
+- The rate limit counts all login and registration requests, successful ones too. Counts are kept in memory,
+  so they start again when the server restarts and are not shared between several servers.
+- `TRUSTED_PROXIES` is 0 by default, so a client cannot invent an address. Behind a hosting platform it must
+  be set (usually 1), otherwise all users share one limit.
+- A `CORS_ORIGIN` with a path or a slash at the end is refused at start-up, because it would silently block
+  the website.
+- The log leaves out headers, bodies and addresses, and skips health checks.
+- Helmet stays at version 8, because version 9 needs Node 22 and the project supports Node 20.
+- The test report is renewed by hand with `npm run test:report`, not by CI.
