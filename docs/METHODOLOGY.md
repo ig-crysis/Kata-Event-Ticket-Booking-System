@@ -38,21 +38,23 @@ for every behaviour. Bugs follow the same loop: a RED commit that reproduces the
 
 ## Phases
 
-| Phase | Scope                                                        | Test type              | Status  |
-|-------|--------------------------------------------------------------|------------------------|---------|
-| 0     | Repository skeleton, rules and project docs                  | None                   | Done    |
-| 1     | Backend scaffold, tooling and CI pipeline                    | Unit                   | Pending |
-| 2     | App factory, error classes and error middleware              | Unit / API             | Pending |
-| 3     | Prisma schema, migrations and test database setup            | Integration            | Pending |
-| 4     | User registration                                            | Unit / API             | Pending |
-| 5     | Login, JWT and auth/role middleware                          | Unit / API             | Pending |
-| 6     | List upcoming events and get event by id                     | Unit / API             | Pending |
-| 7     | Event search                                                 | Unit / API             | Pending |
-| 8     | Admin event create, update and delete                        | Unit / API             | Pending |
-| 9     | Admin add seats                                              | Unit / API             | Pending |
-| 10    | Book tickets (atomic seat decrement, concurrency)            | Unit / API             | Pending |
-| 11    | My bookings and cancellation                                 | Unit / API             | Pending |
-| 12    | Frontend scaffold, routing and auth screens                  | Unit (Vitest/RTL)      | Pending |
-| 13    | Frontend events, booking, my bookings and admin screens      | Unit (Vitest/RTL)      | Pending |
-| 14    | End-to-end tests with Selenium (Page Object Model)           | UI-Selenium            | Pending |
-| 15    | Deployment, final test report, screenshots and README        | All suites             | Pending |
+Scopes follow the build plan in [`BUILD_PROMPTS.md`](BUILD_PROMPTS.md).
+
+| Phase | Scope                                                           | Test type                       | Status      |
+|-------|-----------------------------------------------------------------|---------------------------------|-------------|
+| 0     | Repository skeleton, rules and project docs                     | None                            | Done        |
+| 1     | Backend foundation (tooling, Prisma schema, CI, error handling) | Unit / API                      | In progress |
+| 2     | Authentication (register, login, JWT middleware, admin seed)    | Unit / API                      | Pending     |
+| 3     | Event management (admin CRUD)                                   | Unit / API                      | Pending     |
+| 4     | Event listing and search                                        | Unit / API                      | Pending     |
+| 5     | Booking and seat management                                     | Unit / API                      | Pending     |
+| 6     | My bookings and cancellation                                    | Unit / API                      | Pending     |
+| 7     | Backend hardening and test report                               | Unit / API                      | Pending     |
+| 8     | Frontend foundation and Selenium harness                        | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 9     | Live deployment (Neon, Render, Vercel)                          | Unit / API / UI-Selenium smoke  | Pending     |
+| 10    | Auth UI                                                         | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 11    | Events dashboard, search and filters                            | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 12    | Booking flow and My Bookings                                    | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 13    | Admin UI                                                        | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 14    | Full regression and test reports                                | All suites                      | Pending     |
+| 15    | Polish and delivery                                             | All suites                      | Pending     |
