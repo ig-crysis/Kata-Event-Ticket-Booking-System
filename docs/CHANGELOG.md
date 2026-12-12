@@ -286,3 +286,45 @@ Reproduced by a failing test first:
 - The log leaves out headers, bodies and addresses, and skips health checks.
 - Helmet stays at version 8, because version 9 needs Node 22 and the project supports Node 20.
 - The test report is renewed by hand with `npm run test:report`, not by CI.
+
+## Phase 8: Frontend foundation and Selenium harness
+
+### Added
+- The website: Vite, React, TypeScript, Tailwind CSS and React Router.
+- A design system under the working name "Tearline", based on printed tickets: cobalt, marigold and one
+  ticket colour per event category. Colours, fonts, radius and shadow are in `frontend/src/index.css`.
+- Components: button, input, select, card, ticket card, badge, modal, toasts, spinner, skeleton, empty state.
+- An API client that turns every failure into an `ApiError` with a message for the user.
+- Login state in localStorage, and guards for protected and admin pages.
+- Header with navigation, user menu and mobile menu, a footer, a 404 page, and placeholders for the pages of
+  later phases.
+- The Selenium harness in `e2e/` with the cases TC-UI-SHELL-01 to 03 and an HTML report.
+- A CI job that installs, lints, builds and tests the frontend.
+
+### Fixed
+Reproduced by a failing test first:
+- A wrong password on the login page logged out someone who was still logged in.
+
+### Routes
+- `/` (events), `/bookings`: logged in. `/admin`: admins. `/login`, `/register`: everyone.
+
+### Main files
+- `frontend/src/index.css`, `frontend/src/components/`, `frontend/src/lib/apiClient.ts`
+- `frontend/src/auth/`, `frontend/src/toast/`, `frontend/src/AppRoutes.tsx`
+- `e2e/support/`, `e2e/pages/`, `e2e/specs/shell.spec.ts`, `.github/workflows/ci.yml`
+
+### Decisions
+- **The events need a login too**, because the API only lists events for logged-in users. The start page
+  therefore leads visitors to the login page.
+- **Expired session:** the API client clears the session, and the route guard then shows the login page with
+  the wanted page in the location state. Only the code `UNAUTHORIZED` counts as expired. An answer for an
+  older token never ends a newer session.
+- The token is kept in localStorage, as planned. Scripts on the page could read it, so the site must not
+  load scripts from others.
+- Toasts with the same text are shown once. Errors stay for 10 seconds, other messages for 5.
+- The navigation exists once in the page and folds together on small screens, so each `data-testid` is unique.
+- React Router 7, Vitest 4, jsdom 27, jest-dom 6 and selenium-webdriver 4.47 are not the newest versions. The
+  newest ones no longer support Node 20.
+- Each Selenium spec file has its own browser, and the stored login is removed after every test. Screenshots
+  are stored inside the HTML report, so it is one file.
+- The admin edit form (a later phase) must always send `expectedSeatsAvailable`.

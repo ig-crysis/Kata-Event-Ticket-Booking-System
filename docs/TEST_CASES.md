@@ -238,3 +238,39 @@ TC-SEAT-10 no longer expects 400 when the expected number is missing; see TC-SEA
 | TC-DB-05 | A failure is not a broken rule | Integration (database) | As above | Register, create, update, delete, book | The original error, not a 4xx error | Pass |
 | TC-AUTH-26 | Default password strength | Unit | None | Hash without a configured cost | bcrypt cost 12 | Pass |
 | TC-AUTH-27 | Route that forgets to check the login | Unit | None | Use the current user without authentication | 401 | Pass |
+
+## Phase 8: Frontend foundation
+
+The Unit cases run with Vitest and React Testing Library.
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-COMP-01 | Button that is loading | Unit | None | Click it, press Enter, submit its form | Nothing happens; it says that it is busy and keeps its name and focus | Pass |
+| TC-COMP-02 | Disabled button | Unit | None | Click it | Nothing happens | Pass |
+| TC-COMP-03 | Fields with label, hint and error | Unit | None | Show an input and a select with an error | Found by label, marked as invalid, described by hint and error | Pass |
+| TC-COMP-04 | Modal keeps the focus | Unit | Open modal | Tab and Shift+Tab past the ends | The focus stays inside and skips disabled buttons | Pass |
+| TC-COMP-05 | Closing the modal | Unit | Open modal | Esc, the close button, a click beside it | It closes and the focus returns | Pass |
+| TC-COMP-06 | Toasts | Unit | None | Show a message and an error | They are announced and disappear after 5 and 10 seconds, or when dismissed | Pass |
+| TC-COMP-07 | The same toast twice | Unit | None | Show a message again after 4 seconds | One toast, its time starts again | Pass |
+| TC-CLIENT-01 | Requests to the API | Unit | None | GET with a query, POST, PUT, DELETE | Right address, encoded values and JSON body; empty values are left out | Pass |
+| TC-CLIENT-02 | Login token | Unit | With and without a session | Send a request | The token is sent only when there is one | Pass |
+| TC-CLIENT-03 | Errors of the API | Unit | None | Answers with 400 and 409 | `ApiError` with status, code, message and details | Pass |
+| TC-CLIENT-04 | Answers that are not from the API | Unit | None | A web page, other JSON, no connection | `ApiError` with a message for the user | Pass |
+| TC-CLIENT-05 | Refused token | Unit | Logged in | 401 `UNAUTHORIZED` | Reported as an expired session | Pass |
+| TC-CLIENT-06 | Wrong password while logged in | Unit | Logged in | 401 `INVALID_CREDENTIALS` | The session stays | Pass |
+| TC-SESSION-01 | Session after a reload | Unit | Stored session | Start the site | Same user; an admin is recognised | Pass |
+| TC-SESSION-02 | Damaged session | Unit | Broken data in localStorage | Read the session | Logged out, no crash | Pass |
+| TC-SESSION-03 | Log in, register, log out | Unit | API answers are simulated | Each action | Session is stored or removed; a failed login changes nothing | Pass |
+| TC-SESSION-04 | Expired session | Unit | Logged in | The API refuses the token | Logged out with a message | Pass |
+| TC-SESSION-05 | Late answer for an old token | Unit | A newer session has started | The old request gets 401 | The newer session stays | Pass |
+| TC-SESSION-06 | Logout in another tab | Unit | Logged in | The stored session disappears | Logged out here too | Pass |
+| TC-GUARD-01 | Protected page as a visitor | Unit | Logged out | Open `/bookings?page=2` | Login page, which knows the wanted page | Pass |
+| TC-GUARD-02 | Session ends on a protected page | Unit | Logged in | Log out, or the token expires | Login page | Pass |
+| TC-GUARD-03 | Admin page | Unit | Admin, user, visitor | Open `/admin` | Page; events with one "not allowed" message; login page | Pass |
+| TC-SHELL-01 | Pages and titles | Unit | None | Open every route and an unknown one | Right heading and browser title; "Page not found" leads to the events | Pass |
+| TC-SHELL-02 | Navigation by role | Unit | Visitor, user, admin | Look at the links | Log in and Create account; Events and My bookings; plus Admin | Pass |
+| TC-SHELL-03 | User menu | Unit | Logged in | Open it; log out, Esc, click elsewhere | Shows the email; each way closes it | Pass |
+| TC-SHELL-04 | Mobile menu | Unit | Logged in | Open it; choose a page, Esc | It closes | Pass |
+| TC-UI-SHELL-01 | The app loads | UI-Selenium | Logged out | Open `/login` | Page, browser title and footer are shown | Pass |
+| TC-UI-SHELL-02 | Navbar | UI-Selenium | A visitor, then a new user | Look at the navbar and open My bookings | It shows the right items for each; the page opens | Pass |
+| TC-UI-SHELL-03 | Bookings without login | UI-Selenium | Logged out | Open `/bookings` | Login page | Pass |

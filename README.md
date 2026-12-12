@@ -73,11 +73,51 @@ _TODO_
 
 ### Frontend
 
-_TODO_
+1. Install the dependencies and create your `.env`. `VITE_API_URL` is the address of the API, with `/api`.
+
+   ```bash
+   cd frontend
+   npm install
+   cp .env.example .env
+   ```
+
+2. Start the website while the backend is running, then open <http://localhost:5173>. The port is fixed,
+   because the backend only accepts the websites in its `CORS_ORIGIN`.
+
+   ```bash
+   npm run dev
+   ```
+
+3. Run the tests. They need neither the backend nor a browser.
+
+   ```bash
+   npm test
+   ```
 
 ### E2E
 
-_TODO_
+The browser tests need Google Chrome. Selenium downloads the matching chromedriver by itself on the first
+run and keeps it in `e2e/.cache/`.
+
+1. Start the backend and the frontend as described above, and create the admin with `npm run db:seed`.
+
+2. Install the dependencies.
+
+   ```bash
+   cd e2e
+   npm install
+   ```
+
+3. Run the tests, with or without a visible browser.
+
+   ```bash
+   npm run e2e
+   npm run e2e:headless
+   ```
+
+Settings are optional; see `e2e/.env.example`. The admin account is read from `backend/.env` unless you set
+it there. The tests create their own users and events in the database of the running backend. If they run
+into the login limit (429), raise `AUTH_RATE_LIMIT` in `backend/.env` and restart the backend.
 
 ## Running Tests
 
@@ -92,10 +132,28 @@ Run these in `backend/`:
 | `npm run test:report`      | All tests, and renews the committed test report     |
 | `npm run lint`             | ESLint and Prettier check                           |
 
+Run these in `frontend/`:
+
+| Command                 | What it does                  |
+|-------------------------|-------------------------------|
+| `npm test`              | All component and unit tests  |
+| `npm run test:watch`    | The same, again on each change |
+| `npm run test:coverage` | All tests with coverage       |
+| `npm run lint`          | ESLint and Prettier check     |
+
+Run these in `e2e/`, with the backend and frontend running:
+
+| Command                | What it does                                                            |
+|------------------------|-------------------------------------------------------------------------|
+| `npm run e2e`          | Browser tests in a visible Chrome, with a report in `e2e/reports/tmp/`  |
+| `npm run e2e:headless` | The same without a window                                               |
+| `npm run e2e:report`   | Without a window, and renews the committed test report                  |
+
 ## Test Report
 
 - Backend: [HTML report](docs/test-reports/backend/index.html) (download it and open it in a browser) and
   [coverage](docs/test-reports/backend/coverage-summary.txt)
+- Browser tests: [HTML report](docs/test-reports/e2e/index.html)
 - Numbers per phase: [docs/TEST_SUMMARY.md](docs/TEST_SUMMARY.md)
 
 ## Screenshots
