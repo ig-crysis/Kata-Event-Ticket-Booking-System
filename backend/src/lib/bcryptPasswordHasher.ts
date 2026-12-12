@@ -1,13 +1,15 @@
+import bcrypt from 'bcrypt';
+
 import type { PasswordHasher } from '../domain/passwordHasher';
 
 export class BcryptPasswordHasher implements PasswordHasher {
-  constructor(_cost = 12) {}
+  constructor(private readonly cost = 12) {}
 
-  async hash(_password: string): Promise<string> {
-    throw new Error('Not implemented');
+  hash(password: string): Promise<string> {
+    return bcrypt.hash(password, this.cost);
   }
 
-  async matches(_password: string, _hash: string): Promise<boolean> {
-    throw new Error('Not implemented');
+  matches(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash);
   }
 }
