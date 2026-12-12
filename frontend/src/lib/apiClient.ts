@@ -70,9 +70,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       });
     });
 
-    // Without a token a 401 means a failed login, not an expired session.
-    if (response.status === 401 && token) onSessionExpired(token);
-    return (await readAnswer(response)) as T;
+    try {
+      return (await readAnswer(response)) as T;
+    } catch (error) {
+      // A wrong password is a 401 too, but with another code.
+      const isRefused = error instanceof ApiError && error.code === 'UNAUTHORIZED';
+      if (isRefused && token) onSessionExpired(token);
+      throw error;
+    }
   }
 
   return {
