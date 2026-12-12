@@ -135,7 +135,7 @@ Both found by probing the API, each reproduced by a failing test first:
 
 ### Known issues
 - Deleting an event that has bookings is refused by the database and answers 500. Bookings cannot be
-  made yet; Phase 5 adds the proper 409.
+  made yet; Phase 5 adds the proper 409. (Done in Phase 5.)
 
 ## Phase 4: Event listing and search
 
@@ -170,3 +170,45 @@ Found by probing the API and reproduced by a failing test first:
 - Sold-out events stay in the list.
 - The demo seed is separate from the admin seed, so production gets no demo data by accident. A second
   run leaves existing demo events, including their dates, as they are.
+
+## Phase 5: Booking and seat management
+
+### Added
+- Users book tickets for upcoming events. The total price is fixed at booking time.
+- Admins add seats to an event.
+- Error codes: `INVALID_TICKET_COUNT`, `INSUFFICIENT_SEATS`, `SOLD_OUT`, `EVENT_ALREADY_STARTED`,
+  `TOTAL_PRICE_TOO_HIGH`, `TOO_MANY_SEATS`, `SEATS_CHANGED` and `EVENT_HAS_BOOKINGS`.
+
+### Changed
+- `PUT /api/events/:id` only changes `seatsAvailable` when `expectedSeatsAvailable` is sent too.
+- `DELETE /api/events/:id` answers 409 `EVENT_HAS_BOOKINGS` when the event has a confirmed booking.
+
+### Fixed
+Reproduced by a failing test first:
+- Parallel requests could sell more tickets than there were seats.
+- A total price above the database limit, and a booking with the token of a deleted account, answered 500.
+  They now answer 409 and 401.
+- With very many bookings at once, some answered 500 because no database connection was free within two
+  seconds. They now wait up to ten seconds.
+
+### Endpoints
+- `POST /api/events/:id/book` (logged in)
+- `POST /api/events/:id/add-seats` (admin)
+
+### Main files
+- `backend/src/modules/bookings/`, `backend/src/domain/bookingErrors.ts`
+- `backend/src/modules/events/event.repository.ts`, `backend/src/modules/events/event.service.ts`
+
+### Decisions
+- **No overselling:** seats are taken with one conditional update (enough seats and not started), and the
+  number of changed rows decides. The booking is stored in the same transaction.
+- **Editing seats:** an admin who saves an old form could give back seats that were just booked. So the
+  edit must also send the number the admin saw, as `expectedSeatsAvailable`. If it no longer matches, the
+  whole edit gets 409 `SEATS_CHANGED`. Without it the edit gets 400. Edits of other fields never touch the
+  seats. Adding seats is simpler with `add-seats`, which needs no such number.
+- **Deleting events:** a confirmed booking blocks the deletion, also when the event is over. Cancelled
+  bookings are deleted with the event, so users no longer see them in their history. The foreign key
+  stays `RESTRICT` and has the last word, so a booking made during the deletion is safe.
+- A total price that does not fit gives 409 and a sum of seats that does not fit gives 409; nothing changes.
+- A started event is reported as started, even when it is also sold out.
+- Seats can still be added to an event that has started, because the specification does not forbid it.

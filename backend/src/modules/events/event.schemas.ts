@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-import { eventCategories } from '../../domain/event';
+import { eventCategories, MAX_SEATS } from '../../domain/event';
 import { isStorableText } from '../../lib/storableText';
 
 export const MAX_PRICE = 99_999_999.99; // Decimal(10,2)
-const MAX_SEATS = 2_147_483_647; // PostgreSQL integer
 
 const CODE_RULE = 'Code must be 3 to 20 letters, digits or hyphens';
 const START_RULE = 'Start must be an ISO 8601 date and time';
@@ -52,5 +51,27 @@ export const createEventSchema = z.object({
     .optional(),
 });
 
-/** Every field is optional; a field that is sent follows the same rules as on creation. */
-export const updateEventSchema = createEventSchema.partial();
+/**
+ * Every field is optional; a field that is sent follows the same rules as on creation.
+ * Changing the seats also needs the number the admin saw, because users may be booking.
+ */
+export const updateEventSchema = createEventSchema
+  .partial()
+  .extend({ expectedSeatsAvailable: createEventSchema.shape.seatsAvailable.optional() })
+  .refine(
+    ({ seatsAvailable, expectedSeatsAvailable }) =>
+      seatsAvailable === undefined || expectedSeatsAvailable !== undefined,
+    {
+      path: ['expectedSeatsAvailable'],
+      error: 'Send the current number of seats too, so that new bookings are not overwritten',
+    },
+  );
+
+const ADD_SEATS_RULE = 'Seats must be a whole number of 1 or more';
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({ error: ADD_SEATS_RULE })
+    .refine((seats) => Number.isInteger(seats) && seats >= 1, ADD_SEATS_RULE)
+    .max(MAX_SEATS, 'Too many seats'),
+});

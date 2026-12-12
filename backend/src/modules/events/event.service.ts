@@ -8,11 +8,15 @@ import type {
   EventRepository,
   NewEvent,
 } from '../../domain/eventRepository';
+import { SeatsChangedError } from '../../domain/seatsChangedError';
 import { ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
-export type UpdateEventInput = EventChanges;
+export interface UpdateEventInput extends EventChanges {
+  /** The seats that the admin saw. Needed to change seatsAvailable, otherwise ignored. */
+  expectedSeatsAvailable?: number;
+}
 
 export class EventService {
   constructor(
@@ -45,11 +49,21 @@ export class EventService {
     return this.events.findStartingAfter(this.clock.now(), filters);
   }
 
-  async update(id: string, changes: UpdateEventInput): Promise<Event> {
+  async update(id: string, input: UpdateEventInput): Promise<Event> {
+    const { expectedSeatsAvailable, ...changes } = input;
     if (changes.startsAt) this.assertStartsInFuture(changes.startsAt);
 
     const code = changes.code === undefined ? undefined : normaliseEventCode(changes.code);
-    const event = await this.events.update(id, { ...changes, code });
+    const expectedSeats = changes.seatsAvailable === undefined ? undefined : expectedSeatsAvailable;
+    const event = await this.events.update(id, { ...changes, code }, expectedSeats);
+    if (event) return event;
+
+    const { seatsAvailable } = await this.getById(id);
+    throw new SeatsChangedError(seatsAvailable);
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const event = await this.events.addSeats(id, seats);
     if (!event) throw new EventNotFoundError();
     return event;
   }

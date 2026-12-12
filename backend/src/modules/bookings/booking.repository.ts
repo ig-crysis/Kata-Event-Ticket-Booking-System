@@ -1,0 +1,54 @@
+import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
+
+import type { Booking } from '../../domain/booking';
+import { TotalPriceTooHighError } from '../../domain/bookingErrors';
+import { MAX_SEATS } from '../../domain/event';
+import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
+import { UnauthorizedError } from '../../errors/AppError';
+import { isBrokenReference } from '../../lib/prismaErrors';
+
+/** In milliseconds. Prisma's defaults (2 and 5 seconds) are too short when a popular event goes on sale. */
+const TRANSACTION_LIMITS = { maxWait: 10_000, timeout: 10_000 };
+const MAX_TOTAL_PRICE = 99_999_999.99; // Decimal(10,2)
+
+function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
+  return { ...row, totalPrice: totalPrice.toNumber(), ...(cancelledAt && { cancelledAt }) };
+}
+
+export class PrismaBookingRepository implements BookingRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  /**
+   * Checks the rules and takes the seats in one conditional UPDATE. Parallel requests for the same
+   * event wait for each other there, and each one checks the seats that the previous one left.
+   */
+  async create(request: BookingRequest): Promise<Booking | null> {
+    if (request.tickets > MAX_SEATS) return null; // The database cannot even compare this number.
+
+    try {
+      return await this.takeSeatsAndBook(request);
+    } catch (error) {
+      // The seats are locked, so only the user can be missing: their account is gone.
+      if (isBrokenReference(error)) throw new UnauthorizedError('Please log in again');
+      throw error;
+    }
+  }
+
+  private async takeSeatsAndBook(request: BookingRequest): Promise<Booking | null> {
+    const { eventId, tickets, bookedAt } = request;
+    const row = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.event.updateMany({
+        where: { id: eventId, seatsAvailable: { gte: tickets }, startsAt: { gt: bookedAt } },
+        data: { seatsAvailable: { decrement: tickets } },
+      });
+      if (count === 0) return null;
+
+      // The update locked the event, so its price cannot change before the booking is stored.
+      const { price } = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+      const totalPrice = price.mul(tickets);
+      if (totalPrice.gt(MAX_TOTAL_PRICE)) throw new TotalPriceTooHighError(); // Rolls back.
+      return tx.booking.create({ data: { ...request, totalPrice } });
+    }, TRANSACTION_LIMITS);
+    return row && toBooking(row);
+  }
+}

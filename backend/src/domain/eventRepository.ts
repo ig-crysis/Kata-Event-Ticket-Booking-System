@@ -22,8 +22,13 @@ export interface EventRepository {
   findById(id: string): Promise<Event | null>;
   /** Events that start later than the given moment, soonest first. */
   findStartingAfter(moment: Date, filters?: EventFilters): Promise<Event[]>;
-  /** Returns null when the event does not exist. */
-  update(id: string, changes: EventChanges): Promise<Event | null>;
-  /** Returns false when the event does not exist. */
+  /** Returns null when the event does not exist, or does not have the expected seats (if given). */
+  update(id: string, changes: EventChanges, expectedSeats?: number): Promise<Event | null>;
+  /** Returns null when the event does not exist. Throws TooManySeatsError above MAX_SEATS. */
+  addSeats(id: string, seats: number): Promise<Event | null>;
+  /**
+   * Deletes the event and its cancelled bookings. Returns false when the event does not exist.
+   * Throws EventHasBookingsError, and deletes nothing, when a booking is confirmed.
+   */
   delete(id: string): Promise<boolean>;
 }

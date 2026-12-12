@@ -20,12 +20,19 @@ export class InMemoryEventRepository implements EventRepository {
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   }
 
-  async update(id: string, changes: EventChanges): Promise<Event | null> {
+  async update(id: string, changes: EventChanges, expectedSeats?: number): Promise<Event | null> {
     const event = await this.findById(id);
     if (!event) return null;
+    if (expectedSeats !== undefined && event.seatsAvailable !== expectedSeats) return null;
 
     const given = Object.entries(changes).filter(([, value]) => value !== undefined);
     return Object.assign(event, Object.fromEntries(given));
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event | null> {
+    const event = await this.findById(id);
+    if (event) event.seatsAvailable += seats;
+    return event;
   }
 
   async delete(id: string): Promise<boolean> {

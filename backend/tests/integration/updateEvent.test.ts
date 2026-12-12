@@ -18,7 +18,6 @@ describe('PUT /api/events/:id', () => {
     ['category', 'OTHER', 'OTHER'],
     ['startsAt', '2099-07-01T18:00:00Z', '2099-07-01T18:00:00.000Z'],
     ['price', 0, 0],
-    ['seatsAvailable', 5, 5],
     ['description', 'New text', 'New text'],
     ['description', null, null],
   ])('changes only %s when given %j', async (field, value, expected) => {
@@ -66,7 +65,8 @@ describe('PUT /api/events/:id', () => {
   });
 
   it.each(invalidEventFields)('rejects %s', async (_description, field, value, message) => {
-    const response = await callEvents('put', `/${id}`, { [field]: value });
+    const body = { [field]: value, expectedSeatsAvailable: jazzNight.seatsAvailable };
+    const response = await callEvents('put', `/${id}`, body);
 
     expect(response.status).toBe(400);
     expect(response.body.error).toEqual({

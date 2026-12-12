@@ -13,3 +13,8 @@ export function isUniqueViolation(error: unknown): boolean {
 export function isMissingRecord(error: unknown): boolean {
   return hasCode(error, 'P2025');
 }
+
+/** True when a foreign key points to a missing record, or still points to the record to delete. */
+export function isBrokenReference(error: unknown): boolean {
+  return hasCode(error, 'P2003');
+}

@@ -12,7 +12,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use(express.json());
   app.use('/api/health', healthRoutes());
   app.use('/api/auth', authRoutes(deps.authService));
-  app.use('/api/events', eventRoutes(deps.eventService, deps.tokenService));
+  app.use('/api/events', eventRoutes(deps));
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

@@ -1,0 +1,82 @@
+import type { Event } from '../../src/domain/event';
+import { BookingService } from '../../src/modules/bookings/booking.service';
+import { InMemoryBookingRepository } from '../helpers/bookingFakes';
+import { InMemoryEventRepository } from '../helpers/eventFakes';
+import { FixedClock } from '../helpers/fixedClock';
+
+describe('BookingService', () => {
+  const now = '2030-01-01T12:00:00.000Z';
+  let clock: FixedClock;
+  let bookings: InMemoryBookingRepository;
+  let service: BookingService;
+  let event: Event;
+
+  beforeEach(async () => {
+    clock = new FixedClock(now);
+    const events = new InMemoryEventRepository();
+    event = await events.create({
+      code: 'JAZZ',
+      name: 'Jazz Night',
+      venue: 'Town Hall',
+      category: 'CONCERT',
+      startsAt: new Date('2030-06-01T19:30:00.000Z'),
+      price: 250,
+      seatsAvailable: 5,
+      description: null,
+    });
+    bookings = new InMemoryBookingRepository(events);
+    service = new BookingService(bookings, events, clock);
+  });
+
+  const book = (tickets: number, eventId = event.id) =>
+    service.book({ userId: 'user-1', eventId, tickets });
+
+  describe('book', () => {
+    it('confirms the booking at the current time and takes the seats', async () => {
+      await expect(book(2)).resolves.toEqual({
+        id: 'booking-1',
+        userId: 'user-1',
+        eventId: event.id,
+        tickets: 2,
+        totalPrice: 500,
+        status: 'CONFIRMED',
+        bookedAt: new Date(now),
+      });
+      expect(event.seatsAvailable).toBe(3);
+    });
+
+    it('is possible until the moment the event starts', async () => {
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(book(1)).resolves.toMatchObject({ status: 'CONFIRMED' });
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(book(1)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('is refused when there are fewer seats than tickets', async () => {
+      await expect(book(6)).rejects.toMatchObject({ code: 'INSUFFICIENT_SEATS' });
+      expect(event.seatsAvailable).toBe(5);
+    });
+
+    it('is refused when the event is sold out', async () => {
+      await book(5);
+      await expect(book(1)).rejects.toMatchObject({ code: 'SOLD_OUT' });
+    });
+
+    it('reports a started event as started, even when it is sold out', async () => {
+      await book(5);
+      clock.set('2030-06-02T00:00:00.000Z');
+      await expect(book(1)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('is tried again when seats became free after the refusal', async () => {
+      jest.spyOn(bookings, 'create').mockResolvedValueOnce(null);
+
+      await expect(book(2)).resolves.toMatchObject({ status: 'CONFIRMED' });
+    });
+
+    it('is refused for an unknown event', async () => {
+      await expect(book(1, 'event-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    });
+  });
+});

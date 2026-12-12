@@ -14,3 +14,6 @@ export interface Event {
   seatsAvailable: number;
   description: string | null;
 }
+
+/** The highest number of available seats that can be stored (PostgreSQL integer). */
+export const MAX_SEATS = 2_147_483_647;
