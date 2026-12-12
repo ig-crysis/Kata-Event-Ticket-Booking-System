@@ -13,6 +13,13 @@ describe('POST /api/auth/register validation', () => {
     ['a blank name', { ...valid, name: '   ' }, 'name', 'Name is required'],
     ['a name that is not text', { ...valid, name: 42 }, 'name', 'Name is required'],
     ['a name over 100 characters', { ...valid, name: 'a'.repeat(101) }, 'name', 'Name is too long'],
+    [
+      // PostgreSQL cannot store this character in text.
+      'a name with a null character',
+      { ...valid, name: 'As\u0000ha' },
+      'name',
+      'Name contains an invalid character',
+    ],
     ['a missing email', { ...valid, email: undefined }, 'email', 'Email is required'],
     ['an invalid email', { ...valid, email: 'asha@' }, 'email', 'Email is not valid'],
     ['a missing password', { ...valid, password: undefined }, 'password', 'Password is required'],
