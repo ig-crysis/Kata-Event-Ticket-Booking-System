@@ -79,4 +79,23 @@ describe('BookingService', () => {
       await expect(book(1, 'event-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });
   });
+
+  describe('listForUser', () => {
+    it('says a confirmed booking can be cancelled until the event starts', async () => {
+      await book(1);
+
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: true }]);
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: false }]);
+    });
+
+    it('says a cancelled booking cannot be cancelled', async () => {
+      const booking = await book(1);
+      booking.status = 'CANCELLED';
+
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: false }]);
+    });
+  });
 });

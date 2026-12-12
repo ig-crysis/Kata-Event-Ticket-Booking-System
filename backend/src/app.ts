@@ -4,6 +4,7 @@ import type { AppDependencies } from './dependencies';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFoundHandler';
 import { authRoutes } from './modules/auth/auth.routes';
+import { bookingRoutes } from './modules/bookings/booking.routes';
 import { eventRoutes } from './modules/events/event.routes';
 import { healthRoutes } from './modules/health/health.routes';
 
@@ -13,6 +14,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/health', healthRoutes());
   app.use('/api/auth', authRoutes(deps.authService));
   app.use('/api/events', eventRoutes(deps));
+  app.use('/api/bookings', bookingRoutes(deps));
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

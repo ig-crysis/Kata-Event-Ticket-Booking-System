@@ -1,6 +1,6 @@
 import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
 
-import type { Booking } from '../../domain/booking';
+import type { Booking, BookingWithEvent } from '../../domain/booking';
 import { TotalPriceTooHighError } from '../../domain/bookingErrors';
 import { MAX_SEATS } from '../../domain/event';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
@@ -50,5 +50,9 @@ export class PrismaBookingRepository implements BookingRepository {
       return tx.booking.create({ data: { ...request, totalPrice } });
     }, TRANSACTION_LIMITS);
     return row && toBooking(row);
+  }
+
+  async findByUser(_userId: string): Promise<BookingWithEvent[]> {
+    throw new Error('Not implemented');
   }
 }

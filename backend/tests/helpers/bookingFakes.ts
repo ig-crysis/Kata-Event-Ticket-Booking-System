@@ -1,4 +1,4 @@
-import type { Booking } from '../../src/domain/booking';
+import type { Booking, BookingWithEvent } from '../../src/domain/booking';
 import type { BookingRepository, BookingRequest } from '../../src/domain/bookingRepository';
 import type { InMemoryEventRepository } from './eventFakes';
 
@@ -21,5 +21,16 @@ export class InMemoryBookingRepository implements BookingRepository {
     };
     this.bookings.push(booking);
     return booking;
+  }
+
+  async findByUser(userId: string): Promise<BookingWithEvent[]> {
+    const own = this.bookings.filter((booking) => booking.userId === userId);
+    return Promise.all(own.map((booking) => this.withEvent(booking)));
+  }
+
+  private async withEvent(booking: Booking): Promise<BookingWithEvent> {
+    const event = await this.events.findById(booking.eventId);
+    if (!event) throw new Error('No such event');
+    return { ...booking, event };
   }
 }

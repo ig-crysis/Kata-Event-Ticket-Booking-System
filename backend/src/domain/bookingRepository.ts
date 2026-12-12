@@ -1,4 +1,4 @@
-import type { Booking } from './booking';
+import type { Booking, BookingWithEvent } from './booking';
 
 export interface BookingRequest {
   userId: string;
@@ -14,4 +14,6 @@ export interface BookingRepository {
    * Throws TotalPriceTooHighError when the total cannot be stored.
    */
   create(request: BookingRequest): Promise<Booking | null>;
+  /** All bookings of the user, newest first. */
+  findByUser(userId: string): Promise<BookingWithEvent[]>;
 }

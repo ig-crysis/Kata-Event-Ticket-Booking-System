@@ -1,4 +1,4 @@
-import type { Booking } from '../../domain/booking';
+import type { Booking, BookingWithEvent } from '../../domain/booking';
 import {
   EventAlreadyStartedError,
   InsufficientSeatsError,
@@ -16,6 +16,11 @@ export interface BookInput {
   tickets: number;
 }
 
+export interface UserBooking extends BookingWithEvent {
+  /** True while the booking is confirmed and the event has not started. */
+  canCancel: boolean;
+}
+
 export class BookingService {
   constructor(
     private readonly bookings: BookingRepository,
@@ -31,6 +36,10 @@ export class BookingService {
     const reason = await this.reasonForRefusal(input, now);
     if (reason) throw reason;
     return this.book(input); // Seats became free in the meantime.
+  }
+
+  async listForUser(_userId: string): Promise<UserBooking[]> {
+    throw new Error('Not implemented');
   }
 
   private async reasonForRefusal(
