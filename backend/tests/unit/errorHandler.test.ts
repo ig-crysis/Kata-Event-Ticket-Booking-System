@@ -55,6 +55,21 @@ describe('errorHandler', () => {
     });
   });
 
+  it('answers 400 BAD_REQUEST when Express cannot decode the URL', async () => {
+    const app = express();
+    app.get('/events/:id', (_req, res) => {
+      res.json({});
+    });
+    app.use(errorHandler);
+
+    const response = await request(app).get('/events/%');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: { code: 'BAD_REQUEST', message: 'The request could not be read' },
+    });
+  });
+
   describe('with an unexpected error', () => {
     let logged: jest.SpyInstance;
 

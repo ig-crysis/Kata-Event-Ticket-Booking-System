@@ -33,3 +33,41 @@ No test cases. Phase 0 only sets up the repository structure and documentation.
 | TC-DB-03 | Event code is unique | API (database) | An event exists | Insert the same code | Rejected with Prisma error `P2002` | Pass |
 | TC-CLOCK-01 | FixedClock returns the given time | Unit | None | Call `now()` twice | Same fixed time both times | Pass |
 | TC-CLOCK-02 | FixedClock can be moved | Unit | None | Call `set()`, then `now()` | The new time | Pass |
+
+## Phase 2: Authentication
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-AUTH-01 | Register a new user | API + Unit | No users | `POST /api/auth/register` with name, email, password | 201 with `user` (id, name, email, role) and a token holding `sub` and `role` | Pass |
+| TC-AUTH-02 | Password is stored hashed | API + Unit | No users | Register, then read the user from the database | A bcrypt hash is stored; neither the hash nor `passwordHash` is in the response | Pass |
+| TC-AUTH-03 | Role in the body is ignored | API | No users | Register with `role: "ADMIN"` | 201, the role is `USER` in the response and the database | Pass |
+| TC-AUTH-04 | Email is trimmed and lowercased | Unit | No users | Register with `  Asha@Example.COM ` | Stored as `asha@example.com` | Pass |
+| TC-AUTH-05 | Duplicate email in another case | API + Unit | The email is registered | Register it again in capitals | 409 `EMAIL_TAKEN`, still one user | Pass |
+| TC-AUTH-06 | Same email registered four times at once | API | No users | Send four registrations in parallel | One 201, three 409, one user | Pass |
+| TC-AUTH-07 | Invalid name | API | None | Register with a missing, blank, non-text or 101-character name | 400 `VALIDATION_ERROR` with detail `name`, nothing stored | Pass |
+| TC-AUTH-08 | Invalid email | API | None | Register with a missing or malformed email | 400 `VALIDATION_ERROR` with detail `email` | Pass |
+| TC-AUTH-09 | Invalid password | API | None | Register with a missing password, 7 characters, or over 72 bytes | 400 `VALIDATION_ERROR` with detail `password` | Pass |
+| TC-AUTH-10 | All invalid fields are reported | API | None | Register with `{}`, and with no body | 400 `VALIDATION_ERROR`; `{}` lists name, email and password | Pass |
+| TC-AUTH-11 | Shortest valid password, trimmed name | API | No users | Register with 8 characters and spaces around the name | 201, the name is trimmed | Pass |
+| TC-AUTH-12 | Log in | API + Unit | A registered user | Log in with the email in another case | 200 with the user and a token holding `sub` and `role` | Pass |
+| TC-AUTH-13 | Wrong password and unknown email look the same | API + Unit | A registered user | `POST /api/auth/login` with each | Identical 401 `INVALID_CREDENTIALS` answers | Pass |
+| TC-AUTH-14 | Unknown email still checks a password | Unit | A registered user | Log in with an unknown email | One password comparison is made, so timing reveals nothing | Pass |
+| TC-AUTH-15 | Missing credentials | API | None | Log in without, or with an empty, email or password | 400 `VALIDATION_ERROR` with the field | Pass |
+| TC-AUTH-16 | Passwords are hashed with bcrypt | Unit | None | Hash the same password twice, then compare right and wrong passwords | Two different bcrypt hashes; only the right password matches | Pass |
+| TC-AUTH-17 | Token contents | Unit | Fixed clock | Issue and verify a token | `sub`, `role`, `iat`, `exp`; verify returns the claims | Pass |
+| TC-AUTH-18 | Token expiry | Unit | Fixed clock | Verify just before and exactly at expiry | Accepted before, `UnauthorizedError` at expiry | Pass |
+| TC-AUTH-19 | Forged or malformed tokens | Unit | Fixed clock | Verify tokens with another secret, no signature, unknown role, no user id, or nonsense | `UnauthorizedError` | Pass |
+| TC-AUTH-20 | authenticate accepts a valid token | Unit | Test-only route | Send `Bearer` and `bearer` tokens | 200, `req.user` holds id and role | Pass |
+| TC-AUTH-21 | authenticate refuses everything else | Unit | Test-only route | Send no header, another scheme, no scheme, no token, a bad signature, an expired token | 401 `UNAUTHORIZED` | Pass |
+| TC-AUTH-22 | requireAdmin | Unit | Test-only route | Call as ADMIN, as USER, and with no user | ADMIN passes; the others get 403 `FORBIDDEN` | Pass |
+| TC-AUTH-23 | Null character in the name | API | None | Register with a null character in the name | 400 `VALIDATION_ERROR` with detail `name`, nothing stored | Pass |
+| TC-AUTH-24 | Null character in the email | API | None | Log in with a null character in the email | 400 `VALIDATION_ERROR` with detail `email` | Pass |
+| TC-SEED-01 | Seed creates the admin | Unit | No users | Run the seed | One ADMIN with a lowercased email and a hashed password | Pass |
+| TC-SEED-02 | Seed can run twice | API + Unit | No users | Run the seed twice, then log in as the admin | One user, login works with role `ADMIN` | Pass |
+| TC-SEED-03 | Seed never promotes a regular user | Unit | A USER has the admin email | Run the seed | An error; the user stays `USER` | Pass |
+| TC-CONF-01 | App settings | Unit | None | Load with all settings, and with only `JWT_SECRET` | Typed settings; defaults for the port and token lifetime | Pass |
+| TC-CONF-02 | Invalid app settings | Unit | None | Load without `JWT_SECRET`, with an empty one, or with a non-numeric `PORT` | An error naming the setting | Pass |
+| TC-CONF-03 | Admin settings | Unit | None | Load complete, incomplete and short-password settings | Typed settings, or an error naming the setting | Pass |
+| TC-ERR-14 | Body over the size limit | API | None | `POST /api/auth/login` with a 200 KB body | 413 `PAYLOAD_TOO_LARGE` | Pass |
+| TC-ERR-15 | Unsupported charset | API | None | `POST /api/auth/login` with `charset=foo` | 415 `UNSUPPORTED_MEDIA_TYPE` | Pass |
+| TC-ERR-16 | Malformed URL | Unit | Test app with an `/events/:id` route | `GET /events/%` | 400 `BAD_REQUEST` | Pass |

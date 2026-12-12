@@ -47,13 +47,19 @@ _TODO_
    npm run db:migrate
    ```
 
-4. Start the API with reload on change, then open <http://localhost:4000/api/health>. It answers `{"status":"ok"}`.
+4. Create the admin account from the `ADMIN_*` values in `.env`. It is safe to run this more than once.
+
+   ```bash
+   npm run db:seed
+   ```
+
+5. Start the API with reload on change, then open <http://localhost:4000/api/health>. It answers `{"status":"ok"}`.
 
    ```bash
    npm run dev
    ```
 
-5. Run the tests. Integration tests migrate and empty the **test** database by themselves.
+6. Run the tests. Integration tests migrate and empty the **test** database by themselves.
 
    ```bash
    npm test

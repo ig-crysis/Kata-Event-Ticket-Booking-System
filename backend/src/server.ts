@@ -1,10 +1,18 @@
 import 'dotenv/config';
 
+import { PrismaClient } from '@prisma/client';
+
 import { createApp } from './app';
+import { loadConfig } from './config/config';
+import { createDependencies } from './dependencies';
+import { SystemClock } from './lib/systemClock';
 
-const port = Number(process.env.PORT ?? 4000);
+const config = loadConfig(process.env);
+const app = createApp(
+  createDependencies({ prisma: new PrismaClient(), clock: new SystemClock(), jwt: config.jwt }),
+);
 
-createApp().listen(port, (error) => {
+app.listen(config.port, (error) => {
   if (error) throw error;
-  console.log(`API listening on http://localhost:${port}`);
+  console.log(`API listening on http://localhost:${config.port}`);
 });

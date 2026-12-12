@@ -53,3 +53,46 @@ endpoints touched, and the decisions taken. Sections are appended in phase order
 - The test helpers refuse to run when `DATABASE_URL_TEST` is missing or equals `DATABASE_URL`,
   because they empty every table.
 - CI never cancels older runs, so every commit keeps its own result.
+
+## Phase 2: Authentication
+
+### Added
+- Registration and login with bcrypt password hashes and JWT tokens.
+- `authenticate` and `requireAdmin` middleware, ready for the event routes in Phase 3.
+- `npm run db:seed`, which creates the admin from the `ADMIN_*` settings.
+- Settings loader that stops the start-up when `JWT_SECRET` is missing.
+- Body validation with zod that reports every invalid field.
+
+### Changed
+- `createApp(deps)` now receives its services. `src/dependencies.ts` connects the interfaces to their
+  real implementations.
+- README: added the admin seed step.
+
+### Fixed
+Found while reviewing the phase, each reproduced by a failing test first:
+- A body over the size limit, an unsupported charset and a malformed URL answered 500. They now answer
+  413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE` and 400 `BAD_REQUEST`.
+- A null character in the name (registration) or email (login) answered 500. It now answers 400
+  `VALIDATION_ERROR`.
+
+### Known issues
+- `JWT_EXPIRES_IN` is not checked at start-up. An invalid value makes every login fail, and a plain
+  number such as `3600` is read as milliseconds. To be fixed before deployment (Phase 9).
+
+### Endpoints
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+### Main files
+- `backend/src/modules/auth/`, `backend/src/dependencies.ts`, `backend/src/config/config.ts`
+- `backend/src/middleware/authenticate.ts`, `backend/src/middleware/requireAdmin.ts`
+- `backend/src/lib/`, `backend/src/domain/`, `backend/prisma/seed.ts`
+
+### Decisions
+- An unknown email is checked against a decoy hash, so response time does not reveal which emails exist.
+- The unique index settles simultaneous registrations; the loser gets the same 409.
+- Passwords are limited to 72 bytes because bcrypt ignores the rest, and names to 100 characters.
+- The seed fails if a regular user already has the admin email. Promoting them would give admin
+  rights to whoever registered that address first.
+- The role is read from the token, so a role change takes effect at the next login.
+- The `JWT_SECRET` check was planned for Phase 7 and was brought forward, because tokens need it now.
