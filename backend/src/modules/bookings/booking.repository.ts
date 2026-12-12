@@ -1,12 +1,26 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
 
 import type { Booking } from '../../domain/booking';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
 
-export class PrismaBookingRepository implements BookingRepository {
-  constructor(_prisma: PrismaClient) {}
+function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
+  return { ...row, totalPrice: totalPrice.toNumber(), ...(cancelledAt && { cancelledAt }) };
+}
 
-  async create(_request: BookingRequest): Promise<Booking> {
-    throw new Error('Not implemented');
+export class PrismaBookingRepository implements BookingRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async create(request: BookingRequest): Promise<Booking> {
+    const row = await this.prisma.$transaction(async (tx) => {
+      const event = await tx.event.findUniqueOrThrow({ where: { id: request.eventId } });
+      await tx.event.update({
+        where: { id: event.id },
+        data: { seatsAvailable: event.seatsAvailable - request.tickets },
+      });
+      return tx.booking.create({
+        data: { ...request, totalPrice: event.price.mul(request.tickets) },
+      });
+    });
+    return toBooking(row);
   }
 }

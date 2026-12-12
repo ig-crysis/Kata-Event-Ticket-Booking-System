@@ -9,9 +9,12 @@ export interface BookInput {
 }
 
 export class BookingService {
-  constructor(_bookings: BookingRepository, _clock: Clock) {}
+  constructor(
+    private readonly bookings: BookingRepository,
+    private readonly clock: Clock,
+  ) {}
 
-  async book(_input: BookInput): Promise<Booking> {
-    throw new Error('Not implemented');
+  book(input: BookInput): Promise<Booking> {
+    return this.bookings.create({ ...input, bookedAt: this.clock.now() });
   }
 }
