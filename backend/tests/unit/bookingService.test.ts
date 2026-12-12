@@ -114,4 +114,39 @@ describe('BookingService', () => {
       expect(event.seatsAvailable).toBe(5);
     });
   });
+
+  describe('cancel rules', () => {
+    const cancel = (bookingId: string, userId = 'user-1') => service.cancel({ userId, bookingId });
+
+    it('allows cancelling until the moment the event starts', async () => {
+      const first = await book(1);
+      const second = await book(1);
+
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(cancel(first.id)).resolves.toMatchObject({ status: 'CANCELLED' });
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(cancel(second.id)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('refuses anyone but the owner, whatever the state of the booking', async () => {
+      const { id } = await book(1);
+      await expect(cancel(id, 'user-2')).rejects.toMatchObject({ code: 'NOT_BOOKING_OWNER' });
+
+      await cancel(id);
+      await expect(cancel(id, 'user-2')).rejects.toMatchObject({ code: 'NOT_BOOKING_OWNER' });
+    });
+
+    it('reports a cancelled booking as cancelled, even after the start', async () => {
+      const { id } = await book(1);
+      await cancel(id);
+      clock.set('2030-06-02T00:00:00.000Z');
+
+      await expect(cancel(id)).rejects.toMatchObject({ code: 'BOOKING_ALREADY_CANCELLED' });
+    });
+
+    it('refuses an unknown booking', async () => {
+      await expect(cancel('booking-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    });
+  });
 });
