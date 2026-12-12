@@ -2,7 +2,7 @@ import { normaliseEmail } from '../../domain/email';
 import { EmailTakenError } from '../../domain/emailTakenError';
 import type { PasswordHasher } from '../../domain/passwordHasher';
 import type { TokenService } from '../../domain/tokenService';
-import type { PublicUser } from '../../domain/user';
+import type { PublicUser, User } from '../../domain/user';
 import type { UserRepository } from '../../domain/userRepository';
 import { UnauthorizedError } from '../../errors/AppError';
 
@@ -42,10 +42,7 @@ export class AuthService {
       role: 'USER',
     });
 
-    return {
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
-      token: this.tokens.issue({ userId: user.id, role: user.role }),
-    };
+    return this.toAuthResult(user);
   }
 
   async login({ email, password }: LoginInput): Promise<AuthResult> {
@@ -58,10 +55,11 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password', { code: 'INVALID_CREDENTIALS' });
     }
 
-    return {
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
-      token: this.tokens.issue({ userId: user.id, role: user.role }),
-    };
+    return this.toAuthResult(user);
+  }
+
+  private toAuthResult({ id, name, email, role }: User): AuthResult {
+    return { user: { id, name, email, role }, token: this.tokens.issue({ userId: id, role }) };
   }
 
   private getDecoyHash(): Promise<string> {
