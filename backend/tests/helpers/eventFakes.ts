@@ -28,6 +28,12 @@ export class InMemoryEventRepository implements EventRepository {
     return Object.assign(event, Object.fromEntries(given));
   }
 
+  async addSeats(id: string, seats: number): Promise<Event | null> {
+    const event = await this.findById(id);
+    if (event) event.seatsAvailable += seats;
+    return event;
+  }
+
   async delete(id: string): Promise<boolean> {
     const index = this.events.findIndex((event) => event.id === id);
     if (index === -1) return false;

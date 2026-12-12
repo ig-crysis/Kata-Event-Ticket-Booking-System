@@ -2,12 +2,12 @@ import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
 
 import type { Booking } from '../../domain/booking';
 import { TotalPriceTooHighError } from '../../domain/bookingErrors';
+import { MAX_SEATS } from '../../domain/event';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
 import { UnauthorizedError } from '../../errors/AppError';
 import { isBrokenReference } from '../../lib/prismaErrors';
 
 const MAX_TOTAL_PRICE = 99_999_999.99; // Decimal(10,2)
-const MAX_INTEGER = 2_147_483_647; // PostgreSQL integer
 
 function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
   return { ...row, totalPrice: totalPrice.toNumber(), ...(cancelledAt && { cancelledAt }) };
@@ -21,7 +21,7 @@ export class PrismaBookingRepository implements BookingRepository {
    * event wait for each other there, and each one checks the seats that the previous one left.
    */
   async create(request: BookingRequest): Promise<Booking | null> {
-    if (request.tickets > MAX_INTEGER) return null; // No event has this many seats.
+    if (request.tickets > MAX_SEATS) return null; // The database cannot even compare this number.
 
     try {
       return await this.takeSeatsAndBook(request);

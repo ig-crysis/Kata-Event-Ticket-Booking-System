@@ -24,6 +24,8 @@ export interface EventRepository {
   findStartingAfter(moment: Date, filters?: EventFilters): Promise<Event[]>;
   /** Returns null when the event does not exist. */
   update(id: string, changes: EventChanges): Promise<Event | null>;
+  /** Returns null when the event does not exist. Throws TooManySeatsError above MAX_SEATS. */
+  addSeats(id: string, seats: number): Promise<Event | null>;
   /** Returns false when the event does not exist. */
   delete(id: string): Promise<boolean>;
 }

@@ -1,6 +1,6 @@
 import type { Event as EventRow, Prisma, PrismaClient } from '@prisma/client';
 
-import type { Event } from '../../domain/event';
+import { type Event, MAX_SEATS } from '../../domain/event';
 import { EventCodeTakenError } from '../../domain/eventCodeTakenError';
 import type {
   EventChanges,
@@ -8,6 +8,7 @@ import type {
   EventRepository,
   NewEvent,
 } from '../../domain/eventRepository';
+import { TooManySeatsError } from '../../domain/tooManySeatsError';
 import { isMissingRecord, isUniqueViolation } from '../../lib/prismaErrors';
 
 /** A number keeps all digits of a Decimal(10,2), so the API can return prices as numbers. */
@@ -60,6 +61,16 @@ export class PrismaEventRepository implements EventRepository {
       if (isUniqueViolation(error)) throw new EventCodeTakenError();
       throw error;
     }
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event | null> {
+    const { count } = await this.prisma.event.updateMany({
+      where: { id, seatsAvailable: { lte: MAX_SEATS - seats } },
+      data: { seatsAvailable: { increment: seats } },
+    });
+    const event = await this.findById(id);
+    if (event && count === 0) throw new TooManySeatsError();
+    return event;
   }
 
   async delete(id: string): Promise<boolean> {
