@@ -18,7 +18,7 @@
     "test:unit": "jest --selectProjects unit",
     "test:integration": "jest --selectProjects integration --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "test:report": "jest --config jest.report.config.js --runInBand --coverage",
+    "test:report": "jest --config jest.report.config.mjs --runInBand --coverage",
     "db:migrate": "prisma migrate dev",
     "db:migrate:test": "tsx tests/helpers/runTestMigrations.ts",
     "db:seed": "tsx prisma/seed.ts",

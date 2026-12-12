@@ -1,9 +1,9 @@
-const config = require('./jest.config');
+import config from './jest.config.js';
 
 const reportFolder = '../docs/test-reports/backend';
 
 /** Runs the same tests as jest.config.js and also writes the report that is committed. */
-module.exports = {
+export default {
   ...config,
   coverageReporters: [
     'text-summary',
