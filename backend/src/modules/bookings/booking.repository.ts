@@ -1,8 +1,12 @@
 import type { Booking as BookingRow, PrismaClient } from '@prisma/client';
 
 import type { Booking } from '../../domain/booking';
+import { TotalPriceTooHighError } from '../../domain/bookingErrors';
 import type { BookingRepository, BookingRequest } from '../../domain/bookingRepository';
+import { UnauthorizedError } from '../../errors/AppError';
+import { isBrokenReference } from '../../lib/prismaErrors';
 
+const MAX_TOTAL_PRICE = 99_999_999.99; // Decimal(10,2)
 const MAX_INTEGER = 2_147_483_647; // PostgreSQL integer
 
 function toBooking({ totalPrice, cancelledAt, ...row }: BookingRow): Booking {
@@ -17,9 +21,19 @@ export class PrismaBookingRepository implements BookingRepository {
    * event wait for each other there, and each one checks the seats that the previous one left.
    */
   async create(request: BookingRequest): Promise<Booking | null> {
-    const { eventId, tickets, bookedAt } = request;
-    if (tickets > MAX_INTEGER) return null; // No event has this many seats.
+    if (request.tickets > MAX_INTEGER) return null; // No event has this many seats.
 
+    try {
+      return await this.takeSeatsAndBook(request);
+    } catch (error) {
+      // The seats are locked, so only the user can be missing: their account is gone.
+      if (isBrokenReference(error)) throw new UnauthorizedError('Please log in again');
+      throw error;
+    }
+  }
+
+  private async takeSeatsAndBook(request: BookingRequest): Promise<Booking | null> {
+    const { eventId, tickets, bookedAt } = request;
     const row = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.event.updateMany({
         where: { id: eventId, seatsAvailable: { gte: tickets }, startsAt: { gt: bookedAt } },
@@ -29,7 +43,9 @@ export class PrismaBookingRepository implements BookingRepository {
 
       // The update locked the event, so its price cannot change before the booking is stored.
       const { price } = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
-      return tx.booking.create({ data: { ...request, totalPrice: price.mul(tickets) } });
+      const totalPrice = price.mul(tickets);
+      if (totalPrice.gt(MAX_TOTAL_PRICE)) throw new TotalPriceTooHighError(); // Rolls back.
+      return tx.booking.create({ data: { ...request, totalPrice } });
     });
     return row && toBooking(row);
   }

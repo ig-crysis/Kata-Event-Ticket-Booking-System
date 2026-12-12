@@ -19,3 +19,11 @@ export class InsufficientSeatsError extends ConflictError {
     });
   }
 }
+
+export class TotalPriceTooHighError extends ConflictError {
+  constructor() {
+    super('The total price is too high, please book fewer tickets', {
+      code: 'TOTAL_PRICE_TOO_HIGH',
+    });
+  }
+}

@@ -26,15 +26,22 @@ export class BookingService {
   async book(input: BookInput): Promise<Booking> {
     const now = this.clock.now();
     const booking = await this.bookings.create({ ...input, bookedAt: now });
-    if (!booking) throw await this.reasonForRefusal(input.eventId, now);
-    return booking;
+    if (booking) return booking;
+
+    const reason = await this.reasonForRefusal(input, now);
+    if (reason) throw reason;
+    return this.book(input); // Seats became free in the meantime.
   }
 
-  private async reasonForRefusal(eventId: string, now: Date): Promise<AppError> {
+  private async reasonForRefusal(
+    { eventId, tickets }: BookInput,
+    now: Date,
+  ): Promise<AppError | null> {
     const event = await this.events.findById(eventId);
     if (!event) return new EventNotFoundError();
     if (event.startsAt <= now) return new EventAlreadyStartedError();
     if (event.seatsAvailable === 0) return new SoldOutError();
-    return new InsufficientSeatsError(event.seatsAvailable);
+    if (event.seatsAvailable < tickets) return new InsufficientSeatsError(event.seatsAvailable);
+    return null;
   }
 }
