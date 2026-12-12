@@ -1,8 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 
+import { EmailTakenError } from '../../domain/emailTakenError';
 import type { User } from '../../domain/user';
 import type { NewUser, UserRepository } from '../../domain/userRepository';
-import { ConflictError } from '../../errors/AppError';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -22,7 +22,7 @@ export class PrismaUserRepository implements UserRepository {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === UNIQUE_VIOLATION
       ) {
-        throw new ConflictError('This email is already registered', { code: 'EMAIL_TAKEN' });
+        throw new EmailTakenError();
       }
       throw error;
     }
