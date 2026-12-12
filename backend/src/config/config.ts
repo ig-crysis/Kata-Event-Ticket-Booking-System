@@ -27,6 +27,7 @@ function isWebOrigin(text: string): boolean {
 }
 
 const envSchema = z.object({
+  NODE_ENV: z.string().optional(),
   DATABASE_URL: required('DATABASE_URL'), // Read by Prisma itself.
   PORT: z.coerce.number().int().min(0).max(65535).default(4000),
   JWT_SECRET: required('JWT_SECRET'),
@@ -58,7 +59,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       corsOrigins: settings.CORS_ORIGIN,
       authRateLimit: settings.AUTH_RATE_LIMIT,
       trustedProxies: settings.TRUSTED_PROXIES,
-      logRequests: false, // Not implemented
+      logRequests: settings.NODE_ENV !== 'test',
     },
   };
 }

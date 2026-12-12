@@ -6,6 +6,7 @@ import type { AppDependencies } from './dependencies';
 import { authRateLimit } from './middleware/authRateLimit';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFoundHandler';
+import { requestLogger } from './middleware/requestLogger';
 import { authRoutes } from './modules/auth/auth.routes';
 import { bookingRoutes } from './modules/bookings/booking.routes';
 import { eventRoutes } from './modules/events/event.routes';
@@ -26,6 +27,7 @@ export interface AppOptions {
 export function createApp(deps: AppDependencies, options: AppOptions): Express {
   const app = express();
   app.set('trust proxy', options.trustedProxies);
+  if (options.logRequests) app.use(requestLogger());
   app.use(helmet());
   app.use(cors({ origin: options.corsOrigins }));
   app.use('/api/auth', authRateLimit(options.authRateLimit)); // Before any work is done.
