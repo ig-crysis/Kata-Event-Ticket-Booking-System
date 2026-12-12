@@ -16,4 +16,8 @@ export class EventController {
   getById = async (req: Request, res: Response): Promise<void> => {
     res.json(await this.events.getById(parseId(req.params)));
   };
+
+  update = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.events.update(parseId(req.params), req.body));
+  };
 }

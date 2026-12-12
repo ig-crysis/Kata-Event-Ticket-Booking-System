@@ -6,6 +6,8 @@ import { NotFoundError, ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
+export type UpdateEventInput = Partial<NewEvent>;
+
 export class EventService {
   constructor(
     private readonly events: EventRepository,
@@ -26,6 +28,10 @@ export class EventService {
     const event = await this.events.findById(id);
     if (!event) throw new NotFoundError('Event not found');
     return event;
+  }
+
+  async update(_id: string, _changes: UpdateEventInput): Promise<Event> {
+    throw new Error('Not implemented');
   }
 
   private assertStartsInFuture(startsAt: Date): void {

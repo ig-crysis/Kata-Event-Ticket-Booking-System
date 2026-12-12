@@ -64,4 +64,21 @@ describe('EventService', () => {
       });
     });
   });
+
+  describe('update', () => {
+    it('changes only the given fields and puts a new code in uppercase', async () => {
+      const created = await events.create(jazzNight);
+
+      const updated = await events.update(created.id, { code: 'blues-1', price: 10 });
+
+      expect(updated).toEqual({ ...created, code: 'BLUES-1', price: 10 });
+    });
+
+    it('fails with 404 for an unknown id', async () => {
+      await expect(events.update('event-99', { price: 10 })).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Event not found',
+      });
+    });
+  });
 });
