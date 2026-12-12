@@ -13,5 +13,6 @@ export function eventRoutes(eventService: EventService, tokens: TokenService): R
   router.post('/', requireAdmin, controller.create);
   router.get('/:id', controller.getById);
   router.put('/:id', requireAdmin, controller.update);
+  router.delete('/:id', requireAdmin, controller.delete);
   return router;
 }

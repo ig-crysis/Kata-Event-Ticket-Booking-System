@@ -106,4 +106,21 @@ describe('EventService', () => {
       });
     });
   });
+
+  describe('delete', () => {
+    it('removes the event', async () => {
+      const created = await events.create(jazzNight);
+
+      await events.delete(created.id);
+
+      expect(repository.events).toHaveLength(0);
+    });
+
+    it('fails with 404 for an unknown id', async () => {
+      await expect(events.delete('event-99')).rejects.toMatchObject({
+        statusCode: 404,
+        message: 'Event not found',
+      });
+    });
+  });
 });

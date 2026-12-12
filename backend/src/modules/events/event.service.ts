@@ -39,6 +39,10 @@ export class EventService {
     return event;
   }
 
+  async delete(_id: string): Promise<void> {
+    throw new Error('Not implemented');
+  }
+
   private assertStartsInFuture(startsAt: Date): void {
     if (startsAt <= this.clock.now()) {
       throw new ValidationError('Some fields are not valid', {

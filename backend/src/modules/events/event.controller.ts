@@ -22,4 +22,9 @@ export class EventController {
     const changes = parseInput(updateEventSchema, req.body);
     res.json(await this.events.update(id, changes));
   };
+
+  delete = async (req: Request, res: Response): Promise<void> => {
+    await this.events.delete(parseId(req.params));
+    res.status(204).end();
+  };
 }
