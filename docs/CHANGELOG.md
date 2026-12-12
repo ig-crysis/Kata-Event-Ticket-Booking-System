@@ -182,6 +182,7 @@ Found by probing the API and reproduced by a failing test first:
 
 ### Changed
 - `PUT /api/events/:id` only changes `seatsAvailable` when `expectedSeatsAvailable` is sent too.
+  (Optional since Phase 7.)
 - `DELETE /api/events/:id` answers 409 `EVENT_HAS_BOOKINGS` when the event has a confirmed booking.
 
 ### Fixed
@@ -256,6 +257,7 @@ Reproduced by a failing test first:
 
 ### Changed
 - The server checks every setting at start-up and names the wrong ones. `DATABASE_URL` is now checked too.
+- `PUT /api/events/:id` accepts `seatsAvailable` without `expectedSeatsAvailable`, which gave 400 before.
 - New optional settings: `AUTH_RATE_LIMIT` and `TRUSTED_PROXIES`. `CORS_ORIGIN` is now used.
 - Refactoring without a change in behaviour: shared rules for text, counts and amounts, one error for
   invalid fields, all event errors in one file, and one rule for `canCancel` and cancelling.
@@ -271,6 +273,10 @@ Reproduced by a failing test first:
 - `backend/jest.report.config.mjs`
 
 ### Decisions
+- **Editing seats:** `expectedSeatsAvailable` is now optional. The specification does not mention it, so a
+  client that sends a complete event must not get an error. When it is sent, an outdated number still gives
+  409 `SEATS_CHANGED`. The admin screens must always send it, because without it an old form can undo new
+  bookings.
 - The rate limit counts all login and registration requests, successful ones too. Counts are kept in memory,
   so they start again when the server restarts and are not shared between several servers.
 - `TRUSTED_PROXIES` is 0 by default, so a client cannot invent an address. Behind a hosting platform it must

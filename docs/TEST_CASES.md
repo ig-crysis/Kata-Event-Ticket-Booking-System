@@ -173,7 +173,7 @@ TC-EVT-18 no longer covers `seatsAvailable`; see TC-SEAT-08 to TC-SEAT-11.
 | TC-SEAT-07 | Add seats while users book | API | 10 seats | 10 bookings of 1 and 10 additions of 2 at once | 20 seats left | Pass |
 | TC-SEAT-08 | Edit the seats | API | 10 seats | `PUT` with `seatsAvailable` 4 and `expectedSeatsAvailable` 10 | 200, 4 seats | Pass |
 | TC-SEAT-09 | Edit based on old seats | API | 3 of 10 seats were just booked | `PUT` a new name and 10 seats, expecting 10 | 409 `SEATS_CHANGED`; nothing changes, the name included | Pass |
-| TC-SEAT-10 | Edit seats without the expected number | API | 10 seats | `PUT` with only `seatsAvailable`, or an invalid expected number | 400 with detail `expectedSeatsAvailable` | Pass |
+| TC-SEAT-10 | Invalid expected number | API | 10 seats | `PUT` with `seatsAvailable` and an expected number of -1, 1.5, text or null | 400 with detail `expectedSeatsAvailable` | Pass |
 | TC-SEAT-11 | Edit other fields | API | 3 of 10 seats were just booked | `PUT` a new price | 200, still 7 seats | Pass |
 | TC-EVT-30 | Delete an event with a confirmed booking | API | One confirmed and one cancelled booking | `DELETE /api/events/:id` | 409 `EVENT_HAS_BOOKINGS`; event and both bookings remain | Pass |
 | TC-EVT-31 | Delete an event with only cancelled bookings | API | Two cancelled bookings | `DELETE /api/events/:id` | 204; event and bookings are gone | Pass |
@@ -209,8 +209,12 @@ TC-EVT-18 no longer covers `seatsAvailable`; see TC-SEAT-08 to TC-SEAT-11.
 
 ## Phase 7: Backend hardening
 
+TC-SEAT-10 no longer expects 400 when the expected number is missing; see TC-SEAT-12.
+
 | ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
 |----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-SEAT-12 | Edit seats without the expected number | API | 10 seats | `PUT` with only `seatsAvailable` | 200, the seats are set as given | Pass |
+| TC-SEAT-13 | Update with a complete event | API | An event | `PUT` all fields, with a new name and other seats | 200, both change | Pass |
 | TC-SEC-01 | Security headers | API | None | Request health, a protected route and an unknown page | The headers of helmet are set; `X-Powered-By` is not | Pass |
 | TC-SEC-02 | Allowed websites | API | Two configured origins | Send each as `Origin`, also on a request that gives 401 | The origin is allowed, errors included | Pass |
 | TC-SEC-03 | Other websites | API | As above | Another site, another port, `null` | No `Access-Control-Allow-Origin` header | Pass |

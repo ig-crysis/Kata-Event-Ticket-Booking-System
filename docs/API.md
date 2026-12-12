@@ -227,8 +227,9 @@ after `to`:
 Send only the fields to change; they follow the rules above. Changing the price does not affect existing
 bookings.
 
-To change `seatsAvailable`, also send `expectedSeatsAvailable`: the number the admin saw. This keeps an old
-form from undoing seats that were booked in the meantime.
+When you change `seatsAvailable`, you can also send `expectedSeatsAvailable`: the number the admin saw. The
+update is then refused when that number is no longer right, so an old form cannot undo seats that were
+booked in the meantime. Without it, `seatsAvailable` is set as given.
 
 ```json
 { "price": 550, "seatsAvailable": 100, "expectedSeatsAvailable": 120 }
@@ -239,7 +240,7 @@ form from undoing seats that were booked in the meantime.
 | Status | Code | When |
 |--------|------|------|
 | 409 | `EVENT_CODE_TAKEN` | Another event uses this code |
-| 409 | `SEATS_CHANGED` | `expectedSeatsAvailable` is no longer right; nothing was changed |
+| 409 | `SEATS_CHANGED` | `expectedSeatsAvailable` was sent and is no longer right; nothing was changed |
 
 ```json
 {

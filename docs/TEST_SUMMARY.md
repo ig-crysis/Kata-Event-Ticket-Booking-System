@@ -151,15 +151,15 @@ Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`
 | Suite       | Test files | Total  | Passed  | Failed | Skipped |
 |-------------|------------|--------|---------|--------|---------|
 | Unit        | 11         | 108    | 108     | 0      | 0       |
-| Integration | 32         | 286    | 286     | 0      | 0       |
-| **All**     | **43**     | **394**| **394** | **0**  | **0**   |
+| Integration | 32         | 287    | 287     | 0      | 0       |
+| **All**     | **43**     | **395**| **395** | **0**  | **0**   |
 
 | Coverage   | Result         | Required |
 |------------|----------------|----------|
-| Statements | 100% (587/587) | 90%      |
-| Branches   | 100% (160/160) | 90%      |
-| Functions  | 100% (152/152) | 90%      |
-| Lines      | 100% (540/540) | 90%      |
+| Statements | 100% (586/586) | 90%      |
+| Branches   | 100% (158/158) | 90%      |
+| Functions  | 100% (151/151) | 90%      |
+| Lines      | 100% (539/539) | 90%      |
 
 `src/server.ts`, which only starts the app, is left out of the coverage.
 
@@ -169,6 +169,7 @@ Notes:
 - The run fails when coverage drops below 90%. This was checked with a threshold that could not be met.
 - The built server was also started on the test database and every endpoint was called once. The examples
   in `API.md` come from that run.
+- The review of this phase made `expectedSeatsAvailable` optional, test-first. The numbers include it.
 - Two commits without RED in their name are red on CI: the report configuration broke a lint rule. The
   next commit fixes it.
 - `npm audit` reports 4 high findings for production installs. All come from the Prisma command line tool
