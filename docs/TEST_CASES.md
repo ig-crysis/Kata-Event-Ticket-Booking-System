@@ -71,3 +71,38 @@ No test cases. Phase 0 only sets up the repository structure and documentation.
 | TC-ERR-14 | Body over the size limit | API | None | `POST /api/auth/login` with a 200 KB body | 413 `PAYLOAD_TOO_LARGE` | Pass |
 | TC-ERR-15 | Unsupported charset | API | None | `POST /api/auth/login` with `charset=foo` | 415 `UNSUPPORTED_MEDIA_TYPE` | Pass |
 | TC-ERR-16 | Malformed URL | Unit | Test app with an `/events/:id` route | `GET /events/%` | 400 `BAD_REQUEST` | Pass |
+
+## Phase 3: Event management (admin)
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-EVT-01 | Admin creates an event | API + Unit | Admin token | `POST /api/events` with a valid body, code in lowercase | 201 with the event, the code in uppercase, the price stored exactly | Pass |
+| TC-EVT-02 | Description is optional | API | Admin token | Create without a description | 201, `description` is null | Pass |
+| TC-EVT-03 | Create needs an admin | API | None | Create without a token, and as a USER | 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, nothing stored | Pass |
+| TC-EVT-04 | Invalid code | API | Admin token | Create with a code of 2 or 21 characters, or with other characters | 400 with detail `code`, nothing stored | Pass |
+| TC-EVT-05 | Invalid name or venue | API | Admin token | Blank, over 200 characters, non-text, null character, half an emoji | 400 with the field, nothing stored | Pass |
+| TC-EVT-06 | Unknown category | API | Admin token | Create with `CIRCUS` | 400 with detail `category` | Pass |
+| TC-EVT-07 | Invalid start | API | Admin token | Not a date, 30 February, no time zone, after the year 9999 in UTC | 400 with detail `startsAt` | Pass |
+| TC-EVT-08 | Start must be in the future | API + Unit | Fixed clock (unit) | Create with a start before, at and just after now | 400 for before and at now; accepted one millisecond later | Pass |
+| TC-EVT-09 | Invalid price | API | Admin token | Negative, 3 decimals, 100000000, text | 400 with detail `price` | Pass |
+| TC-EVT-10 | Invalid seats | API | Admin token | Negative, 2.5, more than the database can store | 400 with detail `seatsAvailable` | Pass |
+| TC-EVT-11 | Invalid description | API | Admin token | Non-text, over 2000 characters, null character | 400 with detail `description` | Pass |
+| TC-EVT-12 | All missing fields are reported | API | Admin token | Create with `{}` | 400 listing all seven required fields | Pass |
+| TC-EVT-13 | Edge values are accepted | API | Admin token | Price 0 and 99999999.99, 0 seats, padded text, a start with an offset | 201, text trimmed, start returned in UTC | Pass |
+| TC-EVT-14 | Duplicate code in another case | API | The code exists | `POST /api/events` with the same code in lowercase | 409 `EVENT_CODE_TAKEN`, nothing created | Pass |
+| TC-EVT-15 | Same code three times at once | API | None | Send three creates in parallel | One 201, two 409, one event | Pass |
+| TC-EVT-16 | Read an event | API + Unit | An event | `GET /api/events/:id` as USER and as ADMIN | 200 with the event | Pass |
+| TC-EVT-17 | Read without a token, unknown or malformed id | API + Unit | None | `GET /api/events/:id` | 401, 404 `NOT_FOUND`, 400 with detail `id` | Pass |
+| TC-EVT-18 | Update only the given field | API + Unit | An event | `PUT /api/events/:id` with one field at a time | 200, that field changes and all others stay | Pass |
+| TC-EVT-19 | Update several fields or none | API | An event | Send two fields, then `{}` | 200; `{}` changes nothing | Pass |
+| TC-EVT-20 | The id cannot be changed | API | An event | Send another id in the body | 200, the id stays | Pass |
+| TC-EVT-21 | Update an unknown or malformed id | API + Unit | None | `PUT /api/events/:id` | 404, 400 | Pass |
+| TC-EVT-22 | Update needs an admin | API | An event | Update without a token, and as a USER | 401, 403, nothing changes | Pass |
+| TC-EVT-23 | Update follows the create rules | API + Unit | An event | Send every invalid value of TC-EVT-04 to TC-EVT-11 | 400 with the field, nothing changes | Pass |
+| TC-EVT-24 | Other fields of a past event can change | Unit | The event has started | Update the venue | The venue changes | Pass |
+| TC-EVT-25 | Update to another event's code | API | Two events | Send the other code in lowercase | 409 `EVENT_CODE_TAKEN`, nothing changes | Pass |
+| TC-EVT-26 | Keep the own code | API | An event | Send its own code in lowercase | 200 | Pass |
+| TC-EVT-27 | Delete an event | API + Unit | Two events | `DELETE /api/events/:id` for one of them | 204 without a body; reading it gives 404, the other remains | Pass |
+| TC-EVT-28 | Delete an unknown, deleted or malformed id | API + Unit | None | `DELETE /api/events/:id` | 404, 404, 400 | Pass |
+| TC-EVT-29 | Delete needs an admin | API | An event | Delete without a token, and as a USER | 401, 403, the event remains | Pass |
+| TC-AUTH-25 | Half an emoji in the name or email | API | None | Register and log in with a lone surrogate | 400 `VALIDATION_ERROR` with the field | Pass |

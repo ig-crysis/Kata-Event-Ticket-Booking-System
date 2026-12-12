@@ -53,3 +53,23 @@ Notes:
   answering a login request.
 - The review of this phase found five requests that wrongly answered 500. They were fixed test-first;
   see "Fixed" in the changelog.
+
+## Phase 3: Event management (admin)
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`,
+`npm run test:integration`, `npm run test:coverage`.
+
+| Suite       | Total  | Passed  | Failed | Skipped |
+|-------------|--------|---------|--------|---------|
+| Unit        | 66     | 66      | 0      | 0       |
+| Integration | 129    | 129     | 0      | 0       |
+| **All**     | **195**| **195** | **0**  | **0**   |
+
+Totals cover the whole suite, including earlier phases.
+
+Coverage: 99.04% statements, 94.52% branches, 100% functions, 99% lines.
+
+Notes:
+- Not covered: the default bcrypt cost, and passing on unexpected database errors in both repositories.
+- A probe with unusual input at the end of the phase found two requests that wrongly answered 500.
+  They were fixed test-first; see "Fixed" in the changelog.
