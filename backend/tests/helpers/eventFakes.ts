@@ -1,5 +1,5 @@
 import type { Event } from '../../src/domain/event';
-import type { EventRepository, NewEvent } from '../../src/domain/eventRepository';
+import type { EventChanges, EventRepository, NewEvent } from '../../src/domain/eventRepository';
 
 export class InMemoryEventRepository implements EventRepository {
   readonly events: Event[] = [];
@@ -12,5 +12,13 @@ export class InMemoryEventRepository implements EventRepository {
 
   async findById(id: string): Promise<Event | null> {
     return this.events.find((event) => event.id === id) ?? null;
+  }
+
+  async update(id: string, changes: EventChanges): Promise<Event | null> {
+    const event = await this.findById(id);
+    if (!event) return null;
+
+    const given = Object.entries(changes).filter(([, value]) => value !== undefined);
+    return Object.assign(event, Object.fromEntries(given));
   }
 }

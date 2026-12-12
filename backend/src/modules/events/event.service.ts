@@ -1,12 +1,12 @@
 import type { Clock } from '../../domain/clock';
 import type { Event } from '../../domain/event';
 import { normaliseEventCode } from '../../domain/eventCode';
-import type { EventRepository, NewEvent } from '../../domain/eventRepository';
+import type { EventChanges, EventRepository, NewEvent } from '../../domain/eventRepository';
 import { NotFoundError, ValidationError } from '../../errors/AppError';
 
 export type CreateEventInput = Omit<NewEvent, 'description'> & { description?: string | null };
 
-export type UpdateEventInput = Partial<NewEvent>;
+export type UpdateEventInput = EventChanges;
 
 export class EventService {
   constructor(
@@ -30,8 +30,11 @@ export class EventService {
     return event;
   }
 
-  async update(_id: string, _changes: UpdateEventInput): Promise<Event> {
-    throw new Error('Not implemented');
+  async update(id: string, changes: UpdateEventInput): Promise<Event> {
+    const code = changes.code === undefined ? undefined : normaliseEventCode(changes.code);
+    const event = await this.events.update(id, { ...changes, code });
+    if (!event) throw new NotFoundError('Event not found');
+    return event;
   }
 
   private assertStartsInFuture(startsAt: Date): void {

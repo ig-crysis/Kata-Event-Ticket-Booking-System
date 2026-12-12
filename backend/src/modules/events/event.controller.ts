@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 
 import { parseInput } from '../../lib/parseInput';
 import { parseId } from '../../lib/parseId';
-import { createEventSchema } from './event.schemas';
+import { createEventSchema, updateEventSchema } from './event.schemas';
 import type { EventService } from './event.service';
 
 export class EventController {
@@ -18,6 +18,8 @@ export class EventController {
   };
 
   update = async (req: Request, res: Response): Promise<void> => {
-    res.json(await this.events.update(parseId(req.params), req.body));
+    const id = parseId(req.params);
+    const changes = parseInput(updateEventSchema, req.body);
+    res.json(await this.events.update(id, changes));
   };
 }

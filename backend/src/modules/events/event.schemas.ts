@@ -48,3 +48,6 @@ export const createEventSchema = z.object({
     .nullable()
     .optional(),
 });
+
+/** Every field is optional; a field that is sent follows the same rules as on creation. */
+export const updateEventSchema = createEventSchema.partial();
