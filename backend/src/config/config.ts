@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { AppOptions } from '../app';
+
 function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.infer<T> {
   const result = schema.safeParse(env);
   if (!result.success) {
@@ -11,6 +13,7 @@ function parseEnv<T extends z.ZodType>(schema: T, env: NodeJS.ProcessEnv): z.inf
 export interface Config {
   port: number;
   jwt: { secret: string; expiresIn: string };
+  app: AppOptions;
 }
 
 const envSchema = z.object({
@@ -21,7 +24,11 @@ const envSchema = z.object({
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const { PORT, JWT_SECRET, JWT_EXPIRES_IN } = parseEnv(envSchema, env);
-  return { port: PORT, jwt: { secret: JWT_SECRET, expiresIn: JWT_EXPIRES_IN } };
+  return {
+    port: PORT,
+    jwt: { secret: JWT_SECRET, expiresIn: JWT_EXPIRES_IN },
+    app: { corsOrigins: [], authRateLimit: 0, trustedProxies: 0 }, // Not implemented
+  };
 }
 
 export interface AdminConfig {
