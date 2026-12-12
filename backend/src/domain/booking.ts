@@ -1,3 +1,5 @@
+import type { Event } from './event';
+
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface Booking {
@@ -11,4 +13,14 @@ export interface Booking {
   bookedAt: Date;
   /** Only set on a cancelled booking. */
   cancelledAt?: Date;
+}
+
+export type EventSummary = Pick<
+  Event,
+  'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt' | 'price'
+>;
+
+export interface BookingWithEvent extends Booking {
+  /** The event as it is now, so its price can differ from the price that was paid. */
+  event: EventSummary;
 }

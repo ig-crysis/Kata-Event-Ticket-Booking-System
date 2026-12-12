@@ -79,4 +79,85 @@ describe('BookingService', () => {
       await expect(book(1, 'event-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });
   });
+
+  describe('listForUser', () => {
+    it('says a confirmed booking can be cancelled until the event starts', async () => {
+      await book(1);
+
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: true }]);
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: false }]);
+    });
+
+    it('says a cancelled booking cannot be cancelled', async () => {
+      const booking = await book(1);
+      booking.status = 'CANCELLED';
+
+      await expect(service.listForUser('user-1')).resolves.toMatchObject([{ canCancel: false }]);
+    });
+  });
+
+  describe('cancel', () => {
+    it('cancels the booking at the current time and returns the seats', async () => {
+      const booking = await book(2);
+      clock.set('2030-02-01T00:00:00.000Z');
+
+      const cancelled = await service.cancel({ userId: 'user-1', bookingId: booking.id });
+
+      expect(cancelled).toMatchObject({
+        id: booking.id,
+        status: 'CANCELLED',
+        cancelledAt: new Date('2030-02-01T00:00:00.000Z'),
+      });
+      expect(event.seatsAvailable).toBe(5);
+    });
+  });
+
+  describe('cancel rules', () => {
+    const cancel = (bookingId: string, userId = 'user-1') => service.cancel({ userId, bookingId });
+
+    it('allows cancelling until the moment the event starts', async () => {
+      const first = await book(1);
+      const second = await book(1);
+
+      clock.set('2030-06-01T19:29:59.999Z');
+      await expect(cancel(first.id)).resolves.toMatchObject({ status: 'CANCELLED' });
+
+      clock.set('2030-06-01T19:30:00.000Z');
+      await expect(cancel(second.id)).rejects.toMatchObject({ code: 'EVENT_ALREADY_STARTED' });
+    });
+
+    it('refuses anyone but the owner, whatever the state of the booking', async () => {
+      const { id } = await book(1);
+      await expect(cancel(id, 'user-2')).rejects.toMatchObject({ code: 'NOT_BOOKING_OWNER' });
+
+      await cancel(id);
+      await expect(cancel(id, 'user-2')).rejects.toMatchObject({ code: 'NOT_BOOKING_OWNER' });
+    });
+
+    it('reports a cancelled booking as cancelled, even after the start', async () => {
+      const { id } = await book(1);
+      await cancel(id);
+      clock.set('2030-06-02T00:00:00.000Z');
+
+      await expect(cancel(id)).rejects.toMatchObject({ code: 'BOOKING_ALREADY_CANCELLED' });
+    });
+
+    it('checks the rules again when the booking changed in the meantime', async () => {
+      const { id } = await book(1);
+      jest.spyOn(bookings, 'cancel').mockImplementationOnce(async () => {
+        await bookings.cancel(id, clock.now());
+        return null;
+      });
+
+      await expect(cancel(id)).rejects.toMatchObject({ code: 'BOOKING_ALREADY_CANCELLED' });
+      expect(event.seatsAvailable).toBe(5);
+    });
+
+    it('refuses an unknown booking', async () => {
+      await expect(cancel('booking-99')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    });
+  });
 });

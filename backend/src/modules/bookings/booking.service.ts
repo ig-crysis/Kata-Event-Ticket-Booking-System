@@ -1,7 +1,10 @@
-import type { Booking } from '../../domain/booking';
+import type { Booking, BookingWithEvent } from '../../domain/booking';
 import {
+  BookingAlreadyCancelledError,
+  BookingNotFoundError,
   EventAlreadyStartedError,
   InsufficientSeatsError,
+  NotBookingOwnerError,
   SoldOutError,
 } from '../../domain/bookingErrors';
 import type { BookingRepository } from '../../domain/bookingRepository';
@@ -14,6 +17,16 @@ export interface BookInput {
   userId: string;
   eventId: string;
   tickets: number;
+}
+
+export interface CancelInput {
+  userId: string;
+  bookingId: string;
+}
+
+export interface UserBooking extends BookingWithEvent {
+  /** True while the booking is confirmed and the event has not started. */
+  canCancel: boolean;
 }
 
 export class BookingService {
@@ -31,6 +44,27 @@ export class BookingService {
     const reason = await this.reasonForRefusal(input, now);
     if (reason) throw reason;
     return this.book(input); // Seats became free in the meantime.
+  }
+
+  async listForUser(userId: string): Promise<UserBooking[]> {
+    const now = this.clock.now();
+    const bookings = await this.bookings.findByUser(userId);
+    return bookings.map((booking) => ({
+      ...booking,
+      canCancel: booking.status === 'CONFIRMED' && booking.event.startsAt > now,
+    }));
+  }
+
+  async cancel({ userId, bookingId }: CancelInput): Promise<Booking> {
+    const now = this.clock.now();
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking) throw new BookingNotFoundError();
+    if (booking.userId !== userId) throw new NotBookingOwnerError();
+    if (booking.status === 'CANCELLED') throw new BookingAlreadyCancelledError();
+    if (booking.event.startsAt <= now) throw new EventAlreadyStartedError();
+
+    const cancelled = await this.bookings.cancel(bookingId, now);
+    return cancelled ?? this.cancel({ userId, bookingId }); // It changed meanwhile: check again.
   }
 
   private async reasonForRefusal(

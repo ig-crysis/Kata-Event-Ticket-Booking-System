@@ -1,4 +1,4 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../errors/AppError';
 
 export class EventAlreadyStartedError extends ConflictError {
   constructor() {
@@ -25,5 +25,23 @@ export class TotalPriceTooHighError extends ConflictError {
     super('The total price is too high, please book fewer tickets', {
       code: 'TOTAL_PRICE_TOO_HIGH',
     });
+  }
+}
+
+export class BookingNotFoundError extends NotFoundError {
+  constructor() {
+    super('Booking not found');
+  }
+}
+
+export class NotBookingOwnerError extends ForbiddenError {
+  constructor() {
+    super('You can only cancel your own bookings', { code: 'NOT_BOOKING_OWNER' });
+  }
+}
+
+export class BookingAlreadyCancelledError extends ConflictError {
+  constructor() {
+    super('This booking is already cancelled', { code: 'BOOKING_ALREADY_CANCELLED' });
   }
 }
