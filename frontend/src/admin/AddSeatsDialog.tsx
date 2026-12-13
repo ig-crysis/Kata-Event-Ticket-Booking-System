@@ -8,6 +8,7 @@ import { FormError } from '../forms/FormError';
 import { useForm } from '../forms/useForm';
 import { api } from '../lib/api';
 import { mayHaveWorked } from '../lib/apiError';
+import { seatCount } from '../lib/format';
 
 /** The largest number of seats that the API can store. */
 const MAX_SEATS = 2_147_483_647;
@@ -30,8 +31,6 @@ function checkSeats(seats: string): string | undefined {
   if (!/^\d+$/.test(seats) || Number(seats) < 1) return 'Seats must be a whole number of 1 or more';
   if (Number(seats) > MAX_SEATS) return 'Too many seats';
 }
-
-const seatCount = (seats: number) => (seats === 1 ? '1 seat' : `${seats} seats`);
 
 export function AddSeatsDialog({ event, onClose, onSaved, onReloaded }: AddSeatsDialogProps) {
   const [seatsBefore] = useState(event.seatsAvailable); // The event changes when it loads again.

@@ -54,24 +54,36 @@ export function useEvents(filters: EventFilters): EventList {
   /** The newest reload of each event. */
   const reloads = useRef(new Map<string, number>());
 
-  const changeEvent = (eventId: string, change: (event: TicketEvent) => TicketEvent) =>
-    setAnswer(
-      (current) =>
-        current && {
-          ...current,
-          events:
-            current.events?.map((event) => (event.id === eventId ? change(event) : event)) ?? null,
-        },
+  const changeEvents = (change: (events: TicketEvent[]) => TicketEvent[]) =>
+    setAnswer((current) =>
+      current?.events ? { ...current, events: change(current.events) } : current,
     );
 
-  const reloadEvent = (eventId: string) => {
+  const changeEvent = (eventId: string, change: (event: TicketEvent) => TicketEvent) =>
+    changeEvents((events) => events.map((event) => (event.id === eventId ? change(event) : event)));
+
+  const nextReload = (eventId: string) => {
     const reload = (reloads.current.get(eventId) ?? 0) + 1;
     reloads.current.set(eventId, reload);
+    return reload;
+  };
+
+  const reloadEvent = (eventId: string) => {
+    const reload = nextReload(eventId);
     api.get<TicketEvent>(`/events/${eventId}`).then(
       (event) => {
         if (reloads.current.get(eventId) === reload) changeEvent(eventId, () => event);
       },
       () => undefined, // What is shown may be old, but it is better than nothing.
+    );
+  };
+
+  const putEvent = (event: TicketEvent) => {
+    nextReload(event.id); // A reload that is still running has older data.
+    changeEvents((events) =>
+      events.some(({ id }) => id === event.id)
+        ? events.map((other) => (other.id === event.id ? event : other))
+        : [...events, event],
     );
   };
 
@@ -84,7 +96,7 @@ export function useEvents(filters: EventFilters): EventList {
     takeSeats: (eventId, seats) =>
       changeEvent(eventId, (event) => ({ ...event, seatsAvailable: event.seatsAvailable - seats })),
     reloadEvent,
-    putEvent: () => undefined,
-    removeEvent: () => undefined,
+    putEvent,
+    removeEvent: (eventId) => changeEvents((events) => events.filter(({ id }) => id !== eventId)),
   };
 }

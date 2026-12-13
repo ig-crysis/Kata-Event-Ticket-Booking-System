@@ -1,18 +1,27 @@
 import { useState } from 'react';
 
+import { AddSeatsDialog } from '../admin/AddSeatsDialog';
+import { DeleteDialog } from '../admin/DeleteDialog';
+import { EventFormDialog } from '../admin/EventFormDialog';
 import { EventTable } from '../admin/EventTable';
 import { Page } from '../components/layout/Page';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Input } from '../components/ui/Field';
 import { Skeleton } from '../components/ui/Skeleton';
+import type { TicketEvent } from '../events/event';
 import { NO_FILTERS } from '../events/filters';
 import { sortEvents } from '../events/sorting';
 import { useEvents } from '../events/useEvents';
-import { eventCount } from '../lib/format';
+import { eventCount, seatCount } from '../lib/format';
+import { useToast } from '../toast/toastContext';
+
+type OpenDialog = { kind: 'create' } | { kind: 'edit' | 'addSeats' | 'delete'; event: TicketEvent };
 
 export function AdminPage() {
-  const { events, error, retry } = useEvents(NO_FILTERS);
+  const { events, error, retry, reloadEvent, putEvent, removeEvent } = useEvents(NO_FILTERS);
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const showToast = useToast();
   const [search, setSearch] = useState('');
   const [isSoonestFirst, setIsSoonestFirst] = useState(true);
 
@@ -63,6 +72,74 @@ export function AdminPage() {
         events={found}
         isSoonestFirst={isSoonestFirst}
         onTurnOrder={() => setIsSoonestFirst(!isSoonestFirst)}
+        onEdit={(event) => setDialog({ kind: 'edit', event })}
+        onAddSeats={(event) => setDialog({ kind: 'addSeats', event })}
+        onDelete={(event) => setDialog({ kind: 'delete', event })}
+      />
+    );
+  };
+
+  const close = () => setDialog(null);
+  const finish = (message: string) => {
+    close();
+    showToast(message, 'success');
+  };
+
+  const openDialog = () => {
+    if (!dialog) return null;
+    if (dialog.kind === 'create') {
+      return (
+        <EventFormDialog
+          onClose={close}
+          onSaved={(event) => {
+            putEvent(event);
+            finish(`${event.name} was created`);
+          }}
+          onReloaded={putEvent}
+          onUncertain={retry}
+        />
+      );
+    }
+
+    const { kind, event } = dialog;
+    if (kind === 'edit') {
+      return (
+        <EventFormDialog
+          event={event}
+          onClose={() => {
+            close();
+            reloadEvent(event.id); // An edit without an answer may have worked.
+          }}
+          onSaved={(saved) => {
+            putEvent(saved);
+            finish(`${saved.name} was saved`);
+          }}
+          onReloaded={putEvent}
+          onUncertain={retry}
+        />
+      );
+    }
+    if (kind === 'addSeats') {
+      return (
+        <AddSeatsDialog
+          event={event}
+          onClose={close}
+          onSaved={(saved) => {
+            putEvent(saved);
+            finish(`${saved.name} now has ${seatCount(saved.seatsAvailable)}`);
+          }}
+          onReloaded={putEvent}
+        />
+      );
+    }
+    return (
+      <DeleteDialog
+        event={event}
+        onClose={close}
+        onDeleted={() => {
+          removeEvent(event.id);
+          finish(`${event.name} was deleted`);
+        }}
       />
     );
   };
@@ -85,8 +162,16 @@ export function AdminPage() {
         <p role="status" className="py-2 font-semibold" data-testid="admin-count">
           {events && eventCount(found.length)}
         </p>
+        <Button
+          className="ml-auto"
+          data-testid="admin-create"
+          onClick={() => setDialog({ kind: 'create' })}
+        >
+          Create event
+        </Button>
       </div>
       {content()}
+      {openDialog()}
     </Page>
   );
 }

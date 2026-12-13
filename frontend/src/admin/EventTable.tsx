@@ -1,10 +1,17 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { Button } from '../components/ui/Button';
 import { categoryNames, type TicketEvent } from '../events/event';
 import { formatDateTime, formatPrice } from '../lib/format';
 
-interface EventTableProps {
+interface RowActions {
+  onEdit: (event: TicketEvent) => void;
+  onAddSeats: (event: TicketEvent) => void;
+  onDelete: (event: TicketEvent) => void;
+}
+
+interface EventTableProps extends RowActions {
   events: TicketEvent[];
   isSoonestFirst: boolean;
   onTurnOrder: () => void;
@@ -16,7 +23,7 @@ const headerStyle = 'px-3 py-2 text-left font-semibold max-lg:hidden';
  * The events for admins: a table on a wide screen, and a card for each event on a smaller one. The roles
  * are written out, because a table that is not laid out as one loses them in some browsers.
  */
-export function EventTable({ events, isSoonestFirst, onTurnOrder }: EventTableProps) {
+export function EventTable({ events, isSoonestFirst, onTurnOrder, ...actions }: EventTableProps) {
   const Arrow = isSoonestFirst ? ArrowUp : ArrowDown;
 
   return (
@@ -64,14 +71,20 @@ export function EventTable({ events, isSoonestFirst, onTurnOrder }: EventTablePr
       </thead>
       <tbody role="rowgroup" className="max-lg:grid max-lg:gap-4">
         {events.map((event) => (
-          <EventRow key={event.id} event={event} />
+          <EventRow key={event.id} event={event} {...actions} />
         ))}
       </tbody>
     </table>
   );
 }
 
-function EventRow({ event }: { event: TicketEvent }) {
+interface EventRowProps extends RowActions {
+  event: TicketEvent;
+}
+
+function EventRow({ event, onEdit, onAddSeats, onDelete }: EventRowProps) {
+  const buttonStyle = 'px-2! lg:min-h-9';
+
   return (
     <tr
       role="row"
@@ -82,7 +95,12 @@ function EventRow({ event }: { event: TicketEvent }) {
         <span data-testid="admin-cell-code">{event.code}</span>
       </Cell>
       <Cell label="Name">
-        <strong data-testid="admin-cell-name">{event.name}</strong>
+        <div className="wrap-anywhere">
+          <strong data-testid="admin-cell-name">{event.name}</strong>
+          <p className="text-sm text-ink-soft" data-testid="admin-cell-venue">
+            {event.venue}
+          </p>
+        </div>
       </Cell>
       <Cell label="Category">
         <span data-testid="admin-cell-category">{categoryNames[event.category]}</span>
@@ -98,6 +116,37 @@ function EventRow({ event }: { event: TicketEvent }) {
       <Cell label="Seats">
         <span data-testid="admin-cell-seats">{event.seatsAvailable}</span>
       </Cell>
+      <td role="cell" className="lg:px-3 lg:py-3">
+        <div className="-mx-2 flex flex-wrap gap-x-1 lg:flex-nowrap">
+          <Button
+            variant="quiet"
+            className={buttonStyle}
+            aria-label={`Edit ${event.name}`}
+            data-testid="admin-edit"
+            onClick={() => onEdit(event)}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="quiet"
+            className={`${buttonStyle} whitespace-nowrap`}
+            aria-label={`Add seats to ${event.name}`}
+            data-testid="admin-add-seats"
+            onClick={() => onAddSeats(event)}
+          >
+            Add seats
+          </Button>
+          <Button
+            variant="quiet"
+            className={`${buttonStyle} text-serial!`}
+            aria-label={`Delete ${event.name}`}
+            data-testid="admin-delete"
+            onClick={() => onDelete(event)}
+          >
+            Delete
+          </Button>
+        </div>
+      </td>
     </tr>
   );
 }
@@ -107,7 +156,7 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <td
       role="cell"
-      className="wrap-anywhere max-lg:grid max-lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:px-3 lg:py-3"
+      className="max-lg:grid max-lg:grid-cols-[5.5rem_minmax(0,1fr)] max-lg:wrap-anywhere lg:px-3 lg:py-3"
     >
       <span aria-hidden="true" className="text-ink-soft lg:hidden">
         {label}

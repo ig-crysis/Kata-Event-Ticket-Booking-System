@@ -32,3 +32,7 @@ export function ticketCount(tickets: number): string {
 export function eventCount(events: number): string {
   return events === 1 ? '1 event' : `${events} events`;
 }
+
+export function seatCount(seats: number): string {
+  return seats === 1 ? '1 seat' : `${seats} seats`;
+}
