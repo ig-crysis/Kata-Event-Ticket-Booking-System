@@ -305,4 +305,4 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-LIVE-06 | Book | API | Demo data | Book one ticket | Confirmed, one seat less | Pass (live) |
 | TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (live) |
 | TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local), not run live |
-| TC-LIVE-09 | Rate limit per visitor | API | Deployed | Six logins at once, each with a made-up `X-Forwarded-For` | Counted as one visitor | Fail (live) |
+| TC-LIVE-09 | Rate limit per visitor | API | Deployed | Six logins at once, each with a made-up `X-Forwarded-For` | Counted as one visitor | Pass (live) |
