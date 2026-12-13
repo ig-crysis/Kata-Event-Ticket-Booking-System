@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 
 import { useAuth } from '../auth/authContext';
 import { validateRegistration } from '../auth/validation';
@@ -11,6 +11,7 @@ import { useForm } from '../forms/useForm';
 
 export function RegisterPage() {
   const { user, register } = useAuth();
+  const location = useLocation();
   const { form, field, formError, isSending } = useForm({
     initialValues: { name: '', email: '', password: '', confirmPassword: '' },
     validate: validateRegistration,
@@ -57,6 +58,7 @@ export function RegisterPage() {
           Already have an account?{' '}
           <Link
             to="/login"
+            state={location.state as unknown} // The page to return to after the login.
             className="font-semibold text-cobalt-deep underline underline-offset-4"
             data-testid="register-login-link"
           >

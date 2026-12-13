@@ -43,9 +43,9 @@ describe('RegisterPage', () => {
 
     await user.click(submit());
 
+    expect(await screen.findByTestId('user-menu-button')).toHaveTextContent('Asha Rao');
     expect(heading()).toHaveTextContent('Upcoming events');
     expect(window.location.pathname).toBe('/');
-    expect(screen.getByTestId('user-menu-button')).toHaveTextContent('Asha Rao');
     expect(fetchMock.mock.lastCall?.[0]).toBe('http://api.test/api/auth/register');
     expect(sentBody()).toEqual({
       name: 'Asha Rao',
@@ -102,7 +102,7 @@ describe('RegisterPage', () => {
 
     await user.click(submit());
 
-    expect(screen.getByTestId('register-email-error')).toHaveTextContent(
+    expect(await screen.findByTestId('register-email-error')).toHaveTextContent(
       'This email is already registered',
     );
     expect(screen.getByLabelText('Email')).toHaveFocus();
@@ -121,7 +121,7 @@ describe('RegisterPage', () => {
 
     await user.click(submit());
 
-    expect(screen.getByTestId('register-name-error')).toHaveTextContent(
+    expect(await screen.findByTestId('register-name-error')).toHaveTextContent(
       'Name contains an invalid character',
     );
     expect(screen.getByLabelText('Name')).toHaveFocus();
@@ -134,7 +134,7 @@ describe('RegisterPage', () => {
     await fillIn(user);
 
     await user.click(submit());
-    expect(screen.getByRole('alert')).toHaveTextContent('The server cannot be reached');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server cannot be reached');
     expect(screen.getByTestId('register-error')).toBeInTheDocument();
 
     await user.click(submit());

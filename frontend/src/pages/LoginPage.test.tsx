@@ -21,6 +21,7 @@ async function logIn(user: UserEvent) {
   await user.type(screen.getByLabelText('Email'), 'asha@example.com');
   await user.type(screen.getByLabelText('Password'), 'a password');
   await user.click(submit());
+  await screen.findByTestId('user-menu-button');
 }
 
 describe('LoginPage', () => {
@@ -83,7 +84,7 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Email'), 'asha@example.com');
     await user.type(screen.getByLabelText('Password'), 'wrong{Enter}');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByTestId('login-error')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com');
     expect(submit()).not.toHaveAttribute('aria-busy');
