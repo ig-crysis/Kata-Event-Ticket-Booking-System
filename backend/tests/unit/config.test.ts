@@ -1,3 +1,8 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { parse } from 'dotenv';
+
 import { loadAdminConfig, loadConfig } from '../../src/config/config';
 
 describe('loadConfig', () => {
@@ -99,6 +104,60 @@ describe('loadConfig', () => {
   });
 });
 
+describe('loadConfig in production', () => {
+  const production = {
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgresql://user:pass@db-pooler.example.com/tickets',
+    DIRECT_URL: 'postgresql://user:pass@db.example.com/tickets',
+    JWT_SECRET: 'x'.repeat(32),
+    CORS_ORIGIN: 'https://tickets.example.com',
+  };
+
+  it('starts when everything is set', () => {
+    expect(loadConfig(production).jwt.secret).toBe('x'.repeat(32));
+  });
+
+  it.each(['DATABASE_URL', 'DIRECT_URL', 'JWT_SECRET', 'CORS_ORIGIN'])(
+    'refuses to start without %s',
+    (name) => {
+      const message = `${name} is required`;
+
+      expect(() => loadConfig({ ...production, [name]: undefined })).toThrow(message);
+      expect(() => loadConfig({ ...production, [name]: ' ' })).toThrow(message);
+    },
+  );
+
+  it.each(['x'.repeat(31), `${'x'.repeat(31)}   `])('refuses the short secret "%s"', (secret) => {
+    expect(() => loadConfig({ ...production, JWT_SECRET: secret })).toThrow(
+      'JWT_SECRET must have at least 32 characters in production',
+    );
+  });
+
+  it('refuses the secret that everyone can read in .env.example', () => {
+    const example = parse(readFileSync(path.join(__dirname, '../../.env.example')));
+
+    expect(() => loadConfig({ ...production, JWT_SECRET: example.JWT_SECRET })).toThrow(
+      'JWT_SECRET must not be the example from .env.example',
+    );
+  });
+
+  it('names every problem at once, without showing the secret', () => {
+    const start = () =>
+      loadConfig({ ...production, JWT_SECRET: 'short-secret', DIRECT_URL: '', PORT: 'abc' });
+
+    expect(start).toThrow(/DIRECT_URL/);
+    expect(start).toThrow(/JWT_SECRET/);
+    expect(start).toThrow(/PORT/);
+    expect(start).not.toThrow(/short-secret/);
+  });
+
+  it('accepts a short secret during development', () => {
+    expect(loadConfig({ ...production, NODE_ENV: undefined, JWT_SECRET: 'dev' }).jwt.secret).toBe(
+      'dev',
+    );
+  });
+});
+
 describe('loadAdminConfig', () => {
   const env = {
     ADMIN_NAME: 'Admin',
@@ -116,6 +175,29 @@ describe('loadAdminConfig', () => {
 
   it.each(['ADMIN_NAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'])('requires %s', (name) => {
     expect(() => loadAdminConfig({ ...env, [name]: undefined })).toThrow(name);
+  });
+
+  describe('with the password that everyone can read in .env.example', () => {
+    const example = parse(readFileSync(path.join(__dirname, '../../.env.example')));
+    const load = (databaseUrl: string | undefined) =>
+      loadAdminConfig({
+        ...env,
+        ADMIN_PASSWORD: example.ADMIN_PASSWORD,
+        DATABASE_URL: databaseUrl,
+      });
+
+    it.each(['localhost:5432', '127.0.0.1:5432', '[::1]:5432'])('accepts %s', (host) => {
+      expect(load(`postgresql://u:p@${host}/tickets`).password).toBe(example.ADMIN_PASSWORD);
+    });
+
+    it.each(['postgresql://u:p@db.example.com/tickets', 'not an address', undefined])(
+      'refuses the database %s',
+      (databaseUrl) => {
+        expect(() => load(databaseUrl)).toThrow(
+          'ADMIN_PASSWORD must not be the example from .env.example on a database that is not local',
+        );
+      },
+    );
   });
 
   it('refuses an admin password under 8 characters', () => {
