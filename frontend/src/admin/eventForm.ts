@@ -1,4 +1,4 @@
-import { eventCategories, type EventCategory, type TicketEvent } from '../events/event';
+import { eventCategories, type EventCategory, MAX_SEATS, type TicketEvent } from '../events/event';
 import type { FormErrors } from '../forms/useForm';
 
 /** What the admin typed or chose. The start is in the time zone of the admin: "2030-01-05T19:30". */
@@ -36,7 +36,6 @@ const CODE = /^[A-Za-z0-9-]{3,20}$/;
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 2000;
 const MAX_PRICE = 99_999_999.99;
-const MAX_SEATS = 2_147_483_647;
 const NULL_OR_LONE_SURROGATE = /[\0\p{Surrogate}]/u;
 
 const START = /^\d{4,6}-\d{2}-\d{2}T\d{2}:\d{2}$/;

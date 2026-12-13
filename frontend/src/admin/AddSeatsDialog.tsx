@@ -3,15 +3,12 @@ import { useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Field';
 import { Modal } from '../components/ui/Modal';
-import type { TicketEvent } from '../events/event';
+import { MAX_SEATS, type TicketEvent } from '../events/event';
 import { FormError } from '../forms/FormError';
 import { useForm } from '../forms/useForm';
 import { api } from '../lib/api';
 import { mayHaveWorked } from '../lib/apiError';
 import { seatCount } from '../lib/format';
-
-/** The largest number of seats that the API can store. */
-const MAX_SEATS = 2_147_483_647;
 
 interface AddSeatsDialogProps {
   event: TicketEvent;
