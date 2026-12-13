@@ -35,6 +35,8 @@ export function useForm<Values extends TextValues<Values>>({
   const [errors, setErrors] = useState<FormErrors<Values>>(NO_ERRORS);
   const [formError, setFormError] = useState<string>();
   const [isSending, setIsSending] = useState(false);
+  // The state only changes with the next render, which is too late for two submits in the same instant.
+  const isSendingNow = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const fieldNames = Object.keys(initialValues) as Field[];
@@ -71,13 +73,14 @@ export function useForm<Values extends TextValues<Values>>({
   };
 
   const submit = async () => {
-    if (isSending) return;
+    if (isSendingNow.current) return;
     setFormError(undefined);
 
     const found = validate(values);
     showErrors(found);
     if (Object.keys(found).length > 0) return;
 
+    isSendingNow.current = true;
     setIsSending(true);
     try {
       await send(values);
@@ -87,6 +90,7 @@ export function useForm<Values extends TextValues<Values>>({
       if (Object.keys(answered).length > 0) showErrors(answered);
       else setFormError(error.message);
     } finally {
+      isSendingNow.current = false;
       setIsSending(false);
     }
   };
