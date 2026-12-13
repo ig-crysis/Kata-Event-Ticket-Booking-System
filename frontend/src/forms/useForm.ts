@@ -17,6 +17,8 @@ interface FormOptions<Values> {
   fieldOfCode?: Record<string, keyof Values & string>;
 }
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
 const NO_ERRORS = {};
 
 /**
@@ -108,12 +110,12 @@ export function useForm<Values extends TextValues<Values>>({
         void submit();
       },
     },
-    /** The props that connect an Input with its value and error. */
+    /** The props that connect an Input, Select or Textarea with its value and error. */
     field: (name: Field) => ({
       name,
       value: values[name],
       error: errors[name],
-      onChange: (event: ChangeEvent<HTMLInputElement>) => change(name, event.target.value),
+      onChange: (event: ChangeEvent<Control>) => change(name, event.target.value),
     }),
   };
 }

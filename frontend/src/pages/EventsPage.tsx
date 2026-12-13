@@ -14,11 +14,9 @@ import { countFilters, readFilters, writeFilters } from '../events/filters';
 import { readSorting, sortEvents } from '../events/sorting';
 import { useEvents } from '../events/useEvents';
 import { useFilterDraft } from '../events/useFilterDraft';
-import { formatPrice, ticketCount } from '../lib/format';
+import { eventCount, formatPrice, ticketCount } from '../lib/format';
 import { useNow } from '../lib/useNow';
 import { useToast } from '../toast/toastContext';
-
-const eventCount = (count: number) => (count === 1 ? '1 event' : `${count} events`);
 
 /** The filters and the order live in the web address, so a search can be shared and survives a reload. */
 export function EventsPage() {

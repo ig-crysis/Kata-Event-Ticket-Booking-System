@@ -1,6 +1,13 @@
-import type { WebElement } from 'selenium-webdriver';
+import { By, type WebElement } from 'selenium-webdriver';
 
-import { byTestId, typeInto, waitForGone, waitForText, waitForVisible } from '../support/waits';
+import {
+  byTestId,
+  setDate,
+  typeInto,
+  waitForGone,
+  waitForText,
+  waitForVisible,
+} from '../support/waits';
 import { BasePage } from './BasePage';
 import { BookingDialog } from './BookingDialog';
 
@@ -24,15 +31,9 @@ export class EventsPage extends BasePage {
     await (await waitForVisible(this.driver, 'filter-category')).sendKeys(category);
   }
 
-  /** Sets a day such as "2030-01-31". The keys for it differ with the language of the computer. */
+  /** Sets a day such as "2030-01-31". */
   async chooseDay(filter: 'filter-from' | 'filter-to', day: string): Promise<void> {
-    await this.driver.executeScript(
-      `const [input, day] = arguments;
-       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, day);
-       input.dispatchEvent(new Event('input', { bubbles: true }));`,
-      await waitForVisible(this.driver, filter),
-      day,
-    );
+    await setDate(this.driver, filter, day);
   }
 
   async click(button: 'clear-filters' | 'events-empty-clear'): Promise<void> {
@@ -55,6 +56,13 @@ export class EventsPage extends BasePage {
   async textOnCard(code: string, part: string): Promise<string> {
     const card = await waitForVisible(this.driver, `event-card-${code}`);
     return card.findElement(byTestId(part)).getText();
+  }
+
+  /** The exact start in UTC that belongs to the date on the card. */
+  async startOnCard(code: string): Promise<string | null> {
+    return (await waitForVisible(this.driver, `event-card-${code}`, 'event-date')).getAttribute(
+      'datetime',
+    );
   }
 
   async waitForTextOnCard(code: string, part: string, text: string): Promise<void> {
@@ -86,6 +94,11 @@ export class EventsPage extends BasePage {
   private async bookButton(code: string): Promise<WebElement> {
     const card = await waitForVisible(this.driver, `event-card-${code}`);
     return card.findElement(byTestId('book-button'));
+  }
+
+  /** Whether anything of the admin page is here, such as a button to edit. */
+  async hasAdminControls(): Promise<boolean> {
+    return (await this.driver.findElements(By.css('[data-testid^="admin-"]'))).length > 0;
   }
 
   async shownCodes(): Promise<string[]> {

@@ -2,15 +2,17 @@ import { By, error, until, type WebDriver, type WebElement } from 'selenium-webd
 
 const TIMEOUT_MS = 10_000;
 
-/** The only kind of selector that the tests use. */
-export const byTestId = (testId: string) => By.css(`[data-testid="${testId}"]`);
+/** The only kind of selector that the tests use. With more ids, each one is inside the one before. */
+export const byTestId = (...testIds: string[]) =>
+  By.css(testIds.map((testId) => `[data-testid="${testId}"]`).join(' '));
 
-export async function waitForVisible(driver: WebDriver, testId: string): Promise<WebElement> {
-  const message = `"${testId}" did not become visible`;
+/** With more ids, each one is inside the one before, such as a button in a row. */
+export async function waitForVisible(driver: WebDriver, ...testIds: string[]): Promise<WebElement> {
+  const message = `"${testIds.join(' ')}" did not become visible`;
   return driver.wait(
     async () => {
       try {
-        const [element] = await driver.findElements(byTestId(testId));
+        const [element] = await driver.findElements(byTestId(...testIds));
         return element && (await element.isDisplayed()) ? element : null;
       } catch (reason) {
         // React replaced the element between the two steps, so look again.
@@ -28,6 +30,20 @@ export async function typeInto(driver: WebDriver, testId: string, text: string):
   const field = await waitForVisible(driver, testId);
   await field.clear();
   await field.sendKeys(text);
+}
+
+/**
+ * Sets a day such as "2030-01-31", or a day and time such as "2030-01-31T19:30". The keys for it differ
+ * with the language of the computer.
+ */
+export async function setDate(driver: WebDriver, testId: string, value: string): Promise<void> {
+  await driver.executeScript(
+    `const [input, value] = arguments;
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+     input.dispatchEvent(new Event('input', { bubbles: true }));`,
+    await waitForVisible(driver, testId),
+    value,
+  );
 }
 
 /** Waits until something that changes by itself has this text. */

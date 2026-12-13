@@ -13,7 +13,6 @@ import {
 } from '../support/api';
 import { startSession, useBrowser } from '../support/browser';
 import { config } from '../support/config';
-import { waitForVisible } from '../support/waits';
 
 describe('Booking', () => {
   const browser = useBrowser();
@@ -49,7 +48,6 @@ describe('Booking', () => {
     await startSession(browser(), user);
     return new BookingsPage(browser()).open();
   };
-  const toast = async () => (await waitForVisible(browser(), 'toast-success')).getText();
 
   it('TC-UI-BOOK-01: booking 2 tickets takes 2 seats and shows up in My Bookings', async () => {
     const event = await addEvent({ price: 499.5, seatsAvailable: 50 });
@@ -62,7 +60,7 @@ describe('Booking', () => {
     await dialog.confirm();
     await dialog.waitUntilClosed();
 
-    assert.match(await toast(), /You booked 2 tickets for .* Total: ₹999/);
+    assert.match(await page.toast('success'), /You booked 2 tickets for .* Total: ₹999/);
     await page.waitForTextOnCard(event.code, 'event-seats', '48 seats left');
 
     const bookings = await new BookingsPage(browser()).open();
@@ -123,7 +121,7 @@ describe('Booking', () => {
     const bookings = await new BookingsPage(browser()).open();
     await bookings.cancelBooking();
 
-    assert.match(await toast(), /is cancelled/);
+    assert.match(await bookings.toast('success'), /is cancelled/);
     await bookings.openTab('cancelled');
     assert.equal(await bookings.textOfBooking('booking-status'), 'Cancelled');
     await page.open();

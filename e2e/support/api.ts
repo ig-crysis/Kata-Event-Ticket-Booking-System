@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { config } from './config';
+import { inDays } from './dates';
 
 export interface Session {
   token: string;
@@ -23,8 +24,6 @@ export interface NewEvent {
 }
 
 export type TestEvent = NewEvent & { id: string };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const uniqueId = () => randomUUID().slice(0, 8).toUpperCase();
 
@@ -80,21 +79,31 @@ export function loginAdmin(): Promise<Session> {
   return adminSession;
 }
 
-/** Creates an event for one test: in a week, with 10 seats and a unique code and name. */
-export async function createEvent(changes: Partial<NewEvent> = {}): Promise<TestEvent> {
-  const { token } = await loginAdmin();
+/** An event for one test that does not exist yet: in a week, with 10 seats and a unique code and name. */
+export function newEvent(changes: Partial<NewEvent> = {}): NewEvent {
   const id = uniqueId();
-  const event: NewEvent = {
+  return {
     code: `E2E-${id}`,
     name: `Test event ${id}`,
     venue: 'Test Hall',
     category: 'CONCERT',
-    startsAt: new Date(Date.now() + 7 * DAY_MS).toISOString(),
+    startsAt: inDays(7).toISOString(),
     price: 100,
     seatsAvailable: 10,
     ...changes,
   };
-  return request<TestEvent>('POST', '/events', event, token);
+}
+
+/** Creates an event for one test, see newEvent. */
+export async function createEvent(changes: Partial<NewEvent> = {}): Promise<TestEvent> {
+  const { token } = await loginAdmin();
+  return request<TestEvent>('POST', '/events', newEvent(changes), token);
+}
+
+/** All events that have not started yet. */
+export async function listEvents(): Promise<TestEvent[]> {
+  const { token } = await loginAdmin();
+  return request<TestEvent[]>('GET', '/events', undefined, token);
 }
 
 interface ApiBooking {

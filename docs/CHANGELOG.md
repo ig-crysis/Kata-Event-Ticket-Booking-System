@@ -471,3 +471,38 @@ contain the values.
 - After every booking error the event is loaded again, so the number of seats is right.
 - The button to cancel follows `canCancel` of the API, and also goes away when the event starts meanwhile.
 - My Bookings is one list that is a row on a wide screen and a card on a phone.
+
+## Phase 13: Admin UI
+
+### Added
+- Admin page with a table of the upcoming events: search by name or code, and sorting by date. On a small
+  screen every event is a card.
+- One form to create and edit events, with the rules of the API and its errors at the fields.
+- Dialogs to add seats and to delete an event.
+- A text area with a label, a hint and an error.
+- Browser tests TC-UI-ADM-01 to 09.
+
+### Changed
+- The browser tests share their helpers for dates and toasts.
+
+### Main files
+- `frontend/src/admin/`: `eventForm.ts`, `EventFormDialog.tsx`, `AddSeatsDialog.tsx`, `DeleteDialog.tsx`,
+  `EventTable.tsx`
+- `frontend/src/pages/AdminPage.tsx`, `frontend/src/events/useEvents.ts`
+- `e2e/specs/admin.spec.ts`, `e2e/pages/AdminPage.ts`, `e2e/pages/EventForm.ts`
+
+### Endpoints used
+- `GET /api/events/search`, `GET /api/events/:id`, `POST /api/events`, `PUT /api/events/:id`,
+  `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`. The API did not change.
+
+### Decisions
+- **Editing sends only what changed.** Other spaces, another letter case of the code or `499.50` instead of
+  `499.5` are not a change.
+- **Old forms cannot undo bookings.** Changed seats are sent with the number that the admin saw. Only the answer
+  `SEATS_CHANGED` moves that number.
+- **Adding seats and creating an event are never sent twice** when the answer is not clear. Editing and deleting
+  can be tried again, because a second time changes nothing.
+- **Dates are in the time zone of the admin**, which the form names, and are sent in UTC.
+- The page says that events that have started are not listed, because the API only lists upcoming ones.
+- Searching and sorting happen in the browser, because the API sends all upcoming events at once.
+- Price and seats are text fields, because scrolling over a number field can change its value unnoticed.

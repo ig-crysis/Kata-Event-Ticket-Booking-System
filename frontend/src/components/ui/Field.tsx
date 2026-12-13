@@ -77,3 +77,12 @@ export function Select({ label, hint, error, ...rest }: FieldProps & ComponentPr
     </FieldLayout>
   );
 }
+
+export function Textarea({ label, hint, error, ...rest }: FieldProps & ComponentProps<'textarea'>) {
+  const field = useField({ hint, error });
+  return (
+    <FieldLayout {...{ field, label, hint, error }} testId={rest['data-testid']}>
+      <textarea {...field.control} {...rest} />
+    </FieldLayout>
+  );
+}

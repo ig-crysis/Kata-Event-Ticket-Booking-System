@@ -101,6 +101,31 @@ describe('useEvents', () => {
     expect(result.current.events).toEqual([{ ...jazzNight, seatsAvailable: 5 }, rockNight]);
   });
 
+  it('replaces, adds and removes an event', async () => {
+    const answer = holdAnswers();
+    const { result } = renderSearch('night');
+    await answer(0, jsonResponse(200, [jazzNight]));
+
+    act(() => result.current.putEvent({ ...jazzNight, price: 1 }));
+    act(() => result.current.putEvent(rockNight));
+    expect(result.current.events).toEqual([{ ...jazzNight, price: 1 }, rockNight]);
+
+    act(() => result.current.removeEvent('e1'));
+    expect(result.current.events).toEqual([rockNight]);
+  });
+
+  it('ignores the answer of a reload that started before the event was saved', async () => {
+    const answer = holdAnswers();
+    const { result } = renderSearch('night');
+    await answer(0, jsonResponse(200, [jazzNight]));
+    act(() => result.current.reloadEvent('e1'));
+    act(() => result.current.putEvent({ ...jazzNight, price: 1 }));
+
+    await answer(1, jsonResponse(200, jazzNight));
+
+    expect(result.current.events).toEqual([{ ...jazzNight, price: 1 }]);
+  });
+
   it('keeps an event that cannot be loaded again', async () => {
     const answer = holdAnswers();
     const { result } = renderSearch('night');

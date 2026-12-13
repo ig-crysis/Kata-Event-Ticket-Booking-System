@@ -10,6 +10,9 @@ export const categoryNames: Record<EventCategory, string> = {
   OTHER: 'Other',
 };
 
+/** The largest number of seats that the API can store. */
+export const MAX_SEATS = 2_147_483_647;
+
 /** An event as the API sends it. Named like this because "Event" already exists in browsers. */
 export interface TicketEvent {
   id: string;
