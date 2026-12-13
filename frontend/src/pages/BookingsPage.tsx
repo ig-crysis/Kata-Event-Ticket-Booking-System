@@ -19,6 +19,13 @@ const tabNames: Record<BookingTab, string> = {
   cancelled: 'Cancelled',
 };
 
+/** What an empty tab says about the bookings that belong there. */
+const emptyTexts: Record<BookingTab, string> = {
+  upcoming: 'Tickets that you book appear here.',
+  past: 'Bookings appear here when their event has started.',
+  cancelled: 'Bookings that you cancel appear here.',
+};
+
 export function BookingsPage() {
   const [params] = useSearchParams();
   const tab = readTab(params);
@@ -97,7 +104,7 @@ export function BookingsPage() {
               </Link>
             }
           >
-            Tickets that you book appear here.
+            {emptyTexts[bookings.length === 0 ? 'upcoming' : tab]}
           </EmptyState>
         )}
       </>
