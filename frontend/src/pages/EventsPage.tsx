@@ -22,7 +22,7 @@ export function EventsPage() {
   const hasFilters = countFilters(filters) > 0;
 
   const { events, error, isLoading, retry } = useEvents(filters);
-  const now = useNow();
+  const now = useNow((events ?? []).map(({ startsAt }) => Date.parse(startsAt)));
   const draft = useFilterDraft(filters, (next) =>
     setParams((current) => writeFilters(current, next), { replace: true }),
   );

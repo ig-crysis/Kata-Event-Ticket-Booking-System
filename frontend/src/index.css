@@ -84,7 +84,7 @@
 
 /* The same for a stub at the bottom: half circles in the left and right edge. */
 @utility ticket-notches-below {
-  --stub: 4.5rem;
+  --stub: 5.5rem;
   --notch: 0.625rem;
   --tear: calc(100% - var(--stub));
   mask:

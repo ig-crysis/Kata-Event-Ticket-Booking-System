@@ -14,6 +14,7 @@ const tones = {
 export type BadgeTone = keyof typeof tones;
 
 interface BadgeProps {
+  id?: string;
   tone?: BadgeTone;
   children: ReactNode;
   'data-testid'?: string;

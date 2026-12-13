@@ -1,10 +1,5 @@
 import type { TicketEvent } from './event';
 
-/** Why nobody can book this event right now, or null when it can be booked. */
-export function reasonNotToBook(_event: TicketEvent, _now: number): string | null {
-  throw new Error('Not implemented');
-}
-
 export type EventState = 'started' | 'soldOut' | 'fewSeats' | 'available';
 
 const FEW_SEATS = 10;
@@ -14,4 +9,11 @@ export function eventState({ startsAt, seatsAvailable }: TicketEvent, now: numbe
   if (Date.parse(startsAt) <= now) return 'started';
   if (seatsAvailable === 0) return 'soldOut';
   return seatsAvailable <= FEW_SEATS ? 'fewSeats' : 'available';
+}
+
+/** Why nobody can book this event right now, or null when it can be booked. */
+export function reasonNotToBook(event: TicketEvent, now: number): string | null {
+  const state = eventState(event, now);
+  if (state === 'started') return 'This event has already started';
+  return state === 'soldOut' ? 'This event is sold out' : null;
 }
