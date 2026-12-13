@@ -140,7 +140,7 @@ describe('EventsPage', () => {
       const input = screen.getByLabelText('Search by name');
 
       fireEvent.change(input, { target: { value: 'jazz' } });
-      fireEvent.submit(input);
+      fireEvent.submit(screen.getByRole('search'));
       await act(() => vi.advanceTimersByTimeAsync(0));
 
       expect(lastQuery()).toEqual({ q: 'jazz' });
