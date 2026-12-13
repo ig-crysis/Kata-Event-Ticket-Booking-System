@@ -28,3 +28,7 @@ export function formatPrice(price: number): string {
 export function ticketCount(tickets: number): string {
   return tickets === 1 ? '1 ticket' : `${tickets} tickets`;
 }
+
+export function eventCount(events: number): string {
+  return events === 1 ? '1 event' : `${events} events`;
+}
