@@ -1,12 +1,10 @@
+import type { FormErrors } from '../forms/useForm';
 import type { Credentials } from './authContext';
 
 export interface Registration extends Credentials {
   name: string;
   confirmPassword: string;
 }
-
-/** A message for each field that is not right. */
-export type FormErrors<Values> = { [Field in keyof Values]?: string };
 
 // The same rules as backend/src/modules/auth/auth.schemas.ts. The API checks everything again.
 const MAX_NAME_LENGTH = 100;
