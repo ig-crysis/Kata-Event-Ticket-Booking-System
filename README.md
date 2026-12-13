@@ -170,7 +170,7 @@ These accounts only exist on your computer:
 
 | Account | Email               | Password           |
 |---------|---------------------|--------------------|
-| Admin   | `admin@example.com` | `change-me-please` |
+| Admin   | `anant.mvbhatnagar@gmail.com` | `kata@123` |
 | User    | `demo@example.com`  | `demo-password`    |
 
 The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. The seed refuses this example
