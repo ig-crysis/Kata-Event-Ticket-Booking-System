@@ -8,16 +8,16 @@ At the end of every phase, a section is added with the commands that were run, t
 
 ## Final results
 
-From the last run of `npm run test:all` on 2026-12-13 at 14:35 UTC. The same table is written by the command
+From the last run of `npm run test:all` on 2026-12-13 at 16:13 UTC. The same table is written by the command
 itself in [summary.md](test-reports/summary.md).
 
 | Suite                | Total   | Passed  | Failed | Skipped | Coverage (statements / branches / functions / lines) | Report |
 |----------------------|---------|---------|--------|---------|------------------------------------------------------|--------|
 | Backend, unit        | 135     | 135     | 0      | 0       | 100% / 100% / 100% / 100%, both backend suites together | [Report](test-reports/backend/index.html) |
 | Backend, integration | 289     | 289     | 0      | 0       | See above                                            | [Report](test-reports/backend/index.html) |
-| Frontend (Vitest)    | 420     | 420     | 0      | 0       | 99.47% / 96.61% / 100% / 100%                        | [Report](test-reports/frontend/index.html) |
-| Browser (Selenium)   | 37      | 37      | 0      | 0       | Not measured                                         | [Report](test-reports/e2e/index.html) |
-| **All**              | **881** | **881** | **0**  | **0**   |                                                      |        |
+| Frontend (Vitest)    | 425     | 425     | 0      | 0       | 99.48% / 96.64% / 100% / 100%                        | [Report](test-reports/frontend/index.html) |
+| Browser (Selenium)   | 41      | 41      | 0      | 0       | Not measured                                         | [Report](test-reports/e2e/index.html) |
+| **All**              | **890** | **890** | **0**  | **0**   |                                                      |        |
 
 ## Phase 0: Repository skeleton
 
@@ -430,3 +430,37 @@ Notes:
 - The reports were searched for the name of the user, local paths and passwords, by the command and once more
   by hand. The reports of earlier phases had local paths; the new ones only have paths inside the project.
 - Nothing was run against the live site or its database in this phase.
+
+## Phase 15: Polish and delivery
+
+Commands run: `npm run test:all` and `npm run screenshots` in the main folder, `npm run smoke:live` and
+`npm run screenshots:live` in `e2e/`, and `npm run lint`, `npm run typecheck` and `npm run build` in `frontend/`.
+
+| Suite                     | Total   | Passed  | Failed | Skipped |
+|---------------------------|---------|---------|--------|---------|
+| Backend, unit             | 135     | 135     | 0      | 0       |
+| Backend, integration      | 289     | 289     | 0      | 0       |
+| Frontend (Vitest)         | 425     | 425     | 0      | 0       |
+| Browser (Selenium)        | 41      | 41      | 0      | 0       |
+| **All**                   | **890** | **890** | **0**  | **0**   |
+| Live site (`smoke:live`)  | 9       | 8       | 0      | 1       |
+
+Coverage: backend 100% of statements, branches, functions and lines. Frontend 99.48% of statements, 96.64% of
+branches, 100% of functions and lines.
+
+Notes:
+- **Accessibility and layout:** 23 states of the pages were checked with axe-core at 375, 768 and 1280 px. It
+  found nothing, and no page scrolls sideways. The check was tried on a page with a broken contrast first, and
+  it reported it. Checking by hand, with the keyboard and by looking at every picture, found six problems. Each
+  was repaired after a failing test.
+- **Live site:** the merge of Phase 14 was deployed on Render and Vercel. No demo event had passed, so the live
+  database was not seeded. TC-LIVE-08 was skipped, because it needs the password of the live admin. The
+  repairs of this phase go live when it is merged.
+- **Fresh clone:** every setup step of the README was run on Windows with PowerShell in a new clone. Only the
+  ports of the databases and the names of their containers were changed, because the usual ones were in use.
+  Both logins worked, and the backend, frontend, browser and script tests passed there. The steps were not
+  tried on macOS or Linux, but CI runs the same npm commands on Linux.
+- Jest finds no tests when the project is inside a folder whose name starts with a dot.
+- Every link in the README was opened, including all pull requests and tags. The address of the API answers 404
+  without a path, as intended.
+- The 31 tests of the scripts (`npm run test:scripts`) are not part of the table.

@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["pages", "smoke", "specs", "support"]
+  "include": ["pages", "screenshots", "smoke", "specs", "support"]
 }

@@ -31,13 +31,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
+  const messages = (shown: Toast[]) =>
+    shown.map((toast) => <ToastMessage key={toast.id} toast={toast} onDismiss={dismiss} />);
+
   return (
     <ToastContext value={showToast}>
       {children}
       <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 grid gap-3 sm:left-auto sm:w-96">
-        {toasts.map((toast) => (
-          <ToastMessage key={toast.id} toast={toast} onDismiss={dismiss} />
-        ))}
+        {/* Always there, because screen readers only announce changes inside an existing region. */}
+        <div role="status" aria-atomic="false" className="contents">
+          {messages(toasts.filter(({ tone }) => tone !== 'error'))}
+        </div>
+        {messages(toasts.filter(({ tone }) => tone === 'error'))}
       </div>
     </ToastContext>
   );
@@ -54,7 +59,7 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: (id: numb
 
   return (
     <div
-      role={tone === 'error' ? 'alert' : 'status'}
+      role={tone === 'error' ? 'alert' : undefined}
       data-testid={`toast-${tone}`}
       className="pointer-events-auto flex items-stretch overflow-hidden rounded-sheet bg-sheet shadow-float"
     >
@@ -65,7 +70,8 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: (id: numb
       <button
         type="button"
         aria-label="Dismiss"
-        className="grid w-11 shrink-0 place-items-center hover:bg-paper"
+        data-testid="toast-dismiss"
+        className="grid w-11 shrink-0 place-items-center -outline-offset-4 hover:bg-paper"
         onClick={() => onDismiss(id)}
       >
         <X aria-hidden="true" className="size-5" />

@@ -543,3 +543,40 @@ contain the values.
   has changed.
 - **The frontend report is a small page of our own**, because the one of Vitest needs another package and a web
   server.
+
+## Phase 15: Polish and delivery
+
+### Added
+- `npm run screenshots` takes nine pictures of a new local site with demo data. `npm run screenshots:live` in
+  `e2e/` takes the public and demo user pages of the live site. Neither saves a page that shows an email address.
+- Browser tests for the layout at 375, 768 and 1280 px, contrast and the focus ring.
+- README: overview, features, architecture, setup for Windows, macOS and Linux, settings, API, screenshots,
+  development journey and the facts about the use of AI.
+
+### Changed
+- The code that starts a new local site is shared by the full test run and the screenshots
+  (`scripts/lib/site.mjs`).
+
+### Fixed
+Found in the accessibility and layout review, each reproduced by a failing test first:
+- After going to another page, the keyboard focus and the scroll position stayed behind.
+- Screen readers could miss success messages.
+- The empty "Past" and "Cancelled" tabs showed the text for upcoming bookings.
+- On a phone, the date filters were wider than their column.
+- The line below the chosen tab in My bookings was too pale.
+- The focus ring of the button in a message was cut off.
+
+### Endpoints
+- None changed.
+
+### Main files
+- `frontend/src/components/layout/AppShell.tsx`, `frontend/src/toast/ToastProvider.tsx`,
+  `frontend/src/pages/BookingsPage.tsx`, `frontend/src/components/ui/Field.tsx`
+- `e2e/specs/layout.spec.ts`, `e2e/support/layout.ts`, `e2e/screenshots/readme.shots.ts`
+- `scripts/lib/site.mjs`, `scripts/takeScreenshots.mjs`, `README.md`
+
+### Decisions
+- "My bookings" and the admin pages in the README come from the local site. The live demo account is shared and
+  has no upcoming bookings, and the live admin is private.
+- axe-core was used for the review only and is not a dependency of the project.
+- The reflection in "My AI Usage" is left to the author.

@@ -6,6 +6,8 @@ import { afterEach } from 'vitest';
 // during a later test, so without a mock a request just never gets an answer.
 globalThis.fetch = () => new Promise(() => undefined);
 
+window.scrollTo = () => undefined; // jsdom has no layout, so it can only complain about this.
+
 configure({ asyncUtilTimeout: 5000 }); // Slow computers, such as those of the CI, need more than 1 second.
 
 afterEach(() => {

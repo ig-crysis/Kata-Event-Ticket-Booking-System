@@ -217,3 +217,40 @@ describe('mobile menu', () => {
     expect(button()).toHaveFocus();
   });
 });
+
+describe('going to another page', () => {
+  const main = () => screen.getByRole('main');
+
+  it('moves the focus to its content and starts at the top', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue();
+    renderApp('/', userSession);
+    expect(main()).not.toHaveFocus();
+
+    await userEvent.click(screen.getByTestId('nav-bookings'));
+
+    expect(heading()).toHaveTextContent('My bookings');
+    expect(main()).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
+  });
+
+  it('leaves the position to the browser when going back', async () => {
+    renderApp('/', userSession);
+    await userEvent.click(screen.getByTestId('nav-bookings'));
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue();
+
+    act(() => window.history.back());
+
+    expect(await screen.findByTestId('events-page')).toBeInTheDocument();
+    expect(main()).toHaveFocus();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('keeps the focus where it is while only the query changes', async () => {
+    renderApp('/', userSession);
+
+    await userEvent.selectOptions(screen.getByTestId('sort-select'), 'price');
+
+    expect(window.location.search).toBe('?sort=price');
+    expect(screen.getByTestId('sort-select')).toHaveFocus();
+  });
+});

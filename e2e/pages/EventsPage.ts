@@ -36,6 +36,17 @@ export class EventsPage extends BasePage {
     await setDate(this.driver, filter, day);
   }
 
+  /** On a phone most filters are behind a button. */
+  async openFilters(): Promise<void> {
+    await (await waitForVisible(this.driver, 'filters-button')).click();
+  }
+
+  /** Where a field starts and ends, in whole pixels from the left. */
+  async filterEdges(testId: string): Promise<{ left: number; right: number }> {
+    const { x, width } = await (await waitForVisible(this.driver, testId)).getRect();
+    return { left: Math.round(x), right: Math.round(x + width) };
+  }
+
   async click(button: 'clear-filters' | 'events-empty-clear'): Promise<void> {
     await (await waitForVisible(this.driver, button)).click();
   }
