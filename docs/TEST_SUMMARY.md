@@ -313,6 +313,9 @@ Notes:
   - `GREEN - find events on the dashboard` and the two commits after it failed because a test sent an event to
     the wrong element. All tests passed, but Vitest also counts errors outside of tests. The local check did not
     look at that; it does now.
+- Some login and register tests failed at random on a busy computer: 11 of 16 runs under heavy load. Requests of
+  finished tests reached the network and were tried again during later tests, and the time limits were short.
+  Since the fix in `frontend/src/test/setup.ts` 20 of 20 such runs pass.
 - The browser tests ran on this computer, not on the live site. The event tests need an admin to create their
   events, so they are skipped there.
 - The Selenium specs were written after the page, so they had no RED step.
