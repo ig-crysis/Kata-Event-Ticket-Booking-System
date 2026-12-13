@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import type { Session } from './auth/session';
 import { api } from './lib/api';
-import { adminSession, storeSession, userSession } from './test/sessions';
+import { adminSession, jsonResponse, storeSession, userSession } from './test/sessions';
 
 function renderApp(path: string, session?: Session) {
   if (session) storeSession(session);
@@ -18,12 +18,16 @@ const navLinks = () =>
     .getAllByRole('link')
     .map((link) => link.textContent);
 
-describe('pages', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-  });
+// The events page loads its events when it opens.
+beforeEach(() => {
+  vi.stubGlobal('fetch', () => Promise.resolve(jsonResponse(200, [])));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
+describe('pages', () => {
   it.each([
     ['/', 'Upcoming events', 'events-page'],
     ['/bookings', 'My bookings', 'bookings-page'],

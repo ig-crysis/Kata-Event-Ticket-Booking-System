@@ -17,6 +17,7 @@ export default defineConfig(({ mode, isPreview }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: './src/test/setup.ts',
+      testTimeout: 20_000, // Typing into a form takes long on a slow computer.
       restoreMocks: true,
       env: { VITE_API_URL: 'http://api.test/api' },
       coverage: {

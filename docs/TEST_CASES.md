@@ -333,3 +333,33 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-UI-AUTH-07 | Return to the wanted page | UI-Selenium | Visitor, a user | Open `/bookings`, log in | My bookings | Pass |
 | TC-UI-AUTH-08 | No admin link for a user | UI-Selenium | Logged in as a user | Open `/` | No admin link | Pass |
 | TC-UI-AUTH-09 | Admin link for an admin | UI-Selenium | Logged in as the admin | Open `/` | The admin link | Pass |
+
+## Phase 11: Events dashboard
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-FORM-03 | Two submits in the same instant | Unit | A form | Submit twice before React renders again; also after a failed try | Sent once each time | Pass |
+| TC-FILT-01 | Filters in the web address | Unit | None | Write and read all filters | The same values; other parameters stay | Pass |
+| TC-FILT-02 | Wrong values in the web address | Unit | None | Unknown category, February 30, text as price, limits in the wrong order | Ignored, the other filters stay | Pass |
+| TC-FILT-03 | Check of the limits | Unit | None | Equal limits, wrong order, negative price | Accepted; a message at the field | Pass |
+| TC-FILT-04 | Own day as a date-time with time zone | Unit | Kolkata, New York, Cairo | One day as from and to, also when the clocks change | Start and end of that day in UTC | Pass |
+| TC-CARD-01 | State of an event | Unit | Fixed time | 11, 10, 1 and 0 seats; just before and exactly at the start | Available, few seats, sold out, started | Pass |
+| TC-CARD-02 | Content of a card | Unit | None | Show an event in other languages, time zones and categories | Name, code, venue, local date and time, price, seats, a colour per category | Pass |
+| TC-LOAD-01 | Older, slower answer | Unit | Two searches | The older one is answered last, first, or with an error | Only the newest answer counts | Pass |
+| TC-LOAD-02 | Loading and failure | Unit | None | Change the filters; the API fails; try again | The old events stay meanwhile; the reason is shown; it loads again | Pass |
+| TC-SORT-01 | Order | Unit | None | Sort by date, price up and price down | Sorted, equal prices by date | Pass |
+| TC-DASH-01 | List, placeholders, no events, failure | Unit | Logged in | Open `/` with each answer | Placeholders, then cards, or a text with the next step | Pass |
+| TC-DASH-02 | An event starts while the page is open | Unit | Fixed time, 1 minute before the start | Wait 1 minute | "Started" on that card only | Pass |
+| TC-DASH-03 | Pause while typing | Unit | Logged in | Type several letters | One request 0.3 seconds after the last one, or at once with Enter; no letter gets lost | Pass |
+| TC-DASH-04 | Filters in the address and in the request | Unit | Logged in | Set all filters; open a shared address; use the navigation | Address, fields and request agree | Pass |
+| TC-DASH-05 | Clear filters | Unit | Filters in use | Clear, also while typing | All fields are empty, the order stays | Pass |
+| TC-DASH-06 | Wrong limit | Unit | Lowest price 500 | Enter a highest price of 100 and a name | A message; the name is still used | Pass |
+| TC-UI-EVT-01 | Events are shown as cards | UI-Selenium | Three test events | Open `/` | All details, "Few seats left" and "Sold out" | Pass |
+| TC-UI-EVT-02 | Search by name | UI-Selenium | As above | Enter a part of a name | Only that event | Pass |
+| TC-UI-EVT-03 | Category | UI-Selenium | As above | Choose Sports | Only the match | Pass |
+| TC-UI-EVT-04 | Price range | UI-Selenium | As above | 500 to 500.5 | Only the match | Pass |
+| TC-UI-EVT-05 | Date range | UI-Selenium | As above | The day of the match | Only the match | Pass |
+| TC-UI-EVT-06 | Combined filters | UI-Selenium | As above | Name, venue, category, price and day | Only the concert | Pass |
+| TC-UI-EVT-07 | No results | UI-Selenium | As above | Search for nonsense, then clear | "No events match your filters", then all events | Pass |
+| TC-UI-EVT-08 | Clear filters | UI-Selenium | Filters in use | Clear | All events, empty fields, clean address | Pass |
+| TC-UI-EVT-09 | Reload | UI-Selenium | Filters in use | Reload the page | The same filters and result | Pass |

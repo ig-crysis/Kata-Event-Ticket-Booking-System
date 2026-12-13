@@ -193,12 +193,13 @@ The admin login is skipped unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set too
 
 - [ ] The website opens and leads to the login page.
 - [ ] Logging in as the demo user and logging out work.
+- [ ] The events are shown, and a search for `jazz` finds the demo concert.
 - [ ] `/bookings` and `/admin` still work after a refresh.
 - [ ] The browser console shows no errors.
 - [ ] The log in Render shows no errors.
 - [ ] After a change of `TRUSTED_PROXIES`, or once at the beginning: the check below.
 
-Booking and cancelling in the browser follow with phases 11 and 12.
+Booking and cancelling in the browser follow with phase 12.
 
 ### Check the number of proxies
 

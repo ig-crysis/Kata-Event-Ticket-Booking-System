@@ -8,7 +8,7 @@ const fetchMock = vi.fn<typeof fetch>();
 
 const heading = () => screen.getByRole('heading', { level: 1 });
 const submit = () => screen.getByTestId('register-submit');
-const sentBody = () => JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body)) as unknown;
+const sentBody = () => JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as unknown;
 
 function openPage(): UserEvent {
   window.history.replaceState(null, '', '/register');
@@ -32,6 +32,7 @@ async function fillIn(user: UserEvent, changes: Record<string, string> = {}) {
 describe('RegisterPage', () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, []))); // For the events.
     vi.stubGlobal('fetch', fetchMock);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -46,7 +47,7 @@ describe('RegisterPage', () => {
     expect(await screen.findByTestId('user-menu-button')).toHaveTextContent('Asha Rao');
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Upcoming events');
     expect(window.location.pathname).toBe('/');
-    expect(fetchMock.mock.lastCall?.[0]).toBe('http://api.test/api/auth/register');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://api.test/api/auth/register');
     expect(sentBody()).toEqual({
       name: 'Asha Rao',
       email: 'asha@example.com',

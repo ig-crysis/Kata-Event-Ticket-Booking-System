@@ -53,7 +53,7 @@ Scopes follow the build plan in [`BUILD_PROMPTS.md`](BUILD_PROMPTS.md).
 | 8     | Frontend foundation and Selenium harness                        | Unit (Vitest/RTL) / UI-Selenium | Done        |
 | 9     | Live deployment (Neon, Render, Vercel)                          | Unit / API / UI-Selenium smoke  | Done        |
 | 10    | Auth UI                                                         | Unit (Vitest/RTL) / UI-Selenium | Done        |
-| 11    | Events dashboard, search and filters                            | Unit (Vitest/RTL) / UI-Selenium | Pending     |
+| 11    | Events dashboard, search and filters                            | Unit (Vitest/RTL) / UI-Selenium | Done        |
 | 12    | Booking flow and My Bookings                                    | Unit (Vitest/RTL) / UI-Selenium | Pending     |
 | 13    | Admin UI                                                        | Unit (Vitest/RTL) / UI-Selenium | Pending     |
 | 14    | Full regression and test reports                                | All suites                      | Pending     |
