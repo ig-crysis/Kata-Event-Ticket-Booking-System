@@ -404,3 +404,37 @@ contain the values.
 - **A new account always starts at the events**, also when the visitor first wanted another page.
 - No form library: one small hook is enough for these forms and the event form that follows.
 - `AUTH_RATE_LIMIT` is higher in the local `backend/.env` only. Render keeps 30.
+
+## Phase 11: Events dashboard
+
+### Added
+- Upcoming events as ticket cards, in 1 to 4 columns. Date and time are in the language and time zone of the
+  person.
+- "Sold out", "Few seats left" (10 or fewer) and "Started", which also appears while the page stays open.
+- Search by name, and filters for category, venue, days and prices. They are part of the web address, so a
+  search can be shared and survives a reload.
+- Sorting by date or price.
+- Placeholders while loading, a text when nothing matches, and "Try again" after a failure.
+- Browser tests TC-UI-EVT-01 to 09.
+
+### Fixed
+- A form that was submitted twice in the same instant was sent twice.
+
+### Main files
+- `frontend/src/pages/EventsPage.tsx`
+- `frontend/src/events/`: `filters.ts`, `useFilterDraft.ts`, `useEvents.ts`, `EventCard.tsx`, `eventState.ts`
+- `frontend/src/lib/format.ts`, `frontend/src/forms/useForm.ts`
+- `e2e/specs/events.spec.ts`, `e2e/pages/EventsPage.ts`
+
+### Endpoints used
+- `GET /api/events/search`. The API did not change.
+
+### Decisions
+- **A day is the day of the person.** The website sends its start and end as full date-times in UTC, because the
+  API would take a plain date as a day in UTC.
+- **Only the newest search counts.** Answers to older searches are ignored, whenever they arrive.
+- **Prices are shown in rupees.** The API has no currency. `frontend/src/lib/format.ts` has the one place to
+  change it.
+- Sorting happens in the browser, because the API sends all matching events at once.
+- A limit that makes no sense is explained and not used. The other filters still work.
+- There is no page for a single event. The description can be shown in the booking dialog of phase 12.

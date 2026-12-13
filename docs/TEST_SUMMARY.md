@@ -284,3 +284,36 @@ Notes:
   and for the next page. A local run had shown one unexplained failure before, probably for the same reason.
 - The Selenium specs were written after the pages, so they had no RED step.
 - The pages were looked at in a browser at 1280 and 375 pixels wide.
+
+## Phase 11: Events dashboard
+
+Commands run in `frontend/`: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:report`. In `backend/`: `npm test`.
+
+| Suite              | Test files | Total   | Passed  | Failed | Skipped |
+|--------------------|------------|---------|---------|--------|---------|
+| Backend            | 43         | 413     | 413     | 0      | 0       |
+| Frontend (Vitest)  | 19         | 224     | 224     | 0      | 0       |
+| Browser (Selenium) | 3          | 21      | 21      | 0      | 0       |
+| **All**            | **65**     | **658** | **658** | **0**  | **0**   |
+
+| Coverage   | Frontend        |
+|------------|-----------------|
+| Statements | 99.7% (571/573) |
+| Branches   | 98.0% (298/304) |
+| Functions  | 100% (198/198)  |
+| Lines      | 100% (471/471)  |
+
+The backend code did not change in this phase.
+
+Notes:
+- **Four commits that should be green failed in CI**, in two groups. Both times the website was right and a
+  test was wrong:
+  - `fix(forms): GREEN` failed because the setup of its test never ended.
+  - `GREEN - find events on the dashboard` and the two commits after it failed because a test sent an event to
+    the wrong element. All tests passed, but Vitest also counts errors outside of tests. The local check did not
+    look at that; it does now.
+- The browser tests ran on this computer, not on the live site. The event tests need an admin to create their
+  events, so they are skipped there.
+- The Selenium specs were written after the page, so they had no RED step.
+- The page was looked at in a browser at 1440, 800 and 375 pixels wide.

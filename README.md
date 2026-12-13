@@ -12,8 +12,8 @@ not enter anything private. The admin account is not public.
 
 - **The first request can take about a minute.** The API runs on a free plan and sleeps after 15 minutes
   without visitors. The website shows "Waking up the server…" during that time.
-- You can log in and create an account. The event and booking pages are still being built. Until then, use
-  the [API](docs/API.md) for those.
+- You can log in, create an account and search the events. The booking pages are still being built. Until
+  then, use the [API](docs/API.md) to book.
 
 ## Overview
 
