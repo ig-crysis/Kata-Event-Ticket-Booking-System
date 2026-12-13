@@ -104,4 +104,20 @@ describe(`Live check of ${config.apiUrl} and ${config.baseUrl}`, () => {
 
     assert.equal((await loginAdmin()).user.role, 'ADMIN');
   });
+
+  it('TC-LIVE-09: the rate limit recognises a visitor, also with a made-up address', async () => {
+    // Requests at the same time use separate connections, so they can take different proxies.
+    const visitors = await Promise.all(
+      [1, 2, 3, 4, 5, 6].map(async (n) => {
+        const response = await fetch(`${config.apiUrl}/auth/login`, {
+          method: 'POST',
+          headers: { 'X-Forwarded-For': `203.0.113.${n}` },
+        });
+        return /pk=:([^:]+):/.exec(response.headers.get('ratelimit-policy') ?? '')?.[1];
+      }),
+    );
+
+    assert.ok(visitors[0], 'The answer has no RateLimit-Policy header.');
+    assert.equal(new Set(visitors).size, 1, 'TRUSTED_PROXIES does not match the hosting service.');
+  });
 });
