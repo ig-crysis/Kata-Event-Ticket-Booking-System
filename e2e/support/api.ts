@@ -28,6 +28,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const uniqueId = () => randomUUID().slice(0, 8).toUpperCase();
 
+// What to do when the API answers "too many requests".
+const RATE_LIMIT_HINT = config.isLocalApi
+  ? 'Raise AUTH_RATE_LIMIT in backend/.env and restart the backend.'
+  : 'The live site allows 30 logins and registrations in 15 minutes. Wait and run the tests again.';
+
 /** Calls the API and fails with its answer when that is an error. */
 export async function request<T>(
   method: string,
@@ -44,16 +49,21 @@ export async function request<T>(
     body: body && JSON.stringify(body),
   });
   if (!response.ok) {
-    const hint = response.status === 429 ? ' Raise AUTH_RATE_LIMIT in backend/.env.' : '';
+    const hint = response.status === 429 ? ` ${RATE_LIMIT_HINT}` : '';
     throw new Error(`${method} ${path} gave ${response.status}: ${await response.text()}${hint}`);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-/** Registers a new user with a unique email address. */
-export async function createUser(name = 'Test User'): Promise<TestUser> {
+/** An account with a unique email address that is not registered yet. */
+export function newAccount(name = 'Test User') {
   const id = uniqueId();
-  const account = { name, email: `e2e-${id}@example.com`, password: `password-${id}` };
+  return { name, email: `e2e-${id}@example.com`, password: `password-${id}` };
+}
+
+/** Registers a new user with a unique email address. */
+export async function createUser(name?: string): Promise<TestUser> {
+  const account = newAccount(name);
   const session = await request<Session>('POST', '/auth/register', account);
   return { ...session, password: account.password };
 }

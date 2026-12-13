@@ -306,3 +306,30 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (live) |
 | TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local), not run live |
 | TC-LIVE-09 | Rate limit per visitor | API | Deployed | Six logins at once, each with a made-up `X-Forwarded-For` | Counted as one visitor | Pass (live) |
+
+## Phase 10: Login and registration
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-FORM-01 | Rules of the registration | Unit | None | Check names, emails and passwords on both sides of each limit | The same rules as the API | Pass |
+| TC-FORM-02 | Rules of the login | Unit | None | Check empty and filled values | Both are required, without format rules | Pass |
+| TC-REG-01 | Create an account | Unit | Register page | Fill in and send | Logged in, on `/`; name and email are sent without outer spaces | Pass |
+| TC-REG-02 | Mistakes in the form | Unit | Register page | Send wrong values | A message at each field, focus on the first one, no request | Pass |
+| TC-REG-03 | Correct a mistake | Unit | Messages are shown | Change the field, or the first password | Solved messages disappear | Pass |
+| TC-REG-04 | Email is taken, other server errors at a field | Unit | Register page | The API answers 409 or 400 | The message is at the field, the values stay | Pass |
+| TC-REG-05 | Server cannot be reached | Unit | Register page | Send | A message above the form until the next try | Pass |
+| TC-REG-06 | Keyboard and double sending | Unit | Register page | Fill in with Tab, press Enter twice | Busy button, one request | Pass |
+| TC-REG-07 | Already logged in | Unit | Logged in | Open `/register` or `/login` | The events | Pass |
+| TC-LOGIN-01 | Log in | Unit | Login page | Send | Logged in, on `/` | Pass |
+| TC-LOGIN-02 | Return to the wanted page | Unit | Visitor | Open `/bookings?page=2#latest`, log in; also after a look at the register page | That page, with query and hash | Pass |
+| TC-LOGIN-03 | Refused login | Unit | Login page | The API answers 401 or 429 | Its message above the form, the email stays | Pass |
+| TC-LOGIN-04 | Next person after a logout | Unit | Logged in on `/bookings` or `/admin` | Log out, log in as somebody else | The events, no error message | Pass |
+| TC-UI-AUTH-01 | Create an account | UI-Selenium | None | Register | The events, with the name in the navigation | Pass |
+| TC-UI-AUTH-02 | Email is taken | UI-Selenium | A user | Register with the same email in capitals | "This email is already registered" | Pass |
+| TC-UI-AUTH-03 | Mistakes in the registration | UI-Selenium | None | Send four wrong values | Four messages | Pass |
+| TC-UI-AUTH-04 | Log in | UI-Selenium | A user | Log in | The events, with the name in the navigation | Pass |
+| TC-UI-AUTH-05 | Wrong password | UI-Selenium | A user | Log in with another password | "Invalid email or password" | Pass |
+| TC-UI-AUTH-06 | Log out | UI-Selenium | Logged in | Log out, open `/` again | The login page both times | Pass |
+| TC-UI-AUTH-07 | Return to the wanted page | UI-Selenium | Visitor, a user | Open `/bookings`, log in | My bookings | Pass |
+| TC-UI-AUTH-08 | No admin link for a user | UI-Selenium | Logged in as a user | Open `/` | No admin link | Pass |
+| TC-UI-AUTH-09 | Admin link for an admin | UI-Selenium | Logged in as the admin | Open `/` | The admin link | Pass |

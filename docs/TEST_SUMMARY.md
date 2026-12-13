@@ -255,3 +255,32 @@ Commands run in `e2e/`: `npm run smoke:live`, `npm run e2e:live`.
   visitors shared their login limit. It passes since the value is 3.
 - Skipped: TC-LIVE-08, because the admin password was not given to the test.
 - The runs left a few test accounts with cancelled bookings behind. They created no events.
+
+## Phase 10: Login and registration
+
+Commands run in `frontend/`: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:report`. In `backend/`: `npm test`.
+
+| Suite              | Test files | Total   | Passed  | Failed | Skipped |
+|--------------------|------------|---------|---------|--------|---------|
+| Backend            | 43         | 413     | 413     | 0      | 0       |
+| Frontend (Vitest)  | 13         | 151     | 151     | 0      | 0       |
+| Browser (Selenium) | 2          | 12      | 12      | 0      | 0       |
+| **All**            | **58**     | **576** | **576** | **0**  | **0**   |
+
+| Coverage   | Frontend        |
+|------------|-----------------|
+| Statements | 98.7% (371/376) |
+| Branches   | 96.3% (182/189) |
+| Functions  | 98.5% (130/132) |
+| Lines      | 99.0% (312/315) |
+
+The backend code did not change in this phase.
+
+Notes:
+- The browser tests ran on this computer, not on the live site. The new pages go live when the phase is merged.
+- **The GREEN commit for the register page failed in CI**, although it passed on this computer. Its test looked
+  for the events page a moment before it was shown. The page itself was right. The tests now wait for the server
+  and for the next page. A local run had shown one unexplained failure before, probably for the same reason.
+- The Selenium specs were written after the pages, so they had no RED step.
+- The pages were looked at in a browser at 1280 and 375 pixels wide.
