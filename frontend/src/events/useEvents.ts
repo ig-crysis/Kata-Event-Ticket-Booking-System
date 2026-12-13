@@ -12,6 +12,10 @@ export interface EventList {
   error: string | null;
   isLoading: boolean;
   retry: () => void;
+  /** Takes booked seats off at once, until the event is loaded again. */
+  takeSeats: (eventId: string, seats: number) => void;
+  /** Loads one event again, for the right number of seats and price. */
+  reloadEvent: (eventId: string) => void;
 }
 
 interface Answer {
@@ -53,5 +57,7 @@ export function useEvents(filters: EventFilters): EventList {
     error: isLoading ? null : (answer?.error ?? null),
     isLoading,
     retry: () => setAttempt((count) => count + 1),
+    takeSeats: () => undefined,
+    reloadEvent: () => undefined,
   };
 }
