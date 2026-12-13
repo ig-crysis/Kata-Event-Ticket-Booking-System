@@ -1,4 +1,7 @@
 import { ApiError, type FieldError } from './apiError';
+import { watchRequest } from './slowRequests';
+
+const RETRY_DELAY_MS = 2000;
 
 interface ApiClientOptions {
   /** Address of the API, such as "http://localhost:4000/api". */
@@ -50,6 +53,11 @@ async function readAnswer(response: Response): Promise<unknown> {
   });
 }
 
+async function retry<T>(send: () => Promise<T>): Promise<T> {
+  await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  return send();
+}
+
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const { baseUrl, getToken, onSessionExpired } = options;
 
@@ -59,24 +67,27 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (token) headers.set('Authorization', `Bearer ${token}`);
     if (body) headers.set('Content-Type', 'application/json');
 
-    const response = await fetch(baseUrl + path, {
-      method,
-      headers,
-      body: body && JSON.stringify(body),
-    }).catch(() => {
-      throw new ApiError('The server cannot be reached. Check your connection and try again.', {
-        status: 0,
-        code: 'NETWORK_ERROR',
-      });
-    });
+    const send = () =>
+      fetch(baseUrl + path, { method, headers, body: body && JSON.stringify(body) });
 
+    const stopWatching = watchRequest();
     try {
+      // Only a GET may be repeated: a booking that got no answer may still have been made.
+      const sending = method === 'GET' ? send().catch(() => retry(send)) : send();
+      const response = await sending.catch(() => {
+        throw new ApiError('The server cannot be reached. Check your connection and try again.', {
+          status: 0,
+          code: 'NETWORK_ERROR',
+        });
+      });
       return (await readAnswer(response)) as T;
     } catch (error) {
       // A wrong password is a 401 too, but with another code.
       const isRefused = error instanceof ApiError && error.code === 'UNAUTHORIZED';
       if (isRefused && token) onSessionExpired(token);
       throw error;
+    } finally {
+      stopWatching();
     }
   }
 

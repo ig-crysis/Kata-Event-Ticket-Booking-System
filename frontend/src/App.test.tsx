@@ -19,6 +19,11 @@ const navLinks = () =>
     .map((link) => link.textContent);
 
 describe('pages', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
   it.each([
     ['/', 'Upcoming events', 'events-page'],
     ['/bookings', 'My bookings', 'bookings-page'],
@@ -73,8 +78,6 @@ describe('pages', () => {
     await act(() => vi.advanceTimersByTimeAsync(3000));
 
     expect(screen.getByTestId('waking-banner')).toBeInTheDocument();
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   it('let keyboard users skip the navigation', async () => {

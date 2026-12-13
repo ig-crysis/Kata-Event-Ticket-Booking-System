@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 
 import { Navbar } from './Navbar';
+import { WakingBanner } from './WakingBanner';
 
 /** The header and footer around every page. */
 export function AppShell() {
@@ -13,6 +14,7 @@ export function AppShell() {
         Skip to content
       </a>
       <Navbar />
+      <WakingBanner />
       <main id="content" tabIndex={-1} className="grow outline-none">
         <Outlet />
       </main>
