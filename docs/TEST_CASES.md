@@ -391,3 +391,41 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-UI-BOOK-05 | Cancel | UI-Selenium | 2 of 50 seats booked | Cancel the booking | Status "Cancelled"; 50 seats on the dashboard | Pass |
 | TC-UI-BOOK-06 | Cancelled booking | UI-Selenium | Cancelled booking | Open the tab "Cancelled" | No button to cancel | Pass |
 | TC-UI-BOOK-07 | Bookings of another user | UI-Selenium | User A has a booking | Log in as user B | No bookings | Pass |
+
+## Phase 13: Admin UI
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-EFORM-01 | Rules of the event form | Unit | Fixed time | Check right and wrong values in every field | The same limits as the API, with a message for each field | Pass |
+| TC-EFORM-02 | Start in the own time zone | Unit | Kolkata, New York | Read and send a start, also in summer and winter | Shown in local time, sent in UTC | Pass |
+| TC-EFORM-03 | Start that cannot be used | Unit | Fixed time | Past, now, a day or hour that does not exist | A message; an old start that stays is fine | Pass |
+| TC-EFORM-04 | Only changed fields | Unit | Event | Change some fields; write the same value in another way | Only real changes are sent | Pass |
+| TC-EFORM-05 | Changed seats | Unit | Event with 120 seats | Change the seats | `expectedSeatsAvailable` is sent too | Pass |
+| TC-COMP-08 | Text area | Unit | None | Show it with a hint and an error | Connected like the other fields | Pass |
+| TC-EDLG-01 | Create an event | Unit | None | Fill in and send; send twice; leave fields empty | Sent once; messages at the fields | Pass |
+| TC-EDLG-02 | Errors of the API | Unit | None | Code that exists; wrong fields; another refusal | At the code, at the fields, above the form | Pass |
+| TC-EDLG-03 | Creating without a clear answer | Unit | No connection, 502, 500, unreadable answer | Send | Not sent again; "may have been created" | Pass |
+| TC-EDLG-04 | Edit an event | Unit | Event | Change fields; change nothing; no answer | Only changes are sent; no request; can be tried again | Pass |
+| TC-EDLG-05 | Seats were booked meanwhile | Unit | `SEATS_CHANGED` | Save, then save again | Message and new number at the seats, the text stays, the next try uses the new number | Pass |
+| TC-EDLG-06 | Old number of seats | Unit | The event cannot be loaded, or the page has a newer one | Save again | The old number is still sent, so no booking is undone | Pass |
+| TC-ASEAT-01 | Add seats | Unit | Event | Enter right and wrong numbers; click twice | Sent once; messages at the field | Pass |
+| TC-ASEAT-02 | No clear answer | Unit | No connection, 502, 500, unreadable answer | Add seats | Not sent again; seats before and now | Pass |
+| TC-ASEAT-03 | The event cannot be loaded either | Unit | No answer | Add seats | "Check the table before you try again" | Pass |
+| TC-EDEL-01 | Delete an event | Unit | Event | Keep it; delete it with a double click; it is already gone | Asked first; sent once; counts as deleted | Pass |
+| TC-EDEL-02 | Event with bookings | Unit | `EVENT_HAS_BOOKINGS` | Delete | The reason is in the dialog, the event stays | Pass |
+| TC-ATBL-01 | Table | Unit | Time zone Kolkata | Open `/admin` | All columns, local dates, the note about upcoming events | Pass |
+| TC-ATBL-02 | Search and order | Unit | 3 events | Search by name and code; turn the order | The right events without a new request | Pass |
+| TC-ATBL-03 | Loading, nothing found, failure | Unit | None | Open the page with each answer | Placeholders, a text, or "Try again" | Pass |
+| TC-ATBL-04 | Rows after a change | Unit | Event | Create, edit, add seats, delete | The row changes and a toast appears | Pass |
+| TC-ATBL-05 | Rows without a clear answer | Unit | No answer | Create; give up an edit; add seats | The list or the event is loaded again | Pass |
+| TC-ATBL-06 | Event with bookings | Unit | `EVENT_HAS_BOOKINGS` | Delete | The row stays | Pass |
+| TC-RELOAD-02 | Replace, add and remove an event | Unit | List | Change the list, also while a reload is running | The saved event wins over the older reload | Pass |
+| TC-UI-ADM-01 | Create an event | UI-Selenium | Admin | Fill in the form | Toast, row and dashboard card with the local start | Pass |
+| TC-UI-ADM-02 | Code that exists | UI-Selenium | Admin, event | Use its code in lowercase | Error at the code; nothing is created | Pass |
+| TC-UI-ADM-03 | Edit price and venue | UI-Selenium | Admin, event | Change both | New in the table and on the dashboard | Pass |
+| TC-UI-ADM-04 | Add seats | UI-Selenium | Admin, 10 seats | Add 25 | 35 in the table and on the dashboard | Pass |
+| TC-UI-ADM-05 | Delete an event | UI-Selenium | Admin, event | Delete it | Gone from the table and the dashboard | Pass |
+| TC-UI-ADM-06 | Delete an event with bookings | UI-Selenium | Admin, booked event | Delete it | The reason; the row stays, also after a reload | Pass |
+| TC-UI-ADM-07 | Admin page for others | UI-Selenium | Visitor, user | Open `/admin` | Login page; dashboard with a message | Pass |
+| TC-UI-ADM-08 | Admin controls for others | UI-Selenium | User | Open the dashboard | No admin link and no admin controls | Pass |
+| TC-UI-ADM-09 | Search and sort | UI-Selenium | Admin, 2 events | Search by name and code; turn the order | The right events in the right order | Pass |

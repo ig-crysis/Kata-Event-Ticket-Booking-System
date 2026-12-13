@@ -352,3 +352,35 @@ Notes:
 - The API lists only upcoming events. For "Started", the browser test creates an event that starts 10 seconds
   later and keeps the page open.
 - The pages were looked at in a browser at 1440 and 375 pixels wide.
+
+## Phase 13: Admin UI
+
+Commands run in `frontend/`: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:report`. In `backend/`: `npm test`.
+
+| Suite              | Test files | Total   | Passed  | Failed | Skipped |
+|--------------------|------------|---------|---------|--------|---------|
+| Backend            | 43         | 413     | 413     | 0      | 0       |
+| Frontend (Vitest)  | 27         | 420     | 420     | 0      | 0       |
+| Browser (Selenium) | 5          | 37      | 37      | 0      | 0       |
+| **All**            | **75**     | **870** | **870** | **0**  | **0**   |
+
+| Coverage   | Frontend        |
+|------------|-----------------|
+| Statements | 99.5% (954/959) |
+| Branches   | 96.6% (542/561) |
+| Functions  | 100% (345/345)  |
+| Lines      | 100% (787/787)  |
+
+The backend code did not change in this phase.
+
+Notes:
+- Every GREEN commit was green in CI before the next commit was made.
+- **Three AI agents worked at the same time**: on the form, on the two small dialogs, and on the browser tests.
+  A fourth one made the table, put the parts together, reviewed them and made all commits. Each agent wrote its
+  tests first, saw them fail, and kept that state. The RED commits are these states, so some of them were
+  committed after the code already existed on the computer.
+- The browser tests ran on this computer, not on the live site. They need an admin to create their events, so
+  they are skipped there.
+- The Selenium specs were written while the page was built, so they had no RED step.
+- The pages were looked at in a browser at 1280 and 375 pixels wide.

@@ -199,6 +199,7 @@ The admin login is skipped unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set too
 - [ ] The log in Render shows no errors.
 - [ ] After a change of `TRUSTED_PROXIES`, or once at the beginning: the check below.
 - [ ] Booking a ticket works, and cancelling it under "My bookings" gives the seat back.
+- [ ] As the admin: an event can be created and deleted again under "Admin".
 
 ### Check the number of proxies
 
