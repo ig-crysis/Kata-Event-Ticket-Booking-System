@@ -328,3 +328,43 @@ Reproduced by a failing test first:
 - Each Selenium spec file has its own browser, and the stored login is removed after every test. Screenshots
   are stored inside the HTML report, so it is one file.
 - The admin edit form (a later phase) must always send `expectedSeatsAvailable`.
+
+## Phase 9: Live deployment
+
+### Added
+- `render.yaml` for the API and `frontend/vercel.json` for the website.
+- `DIRECT_URL`: migrations use a direct database connection, the API a pooled one.
+- A demo user, and `npm run db:seed:live` and `npm run db:seed:demo:live` to fill the live database.
+- A "Waking up the server…" banner when an answer takes longer than 3 seconds.
+- One more try for GET requests when the server cannot be reached.
+- `npm run smoke` in `e2e/`, which checks a deployed site.
+- [Deployment guide](DEPLOYMENT.md).
+
+### Changed
+- `npm start` in `backend/` applies new migrations before it starts the API.
+- With `NODE_ENV=production` the API only starts with `DATABASE_URL`, `DIRECT_URL`, `CORS_ORIGIN` and a
+  `JWT_SECRET` of at least 32 characters that is not the example.
+- The admin seed refuses the example password on a database that is not local.
+- The demo seed gives events that have started a new date. Before, it left them in the past.
+- The website no longer falls back to localhost: `VITE_API_URL` is required to run and build it.
+- The browser tests only use the admin from `backend/.env` for a local API.
+
+After pulling this version, add `DIRECT_URL` to `backend/.env` and create `frontend/.env`. Both examples
+contain the values.
+
+### Main files
+- `render.yaml`, `frontend/vercel.json`, `backend/prisma/schema.prisma`, `backend/src/config/config.ts`
+- `backend/prisma/demoEvents.ts`, `backend/prisma/demoUser.ts`
+- `frontend/src/lib/apiUrl.ts`, `frontend/src/lib/slowRequests.ts`, `frontend/src/components/layout/WakingBanner.tsx`
+- `e2e/smoke/live.smoke.ts`
+
+### Decisions
+- **Only GET requests are repeated.** A booking without an answer may still have been made, so repeating it
+  could book twice.
+- **`TRUSTED_PROXIES` is 1 on Render, set in `render.yaml` and not in the code.** Render does not document the
+  number of its proxies, so `DEPLOYMENT.md` has a check for it.
+- The build on Render installs the dev dependencies, because TypeScript and the Prisma command line tool are
+  needed there.
+- Render uses Node 24, the version used during development. CI keeps testing Node 20, the oldest supported one.
+- The password of the demo user is public on purpose. The password of the admin is not.
+- The login, event and booking pages come in phases 10 to 12. Until then the live check uses the API.

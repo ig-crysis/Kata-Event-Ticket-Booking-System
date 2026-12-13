@@ -11,6 +11,7 @@
     "e2e": "mocha",
     "e2e:headless": "cross-env HEADLESS=true mocha",
     "e2e:report": "cross-env HEADLESS=true REPORT_DIR=../docs/test-reports/e2e mocha",
+    "smoke": "mocha --config .mocharc.smoke.cjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."

@@ -26,6 +26,20 @@ function isWebOrigin(text: string): boolean {
   return /^https?:/.test(text) && URL.canParse(text) && new URL(text).origin === text;
 }
 
+const originList = z
+  .string()
+  .transform((list) => list.split(',').map((origin) => origin.trim()))
+  .refine(
+    (origins) => origins.every(isWebOrigin),
+    'CORS_ORIGIN must list origins such as https://tickets.example.com, without a path',
+  );
+
+// These values are public, because .env.example is part of the repository.
+const EXAMPLE_JWT_SECRET = 'change-me-to-a-long-random-string';
+const EXAMPLE_ADMIN_PASSWORD = 'change-me-please';
+
+const MIN_SECRET_LENGTH = 32;
+
 const envSchema = z.object({
   NODE_ENV: z.string().optional(),
   DATABASE_URL: required('DATABASE_URL'), // Read by Prisma itself.
@@ -38,20 +52,29 @@ const envSchema = z.object({
       'JWT_EXPIRES_IN must be a number with a unit, such as 30s, 15m, 1h or 7d',
     )
     .default('1h'),
-  CORS_ORIGIN: z
-    .string()
-    .default('http://localhost:5173')
-    .transform((list) => list.split(',').map((origin) => origin.trim()))
-    .refine(
-      (origins) => origins.every(isWebOrigin),
-      'CORS_ORIGIN must list origins such as https://tickets.example.com, without a path',
-    ),
+  CORS_ORIGIN: originList.prefault('http://localhost:5173'),
   AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(30),
   TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
 });
 
+/** On a public server a missing or weak value must stop the start instead of getting a default. */
+const productionEnvSchema = envSchema.extend({
+  DIRECT_URL: required('DIRECT_URL'), // Read by "prisma migrate deploy".
+  JWT_SECRET: required('JWT_SECRET')
+    .refine(
+      (secret) => secret.trim().length >= MIN_SECRET_LENGTH,
+      `JWT_SECRET must have at least ${MIN_SECRET_LENGTH} characters in production`,
+    )
+    .refine(
+      (secret) => secret.trim() !== EXAMPLE_JWT_SECRET,
+      'JWT_SECRET must not be the example from .env.example',
+    ),
+  CORS_ORIGIN: required('CORS_ORIGIN').pipe(originList),
+});
+
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
-  const settings = parseEnv(envSchema, env);
+  const isProduction = env.NODE_ENV === 'production';
+  const settings = parseEnv(isProduction ? productionEnvSchema : envSchema, env);
   return {
     port: settings.PORT,
     jwt: { secret: settings.JWT_SECRET, expiresIn: settings.JWT_EXPIRES_IN },
@@ -70,11 +93,22 @@ export interface AdminConfig {
   password: string;
 }
 
-const adminEnvSchema = z.object({
-  ADMIN_NAME: z.string().trim().min(1),
-  ADMIN_EMAIL: z.string().trim().pipe(z.email()),
-  ADMIN_PASSWORD: z.string().min(8),
-});
+function isLocalDatabase(url: string | undefined): boolean {
+  if (!url || !URL.canParse(url)) return false;
+  return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
+}
+
+const adminEnvSchema = z
+  .object({
+    DATABASE_URL: z.string().optional(),
+    ADMIN_NAME: z.string().trim().min(1),
+    ADMIN_EMAIL: z.string().trim().pipe(z.email()),
+    ADMIN_PASSWORD: z.string().min(8),
+  })
+  .refine(
+    (env) => env.ADMIN_PASSWORD !== EXAMPLE_ADMIN_PASSWORD || isLocalDatabase(env.DATABASE_URL),
+    'ADMIN_PASSWORD must not be the example from .env.example on a database that is not local',
+  );
 
 export function loadAdminConfig(env: NodeJS.ProcessEnv): AdminConfig {
   const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = parseEnv(adminEnvSchema, env);

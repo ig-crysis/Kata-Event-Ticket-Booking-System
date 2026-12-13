@@ -53,7 +53,8 @@ _TODO_
    npm run db:seed
    ```
 
-   To have something to look at, also add 12 demo events. This is optional.
+   To have something to look at, also add 12 demo events and a demo user. This is optional. Run it again to
+   give demo events that have started a new date.
 
    ```bash
    npm run db:seed:demo
@@ -148,6 +149,7 @@ Run these in `e2e/`, with the backend and frontend running:
 | `npm run e2e`          | Browser tests in a visible Chrome, with a report in `e2e/reports/tmp/`  |
 | `npm run e2e:headless` | The same without a window                                               |
 | `npm run e2e:report`   | Without a window, and renews the committed test report                  |
+| `npm run smoke`        | Checks a site without a browser, see [Deployment](docs/DEPLOYMENT.md)   |
 
 ## Test Report
 
@@ -166,7 +168,9 @@ See [docs/API.md](docs/API.md) for every endpoint, with its rules, examples and 
 
 ## Deployment
 
-_TODO_
+The website runs on Vercel, the API on Render and the database on Neon. All three have a free plan. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the setup, every setting, seeding, rollbacks and the checks after a
+deployment.
 
 ## My AI Usage
 

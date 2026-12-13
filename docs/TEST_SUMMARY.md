@@ -208,3 +208,36 @@ Notes:
 - The pages were looked at in a browser at 1280 and 375 pixels wide.
 - `npm audit` finds nothing in `frontend/`. In `e2e/` it reports moderate findings in packages used by Mocha,
   which only run during tests.
+
+## Phase 9: Live deployment (code)
+
+Commands run in `backend/`: `npm run lint`, `npm run build`, `npm run test:unit`, `npm run test:coverage`.
+In `frontend/`: `npm run lint`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:headless`, `npm run smoke`.
+
+| Suite                 | Test files | Total   | Passed  | Failed | Skipped |
+|-----------------------|------------|---------|---------|--------|---------|
+| Backend               | 43         | 413     | 413     | 0      | 0       |
+| Frontend (Vitest)     | 10         | 109     | 109     | 0      | 0       |
+| Browser (Selenium)    | 1          | 3       | 3       | 0      | 0       |
+| Smoke, run locally    | 1          | 8       | 8       | 0      | 0       |
+| **All**               | **55**     | **533** | **533** | **0**  | **0**   |
+
+| Coverage   | Backend | Frontend        |
+|------------|---------|-----------------|
+| Statements | 100%    | 98.5% (268/272) |
+| Branches   | 100%    | 96.5% (136/141) |
+| Functions  | 100%    | 97.2% (103/106) |
+| Lines      | 100%    | 98.3% (230/234) |
+
+Notes:
+- **Nothing has run on the live services yet.** They are set up after this phase is merged.
+- The build and start commands of `render.yaml` were run in a clean copy of the repository with
+  `NODE_ENV=production` and an empty database: install, build, migrations, start and both seeds. The smoke and
+  browser tests ran against that API and the built website.
+- Only the live services can show whether the pooler of Neon, the rewrite of Vercel and the number of proxies
+  on Render behave as expected. The smoke test and the checklist in `DEPLOYMENT.md` cover them.
+- `render.yaml` is valid according to the schema that Render publishes.
+- In the RED commit for the banner 17 tests failed instead of 7: one new test left its fake timers on when it
+  failed, which broke 10 others. The next commit fixed the test.
+- No page calls the API yet, so the banner was checked in a browser by starting a request by hand.

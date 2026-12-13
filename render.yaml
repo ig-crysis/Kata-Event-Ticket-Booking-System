@@ -1,0 +1,37 @@
+# Render Blueprint for the API. See docs/DEPLOYMENT.md.
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: event-ticket-booking-api
+    runtime: node
+    plan: free
+    region: singapore # Keep this next to the Neon region
+    branch: main
+    autoDeployTrigger: commit
+    rootDir: backend
+    # NODE_ENV=production makes npm skip the dev dependencies, but TypeScript and the Prisma command
+    # line tool are among them.
+    buildCommand: npm ci --include=dev && npm run build
+    # Applies new migrations first, because the free plan has no pre-deploy command.
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: TRUSTED_PROXIES
+        value: 1
+      - key: AUTH_RATE_LIMIT
+        value: 30
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      # Render asks for these values. They never belong in this file.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

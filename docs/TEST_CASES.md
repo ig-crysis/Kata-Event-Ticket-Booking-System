@@ -274,3 +274,33 @@ The Unit cases run with Vitest and React Testing Library.
 | TC-UI-SHELL-01 | The app loads | UI-Selenium | Logged out | Open `/login` | Page, browser title and footer are shown | Pass |
 | TC-UI-SHELL-02 | Navbar | UI-Selenium | A visitor, then a new user | Look at the navbar and open My bookings | It shows the right items for each; the page opens | Pass |
 | TC-UI-SHELL-03 | Bookings without login | UI-Selenium | Logged out | Open `/bookings` | Login page | Pass |
+
+## Phase 9: Live deployment
+
+The TC-LIVE cases call the API and the website without a browser (`npm run smoke` in `e2e/`). "Pass (local)"
+means that they passed against a production build on this computer. They still have to run on the live site.
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-CFG-06 | Missing setting in production | Unit | `NODE_ENV=production` | Start without or with a blank `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET` or `CORS_ORIGIN` | Refused, the message names the setting | Pass |
+| TC-CFG-07 | Weak secret in production | Unit | As above | A secret of 31 characters, also padded with spaces; the secret of `.env.example` | Refused without showing the secret | Pass |
+| TC-CFG-08 | Short secret during development | Unit | No `NODE_ENV` | Start with a short secret | Accepted | Pass |
+| TC-CFG-09 | Example password for the admin | Unit | None | Seed with the password of `.env.example` on a local and on another database | Accepted; refused | Pass |
+| TC-SEED-06 | Demo events once | API | Empty database | Run the demo seed twice | 12 events, nothing is changed by the second run | Pass |
+| TC-SEED-07 | Demo events that have started | API | Seeded 8 days ago | Run the demo seed | Only those get a new date; seats, other events and the past event stay | Pass |
+| TC-SEED-08 | Demo user | API | Empty database | Run the seed twice, log in | One regular user who can log in | Pass |
+| TC-CLIENT-07 | Address of the API | Unit | None | `VITE_API_URL` missing, without `/api`, without protocol, with a slash at the end | Refused with a message; the slash is removed | Pass |
+| TC-CLIENT-08 | Server cannot be reached, GET | Unit | None | The first or both tries fail | Tried once more after 2 seconds, then an error | Pass |
+| TC-CLIENT-09 | Server cannot be reached, other requests | Unit | None | A booking, a change and a deletion fail | Never sent twice | Pass |
+| TC-CLIENT-10 | Error answer | Unit | None | GET gets 500 | Not tried again | Pass |
+| TC-WAKE-01 | Slow answer | Unit | None | An answer takes longer than 3 seconds, also for a login and with a retry | The banner shows until the answer comes | Pass |
+| TC-WAKE-02 | Quick answer | Unit | None | An answer after 1 second | No banner | Pass |
+| TC-WAKE-03 | Several slow requests | Unit | None | Two requests, answered one after the other | The banner stays until the last answer | Pass |
+| TC-LIVE-01 | API is up | API | Deployed | `GET /api/health` | 200 | Pass (local) |
+| TC-LIVE-02 | Allowed websites | API | Deployed | Send the website and another site as `Origin` | Only the website is allowed | Pass (local) |
+| TC-LIVE-03 | Addresses of the website | API | Deployed | Open `/`, `/bookings` and `/admin` directly | The website each time | Pass (local) |
+| TC-LIVE-04 | Register and log in | API | Deployed | A new test user | Logged in as a regular user | Pass (local) |
+| TC-LIVE-05 | List and search | API | Demo data | List the events and search for one | It is found | Pass (local) |
+| TC-LIVE-06 | Book | API | Demo data | Book one ticket | Confirmed, one seat less | Pass (local) |
+| TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (local) |
+| TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local) |

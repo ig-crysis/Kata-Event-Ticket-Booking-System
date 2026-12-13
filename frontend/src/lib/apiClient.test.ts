@@ -139,15 +139,66 @@ describe('API client', () => {
 
       await expect(api.get('/events')).rejects.toMatchObject({ code: 'UNEXPECTED_RESPONSE' });
     });
+  });
 
-    it('say so when the server cannot be reached', async () => {
-      fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  describe('when the server cannot be reached', () => {
+    const unreachable = { status: 0, code: 'NETWORK_ERROR' };
+    const fail = () => fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
-      await expect(api.get('/events')).rejects.toMatchObject({
-        status: 0,
-        code: 'NETWORK_ERROR',
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    it('a GET is tried once more after 2 seconds', async () => {
+      token = 'abc';
+      fail();
+      answer(200, [{ code: 'JAZZ' }]);
+      const events = api.get('/events');
+
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+
+      await expect(events).resolves.toEqual([{ code: 'JAZZ' }]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(lastCall().headers.get('authorization')).toBe('Bearer abc');
+    });
+
+    it('a GET gives up after the second try', async () => {
+      fail();
+      fail();
+      const refused = expect(api.get('/events')).rejects.toMatchObject({
+        ...unreachable,
         message: 'The server cannot be reached. Check your connection and try again.',
       });
+
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      await refused;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['a booking', () => api.post('/events/1/book', { tickets: 1 })],
+      ['a change', () => api.put('/events/1', { price: 5 })],
+      ['a deletion', () => api.delete('/events/1')],
+    ])('%s is never sent twice, because the first try may have arrived', async (_name, send) => {
+      fail();
+      const refused = expect(send()).rejects.toMatchObject(unreachable);
+
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      await refused;
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('an error from the server is not a reason to try again', async () => {
+      answer(500, errorBody('INTERNAL_ERROR', 'Something went wrong'));
+      const refused = expect(api.get('/events')).rejects.toMatchObject({ status: 500 });
+
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      await refused;
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     });
   });
 

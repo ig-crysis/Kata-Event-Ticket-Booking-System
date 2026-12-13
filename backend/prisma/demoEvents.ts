@@ -1,5 +1,6 @@
-import { EventCodeTakenError } from '../src/domain/eventErrors';
-import type { EventRepository, NewEvent } from '../src/domain/eventRepository';
+import type { PrismaClient } from '@prisma/client';
+
+import type { NewEvent } from '../src/domain/eventRepository';
 
 interface DemoEvent extends Omit<NewEvent, 'startsAt'> {
   daysFromNow: number;
@@ -151,16 +152,21 @@ export function demoEvents(now: Date): NewEvent[] {
   });
 }
 
-/** Adds the events that are missing and returns how many that were. Existing ones stay as they are. */
-export async function seedDemoEvents(events: EventRepository, now: Date): Promise<number> {
-  let added = 0;
-  for (const event of demoEvents(now)) {
-    try {
-      await events.create(event);
-      added += 1;
-    } catch (error) {
-      if (!(error instanceof EventCodeTakenError)) throw error;
-    }
+/** Adds the events that are missing, and moves those that have started to a new date. */
+export async function seedDemoEvents(
+  prisma: PrismaClient,
+  now: Date,
+): Promise<{ added: number; moved: number }> {
+  const events = demoEvents(now);
+  const { count: added } = await prisma.event.createMany({ data: events, skipDuplicates: true });
+
+  let moved = 0;
+  for (const { code, startsAt } of events.filter((event) => event.startsAt > now)) {
+    const { count } = await prisma.event.updateMany({
+      where: { code, startsAt: { lte: now } },
+      data: { startsAt },
+    });
+    moved += count;
   }
-  return added;
+  return { added, moved };
 }

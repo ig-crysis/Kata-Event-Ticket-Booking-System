@@ -10,12 +10,17 @@ function readEnvFile(path: string): NodeJS.Dict<string> {
 
 const env = { ...readEnvFile(here('../.env')), ...process.env };
 
-// The seeded admin is already described in backend/.env, so it need not be written down twice.
-const backendEnv = readEnvFile(here('../../backend/.env'));
+const baseUrl = env.BASE_URL || 'http://localhost:5173';
+const apiUrl = env.API_URL || 'http://localhost:4000/api';
+
+// The seeded admin is already described in backend/.env, so it need not be written down twice. Those
+// values belong to the local API only and are never sent to another server.
+const isLocalApi = ['localhost', '127.0.0.1'].includes(new URL(apiUrl).hostname);
+const backendEnv = isLocalApi ? readEnvFile(here('../../backend/.env')) : {};
 
 export const config = {
-  baseUrl: env.BASE_URL || 'http://localhost:5173',
-  apiUrl: env.API_URL || 'http://localhost:4000/api',
+  baseUrl,
+  apiUrl,
   headless: env.HEADLESS === 'true',
   admin: {
     email: env.ADMIN_EMAIL || backendEnv.ADMIN_EMAIL,
