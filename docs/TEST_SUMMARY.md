@@ -279,8 +279,8 @@ The backend code did not change in this phase.
 
 Notes:
 - The browser tests ran on this computer, not on the live site. The new pages go live when the phase is merged.
-- One test failed once in a run for a RED commit, next to the 9 expected failures. It was not seen which one,
-  and it did not happen in 3 repeated runs. Tests that did not wait for the answer of the server were the likely
-  cause, so they wait now. All 4 full runs after the last change passed.
+- **The GREEN commit for the register page failed in CI**, although it passed on this computer. Its test looked
+  for the events page a moment before it was shown. The page itself was right. The tests now wait for the server
+  and for the next page. A local run had shown one unexplained failure before, probably for the same reason.
 - The Selenium specs were written after the pages, so they had no RED step.
 - The pages were looked at in a browser at 1280 and 375 pixels wide.
