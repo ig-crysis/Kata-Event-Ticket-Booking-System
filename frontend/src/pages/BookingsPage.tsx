@@ -76,7 +76,7 @@ export function BookingsPage() {
               to={name === 'upcoming' ? '/bookings' : `/bookings?show=${name}`}
               replace
               aria-current={name === tab ? 'true' : undefined}
-              className="flex min-h-11 items-center border-b-4 border-transparent px-2 font-bold sm:px-3 hover:border-field aria-[current]:border-marigold"
+              className="flex min-h-11 items-center border-b-4 border-transparent px-2 font-bold sm:px-3 hover:border-field aria-[current]:border-cobalt"
               data-testid={`bookings-tab-${name}`}
             >
               {tabNames[name]} ({groups[name].length})

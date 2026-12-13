@@ -71,7 +71,7 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: (id: numb
         type="button"
         aria-label="Dismiss"
         data-testid="toast-dismiss"
-        className="grid w-11 shrink-0 place-items-center hover:bg-paper"
+        className="grid w-11 shrink-0 place-items-center -outline-offset-4 hover:bg-paper"
         onClick={() => onDismiss(id)}
       >
         <X aria-hidden="true" className="size-5" />

@@ -9,7 +9,7 @@ interface FieldProps {
 }
 
 const controlStyle =
-  'min-h-11 w-full rounded-control border-2 border-field bg-sheet px-3 py-2 text-ink placeholder:text-ink-soft aria-invalid:border-serial disabled:bg-paper';
+  'min-h-11 w-full min-w-0 rounded-control border-2 border-field bg-sheet px-3 py-2 text-ink placeholder:text-ink-soft aria-invalid:border-serial disabled:bg-paper';
 
 /** Connects a control with its label, hint and error. */
 function useField({ hint, error }: Pick<FieldProps, 'hint' | 'error'>) {
