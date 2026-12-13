@@ -30,6 +30,11 @@ export abstract class BasePage {
     return this;
   }
 
+  /** The text of the message that pops up after an action. */
+  async toast(tone: 'success' | 'error'): Promise<string> {
+    return (await waitForVisible(this.driver, `toast-${tone}`)).getText();
+  }
+
   async isShown(): Promise<boolean> {
     return (await this.driver.findElements(byTestId(this.testId))).length > 0;
   }
