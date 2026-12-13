@@ -62,14 +62,14 @@ export function BookingsPage() {
     const shown = groups[tab];
     return (
       <>
-        <nav aria-label="Kinds of bookings" className="mb-6 flex flex-wrap gap-x-2 gap-y-1">
+        <nav aria-label="Kinds of bookings" className="mb-6 flex flex-wrap sm:gap-x-2">
           {bookingTabs.map((name) => (
             <Link
               key={name}
               to={name === 'upcoming' ? '/bookings' : `/bookings?show=${name}`}
               replace
               aria-current={name === tab ? 'true' : undefined}
-              className="flex min-h-11 items-center border-b-4 border-transparent px-3 font-bold hover:border-field aria-[current]:border-marigold"
+              className="flex min-h-11 items-center border-b-4 border-transparent px-2 font-bold sm:px-3 hover:border-field aria-[current]:border-marigold"
               data-testid={`bookings-tab-${name}`}
             >
               {tabNames[name]} ({groups[name].length})
