@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { App } from './App';
 import type { Session } from './auth/session';
+import { api } from './lib/api';
 import { adminSession, storeSession, userSession } from './test/sessions';
 
 function renderApp(path: string, session?: Session) {
@@ -61,6 +62,19 @@ describe('pages', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+  });
+
+  it('show when the server is waking up', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', () => new Promise(() => undefined));
+    renderApp('/login');
+
+    void api.get('/events');
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+
+    expect(screen.getByTestId('waking-banner')).toBeInTheDocument();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('let keyboard users skip the navigation', async () => {
