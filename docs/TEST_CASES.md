@@ -286,9 +286,9 @@ means that they passed against a production build on this computer. They still h
 | TC-CFG-07 | Weak secret in production | Unit | As above | A secret of 31 characters, also padded with spaces; the secret of `.env.example` | Refused without showing the secret | Pass |
 | TC-CFG-08 | Short secret during development | Unit | No `NODE_ENV` | Start with a short secret | Accepted | Pass |
 | TC-CFG-09 | Example password for the admin | Unit | None | Seed with the password of `.env.example` on a local and on another database | Accepted; refused | Pass |
-| TC-SEED-01 | Demo events once | API | Empty database | Run the demo seed twice | 12 events, nothing is changed by the second run | Pass |
-| TC-SEED-02 | Demo events that have started | API | Seeded 8 days ago | Run the demo seed | Only those get a new date; seats, other events and the past event stay | Pass |
-| TC-SEED-03 | Demo user | API | Empty database | Run the seed twice, log in | One regular user who can log in | Pass |
+| TC-SEED-06 | Demo events once | API | Empty database | Run the demo seed twice | 12 events, nothing is changed by the second run | Pass |
+| TC-SEED-07 | Demo events that have started | API | Seeded 8 days ago | Run the demo seed | Only those get a new date; seats, other events and the past event stay | Pass |
+| TC-SEED-08 | Demo user | API | Empty database | Run the seed twice, log in | One regular user who can log in | Pass |
 | TC-CLIENT-07 | Address of the API | Unit | None | `VITE_API_URL` missing, without `/api`, without protocol, with a slash at the end | Refused with a message; the slash is removed | Pass |
 | TC-CLIENT-08 | Server cannot be reached, GET | Unit | None | The first or both tries fail | Tried once more after 2 seconds, then an error | Pass |
 | TC-CLIENT-09 | Server cannot be reached, other requests | Unit | None | A booking, a change and a deletion fail | Never sent twice | Pass |
