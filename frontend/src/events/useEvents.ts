@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { api } from '../lib/api';
-import { ApiError } from '../lib/apiError';
+import { messageOf } from '../lib/apiError';
 import type { TicketEvent } from './event';
 import { type EventFilters, toSearchQuery } from './filters';
 
@@ -24,9 +24,6 @@ interface Answer {
   events: TicketEvent[] | null;
   error: string | null;
 }
-
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
 
 /** The upcoming events that match the filters. They load again when the filters change. */
 export function useEvents(filters: EventFilters): EventList {
