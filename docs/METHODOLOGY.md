@@ -56,5 +56,5 @@ Scopes follow the build plan in [`BUILD_PROMPTS.md`](BUILD_PROMPTS.md).
 | 11    | Events dashboard, search and filters                            | Unit (Vitest/RTL) / UI-Selenium | Done        |
 | 12    | Booking flow and My Bookings                                    | Unit (Vitest/RTL) / UI-Selenium | Done        |
 | 13    | Admin UI                                                        | Unit (Vitest/RTL) / UI-Selenium | Done        |
-| 14    | Full regression and test reports                                | All suites                      | Pending     |
+| 14    | Full regression and test reports                                | All suites                      | Done        |
 | 15    | Polish and delivery                                             | All suites                      | Pending     |

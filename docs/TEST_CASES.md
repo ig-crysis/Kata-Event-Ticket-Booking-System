@@ -6,6 +6,9 @@ At the end of every phase, the test cases written in that phase are added here a
 columns `ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status`.
 IDs follow `TC-<AREA>-<NN>`, for example `TC-AUTH-01`, `TC-BOOK-07` or `TC-UI-BOOK-03`.
 
+Every case is marked Pass or Fail. After the full regression of Phase 14 all 356 cases pass. The cases of the
+live site (TC-LIVE) were run in Phase 9 and not again in Phase 14.
+
 ## Phase 0: Repository skeleton
 
 No test cases. Phase 0 only sets up the repository structure and documentation.
@@ -279,7 +282,7 @@ The Unit cases run with Vitest and React Testing Library.
 
 The TC-LIVE cases call the API and the website without a browser (`npm run smoke` in `e2e/`). "Pass (local)"
 means that they passed against a production build on this computer, "Pass (live)" on the live site on
-2026-12-13.
+2026-12-13. TC-LIVE-08 was not run on the live site, because it needs the password of the live admin.
 
 | ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
 |----|-------------|-----------------------------|---------------|-------|----------|--------|
@@ -304,7 +307,7 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-LIVE-05 | List and search | API | Demo data | List the events and search for one | It is found | Pass (live) |
 | TC-LIVE-06 | Book | API | Demo data | Book one ticket | Confirmed, one seat less | Pass (live) |
 | TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (live) |
-| TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local), not run live |
+| TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local) |
 | TC-LIVE-09 | Rate limit per visitor | API | Deployed | Six logins at once, each with a made-up `X-Forwarded-For` | Counted as one visitor | Pass (live) |
 
 ## Phase 10: Login and registration
@@ -429,3 +432,21 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-UI-ADM-07 | Admin page for others | UI-Selenium | Visitor, user | Open `/admin` | Login page; dashboard with a message | Pass |
 | TC-UI-ADM-08 | Admin controls for others | UI-Selenium | User | Open the dashboard | No admin link and no admin controls | Pass |
 | TC-UI-ADM-09 | Search and sort | UI-Selenium | Admin, 2 events | Search by name and code; turn the order | The right events in the right order | Pass |
+
+## Phase 14: Full regression
+
+The TC-RUN and TC-REP cases test the helpers of `npm run test:all`.
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-RUN-01 | Order of the suites | Unit | None | Run two suites | One after the other | Pass |
+| TC-RUN-02 | A suite fails | Unit | First suite fails | Run two suites | The second one still runs; the reason is kept | Pass |
+| TC-RUN-03 | Reports of all suites | Unit | First suite fails | Run two suites | Both reports are published | Pass |
+| TC-RUN-04 | Problem with a report | Unit | None | The report cannot be published, with and without a failed suite | The suite fails; the reason of the tests comes first | Pass |
+| TC-RUN-05 | Totals | Unit | Results of Jest, Vitest and Mochawesome | Read them, also for one folder | Right numbers, skipped tests included | Pass |
+| TC-RUN-06 | Summary table | Unit | Results | Write the table, also with a suite without a result | A row per suite and one for all; a missing result is shown | Pass |
+| TC-REP-01 | Paths in reports | Unit | Paths of Windows, Linux and macOS | Clean the text | Only paths inside the project are left | Pass |
+| TC-REP-02 | Private text in reports | Unit | A home folder, another path, the user name, a password | Check the text | Found, without repeating it; addresses of websites are fine | Pass |
+| TC-REP-03 | Frontend report | Unit | Results of Vitest | Make the page | Totals, every test and every error; titles are never read as HTML | Pass |
+| TC-E2EDB-01 | Local e2e database | Unit | None | Use `tickets_e2e` on this computer | Accepted | Pass |
+| TC-E2EDB-02 | Any other database | Unit | None | No address, another server, the development or test database, an option that leads elsewhere | Refused without showing the password; nothing is deleted | Pass |
