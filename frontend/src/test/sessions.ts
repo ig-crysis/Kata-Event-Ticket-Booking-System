@@ -1,4 +1,5 @@
 import type { Session } from '../auth/session';
+import type { FieldError } from '../lib/apiError';
 
 export const userSession: Session = {
   token: 'user-token',
@@ -17,4 +18,13 @@ export function storeSession(session: Session): void {
 
 export function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status });
+}
+
+export function errorResponse(
+  status: number,
+  code: string,
+  message: string,
+  details?: FieldError[],
+): Response {
+  return jsonResponse(status, { error: { code, message, details } });
 }
