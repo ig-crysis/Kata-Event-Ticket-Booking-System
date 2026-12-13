@@ -172,7 +172,7 @@ node --env-file=../backend/.env.production.local --env-file=live.env node_module
 ```
 
 One run of `smoke:live` uses 8 of the 30 logins and registrations that Render allows per address in 15 minutes,
-or 9 with the admin login. After a 429, wait 15 minutes. Do not raise the limit on Render.
+or 9 with the admin login. `e2e:live` uses 7 more. After a 429, wait 15 minutes. Do not raise the limit on Render.
 
 For another site, set the addresses yourself. The smoke test registers a user, searches, books one ticket and cancels it, and checks the
 website addresses and `CORS_ORIGIN`. It leaves one test account with one cancelled booking behind.
@@ -192,12 +192,13 @@ BASE_URL=https://your-site.vercel.app API_URL=https://your-api.onrender.com/api 
 The admin login is skipped unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set too. Then check by hand:
 
 - [ ] The website opens and leads to the login page.
+- [ ] Logging in as the demo user and logging out work.
 - [ ] `/bookings` and `/admin` still work after a refresh.
 - [ ] The browser console shows no errors.
 - [ ] The log in Render shows no errors.
 - [ ] After a change of `TRUSTED_PROXIES`, or once at the beginning: the check below.
 
-Logging in, booking and cancelling in the browser follow with phases 10 to 12.
+Booking and cancelling in the browser follow with phases 11 and 12.
 
 ### Check the number of proxies
 

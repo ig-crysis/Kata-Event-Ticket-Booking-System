@@ -372,3 +372,35 @@ contain the values.
 - Render uses Node 24, the version used during development. CI keeps testing Node 20, the oldest supported one.
 - The password of the demo user is public on purpose. The password of the admin is not.
 - The login, event and booking pages come in phases 10 to 12. Until then the live check uses the API.
+
+## Phase 10: Login and registration
+
+### Added
+- Register page with name, email, password and repeated password. It logs in and opens the events.
+- Login page. It returns to the page that the visitor wanted, or opens the events.
+- Both forms check the values first, show the errors of the API at their fields, and cannot be sent twice.
+- Browser tests TC-UI-AUTH-01 to 09.
+
+### Changed
+- People who are logged in and open `/login` or `/register` go to the events.
+- The browser tests explain a 429 of the live site: wait, instead of changing the local settings.
+- `DEPLOYMENT.md` says how much of the login limit a live test run uses.
+
+### Fixed
+- After a logout the next person was sent to the page that was open before. On an admin page, a regular user
+  then saw "not allowed". An expired session still leads back to the open page.
+
+### Main files
+- `frontend/src/pages/LoginPage.tsx`, `frontend/src/pages/RegisterPage.tsx`
+- `frontend/src/auth/validation.ts`, `frontend/src/forms/useForm.ts`, `frontend/src/forms/FormError.tsx`
+- `e2e/specs/auth.spec.ts`, `e2e/pages/RegisterPage.ts`
+
+### Endpoints used
+- `POST /api/auth/register`, `POST /api/auth/login`. The API did not change.
+
+### Decisions
+- **The rules are written again in the website**, with the same messages. A shared package for a few lines would
+  make both builds more complicated. The API stays in charge.
+- **A new account always starts at the events**, also when the visitor first wanted another page.
+- No form library: one small hook is enough for these forms and the event form that follows.
+- `AUTH_RATE_LIMIT` is higher in the local `backend/.env` only. Render keeps 30.
