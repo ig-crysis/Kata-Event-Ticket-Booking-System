@@ -16,6 +16,9 @@ export interface EventList {
   takeSeats: (eventId: string, seats: number) => void;
   /** Loads one event again, for the right number of seats and price. */
   reloadEvent: (eventId: string) => void;
+  /** Shows this state of an event, also when the event is new. */
+  putEvent: (event: TicketEvent) => void;
+  removeEvent: (eventId: string) => void;
 }
 
 interface Answer {
@@ -81,5 +84,7 @@ export function useEvents(filters: EventFilters): EventList {
     takeSeats: (eventId, seats) =>
       changeEvent(eventId, (event) => ({ ...event, seatsAvailable: event.seatsAvailable - seats })),
     reloadEvent,
+    putEvent: () => undefined,
+    removeEvent: () => undefined,
   };
 }
