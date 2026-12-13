@@ -6,6 +6,19 @@ At the end of every phase, a section is added with the commands that were run, t
 (passed / failed / skipped), the coverage percentage and any notes. Raw reports are kept in
 [`docs/test-reports/`](test-reports/).
 
+## Final results
+
+From the last run of `npm run test:all` on 2026-12-13 at 14:35 UTC. The same table is written by the command
+itself in [summary.md](test-reports/summary.md).
+
+| Suite                | Total   | Passed  | Failed | Skipped | Coverage (statements / branches / functions / lines) | Report |
+|----------------------|---------|---------|--------|---------|------------------------------------------------------|--------|
+| Backend, unit        | 135     | 135     | 0      | 0       | 100% / 100% / 100% / 100%, both backend suites together | [Report](test-reports/backend/index.html) |
+| Backend, integration | 289     | 289     | 0      | 0       | See above                                            | [Report](test-reports/backend/index.html) |
+| Frontend (Vitest)    | 420     | 420     | 0      | 0       | 99.47% / 96.61% / 100% / 100%                        | [Report](test-reports/frontend/index.html) |
+| Browser (Selenium)   | 37      | 37      | 0      | 0       | Not measured                                         | [Report](test-reports/e2e/index.html) |
+| **All**              | **881** | **881** | **0**  | **0**   |                                                      |        |
+
 ## Phase 0: Repository skeleton
 
 - Commands run: none (no test suites exist yet).
@@ -384,3 +397,36 @@ Notes:
   they are skipped there.
 - The Selenium specs were written while the page was built, so they had no RED step.
 - The pages were looked at in a browser at 1280 and 375 pixels wide.
+
+## Phase 14: Full regression
+
+Commands run in the main folder: `npm run test:scripts`, `npm run test:e2e` (three times), `npm run test:all`.
+Lint in `backend/`, `frontend/` and `e2e/`. The totals of the full run are in [Final results](#final-results).
+
+The Selenium suite three times in a row, headless, each time with a new and freshly seeded local database:
+
+| Run | Started (UTC)    | Total | Passed | Failed | Skipped | Duration |
+|-----|------------------|-------|--------|--------|---------|----------|
+| 1   | 2026-12-13 14:30 | 37    | 37     | 0      | 0       | 36 s     |
+| 2   | 2026-12-13 14:31 | 37    | 37     | 0      | 0       | 41 s     |
+| 3   | 2026-12-13 14:32 | 37    | 37     | 0      | 0       | 43 s     |
+
+| Coverage   | Backend        | Frontend         |
+|------------|----------------|------------------|
+| Statements | 100% (598/598) | 99.47% (954/959) |
+| Branches   | 100% (166/166) | 96.61% (542/561) |
+| Functions  | 100% (155/155) | 100% (345/345)   |
+| Lines      | 100% (550/550) | 100% (787/787)   |
+
+The helpers of `test:all` have 31 tests of their own (31 passed). They are not part of the 881.
+
+Notes:
+- **No flaky browser test was found**, so no wait had to be changed. The suite has no fixed sleeps.
+- **No bug was found in the app.** One was found in the new command: a failed suite was shown with the wrong
+  reason. It got a failing test first.
+- `test:all` was also run with a frontend test that failed on purpose. The browser tests still ran, the table
+  showed the failure, and the command ended with an error.
+- The new browser test job passed in CI on its first run.
+- The reports were searched for the name of the user, local paths and passwords, by the command and once more
+  by hand. The reports of earlier phases had local paths; the new ones only have paths inside the project.
+- Nothing was run against the live site or its database in this phase.

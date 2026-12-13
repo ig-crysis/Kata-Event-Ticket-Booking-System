@@ -506,3 +506,40 @@ contain the values.
 - The page says that events that have started are not listed, because the API only lists upcoming ones.
 - Searching and sorting happen in the browser, because the API sends all upcoming events at once.
 - Price and seats are text fields, because scrolling over a number field can change its value unnoticed.
+
+## Phase 14: Full regression
+
+### Added
+- `npm run test:all` in the main folder runs the backend, frontend and browser tests and writes their reports.
+  `test:backend`, `test:frontend` and `test:e2e` run one of them.
+- A new, freshly seeded database `tickets_e2e` for every run of the browser tests.
+- Frontend test report, and a table of the last full run.
+- CI jobs for the browser tests (the report is kept as an artifact) and for the helpers of `test:all`.
+- README: one command for all tests, and screenshots of the reports.
+
+### Changed
+- The reports have no local paths any more. A report with a local path, the user name or a password is not
+  published.
+- `test:report` in `backend/` and `frontend/` only makes the raw output for `test:all`. `e2e:report` is gone;
+  `npm run test:e2e` in the main folder replaces it.
+
+### Fixed
+- `test:all` showed a missing file as the reason when a test had failed.
+
+### Main files
+- `package.json`, `scripts/testAll.mjs`, `scripts/lib/`
+- `backend/tests/helpers/e2eDatabaseUrl.ts`, `backend/tests/helpers/createE2eDatabase.ts`
+- `backend/jest.report.config.mjs`, `frontend/vitest.report.config.ts`, `.github/workflows/ci.yml`
+
+### Endpoints
+- None added or changed.
+
+### Decisions
+- **The test database is fixed in the script and never read from a `.env` file**, so a run cannot reach another
+  database. Deleting it is refused for every address except `tickets_e2e` on this computer.
+- **Passwords are made up for each run**, and the login limit is 1000 for the API of the tests only.
+- **Other ports than for development** (4100 and 5273), so both can run at the same time.
+- **CI runs the browser tests with the same command** as a developer, also when only `backend/` or `frontend/`
+  has changed.
+- **The frontend report is a small page of our own**, because the one of Vitest needs another package and a web
+  server.

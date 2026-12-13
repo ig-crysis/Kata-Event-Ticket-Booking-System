@@ -1,0 +1,76 @@
+-----------------------|---------|----------|---------|---------|-------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------|---------|----------|---------|---------|-------------------
+All files              |   99.47 |    96.61 |     100 |     100 |                   
+ src                   |     100 |      100 |     100 |     100 |                   
+  App.tsx              |     100 |      100 |     100 |     100 |                   
+  AppRoutes.tsx        |     100 |      100 |     100 |     100 |                   
+  vite-env.d.ts        |       0 |        0 |       0 |       0 |                   
+ src/admin             |   99.35 |    96.03 |     100 |     100 |                   
+  AddSeatsDialog.tsx   |     100 |    96.66 |     100 |     100 | 117               
+  DeleteDialog.tsx     |     100 |     87.5 |     100 |     100 | 28                
+  EventFormDialog.tsx  |   97.22 |    96.15 |     100 |     100 | 60                
+  EventTable.tsx       |     100 |      100 |     100 |     100 |                   
+  eventForm.ts         |     100 |    96.55 |     100 |     100 | 46,148            
+ src/auth              |     100 |      100 |     100 |     100 |                   
+  AuthProvider.tsx     |     100 |      100 |     100 |     100 |                   
+  authContext.ts       |     100 |      100 |     100 |     100 |                   
+  guards.tsx           |     100 |      100 |     100 |     100 |                   
+  session.ts           |     100 |      100 |     100 |     100 |                   
+  validation.ts        |     100 |      100 |     100 |     100 |                   
+ src/bookings          |   98.83 |    90.19 |     100 |     100 |                   
+  BookingCard.tsx      |     100 |      100 |     100 |     100 |                   
+  BookingDialog.tsx    |     100 |      100 |     100 |     100 |                   
+  CancelDialog.tsx     |     100 |      100 |     100 |     100 |                   
+  booking.ts           |       0 |        0 |       0 |       0 |                   
+  bookingTabs.ts       |     100 |     87.5 |     100 |     100 | 17                
+  useBookings.ts       |   95.65 |       60 |     100 |     100 | 24-27,51-52       
+ src/components/layout |     100 |      100 |     100 |     100 |                   
+  AppShell.tsx         |     100 |      100 |     100 |     100 |                   
+  Logo.tsx             |     100 |      100 |     100 |     100 |                   
+  Navbar.tsx           |     100 |      100 |     100 |     100 |                   
+  Page.tsx             |     100 |      100 |     100 |     100 |                   
+  UserMenu.tsx         |     100 |      100 |     100 |     100 |                   
+  WakingBanner.tsx     |     100 |      100 |     100 |     100 |                   
+  useMenu.ts           |     100 |      100 |     100 |     100 |                   
+ src/components/ui     |     100 |    96.15 |     100 |     100 |                   
+  Badge.tsx            |     100 |      100 |     100 |     100 |                   
+  Button.tsx           |     100 |      100 |     100 |     100 |                   
+  Card.tsx             |     100 |      100 |     100 |     100 |                   
+  EmptyState.tsx       |     100 |      100 |     100 |     100 |                   
+  Field.tsx            |     100 |      100 |     100 |     100 |                   
+  Modal.tsx            |     100 |    90.47 |     100 |     100 | 32,56             
+  Skeleton.tsx         |     100 |      100 |     100 |     100 |                   
+  Spinner.tsx          |     100 |      100 |     100 |     100 |                   
+ src/events            |     100 |    99.11 |     100 |     100 |                   
+  EventCard.tsx        |     100 |      100 |     100 |     100 |                   
+  EventGrid.tsx        |     100 |      100 |     100 |     100 |                   
+  FilterForm.tsx       |     100 |      100 |     100 |     100 |                   
+  event.ts             |     100 |      100 |     100 |     100 |                   
+  eventState.ts        |     100 |      100 |     100 |     100 |                   
+  filters.ts           |     100 |      100 |     100 |     100 |                   
+  sorting.ts           |     100 |      100 |     100 |     100 |                   
+  useEvents.ts         |     100 |       95 |     100 |     100 | 59                
+  useFilterDraft.ts    |     100 |      100 |     100 |     100 |                   
+ src/forms             |   98.43 |       90 |     100 |     100 |                   
+  FormError.tsx        |     100 |      100 |     100 |     100 |                   
+  useForm.ts           |   98.36 |    88.88 |     100 |     100 | 72,90             
+ src/lib               |   99.07 |    95.16 |     100 |     100 |                   
+  api.ts               |     100 |      100 |     100 |     100 |                   
+  apiClient.ts         |     100 |      100 |     100 |     100 |                   
+  apiError.ts          |   88.88 |       75 |     100 |     100 | 30,36             
+  apiUrl.ts            |     100 |      100 |     100 |     100 |                   
+  format.ts            |     100 |       90 |     100 |     100 | 29                
+  slowRequests.ts      |     100 |      100 |     100 |     100 |                   
+  useNow.ts            |     100 |      100 |     100 |     100 |                   
+ src/pages             |   99.27 |    98.52 |     100 |     100 |                   
+  AdminPage.tsx        |     100 |      100 |     100 |     100 |                   
+  BookingsPage.tsx     |     100 |      100 |     100 |     100 |                   
+  EventsPage.tsx       |   97.61 |    94.44 |     100 |     100 | 41                
+  LoginPage.tsx        |     100 |      100 |     100 |     100 |                   
+  NotFoundPage.tsx     |     100 |      100 |     100 |     100 |                   
+  RegisterPage.tsx     |     100 |      100 |     100 |     100 |                   
+ src/toast             |     100 |      100 |     100 |     100 |                   
+  ToastProvider.tsx    |     100 |      100 |     100 |     100 |                   
+  toastContext.ts      |     100 |      100 |     100 |     100 |                   
+-----------------------|---------|----------|---------|---------|-------------------

@@ -13,6 +13,9 @@ coverage/
 .env.*.local
 !.env.example
 
+# Raw output of "npm run test:all"
+.test-output/
+
 # E2E temporary reports
 e2e/reports/tmp/
 

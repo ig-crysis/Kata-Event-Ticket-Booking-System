@@ -12,7 +12,7 @@ module.exports = {
     'reportTitle=Tearline browser tests',
     'reportPageTitle=Tearline browser tests',
     'inlineAssets=true',
-    'json=false',
+    `json=${process.env.REPORT_JSON === 'true'}`,
     'charts=false',
   ],
 };

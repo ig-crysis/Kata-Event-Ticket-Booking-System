@@ -1,20 +1,23 @@
 import config from './jest.config.js';
 
-const reportFolder = '../docs/test-reports/backend';
+// Not committed. "npm run test:all" in the main folder makes the reports in docs/test-reports from it.
+const outputFolder = '../.test-output/backend';
 
-/** Runs the same tests as jest.config.js and also writes the report that is committed. */
+/** Runs the same tests as jest.config.js and also writes reports. */
 export default {
   ...config,
+  coverageDirectory: `${outputFolder}/coverage`,
   coverageReporters: [
     'text-summary',
-    ['text', { file: `../${reportFolder}/coverage-summary.txt`, maxCols: 120 }],
+    'json-summary',
+    ['text', { file: 'summary.txt', maxCols: 120 }],
   ],
   reporters: [
     'default',
     [
       'jest-html-reporters',
       {
-        publicPath: reportFolder,
+        publicPath: outputFolder,
         filename: 'index.html',
         pageTitle: 'Backend test report',
         inlineSource: true,
