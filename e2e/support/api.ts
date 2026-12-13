@@ -28,7 +28,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const uniqueId = () => randomUUID().slice(0, 8).toUpperCase();
 
-async function request<T>(method: string, path: string, body?: object, token?: string): Promise<T> {
+/** Calls the API and fails with its answer when that is an error. */
+export async function request<T>(
+  method: string,
+  path: string,
+  body?: object,
+  token?: string,
+): Promise<T> {
   const response = await fetch(config.apiUrl + path, {
     method,
     headers: {
