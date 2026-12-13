@@ -4,6 +4,10 @@
   "private": true,
   "description": "Commands for all parts of the project. Each part has its own package.json.",
   "scripts": {
+    "test:all": "node scripts/testAll.mjs",
+    "test:backend": "node scripts/testAll.mjs backend",
+    "test:frontend": "node scripts/testAll.mjs frontend",
+    "test:e2e": "node scripts/testAll.mjs e2e",
     "test:scripts": "node --test scripts/lib/reports.test.mjs scripts/lib/results.test.mjs scripts/lib/suites.test.mjs"
   },
   "engines": {

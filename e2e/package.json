@@ -10,7 +10,6 @@
   "scripts": {
     "e2e": "mocha",
     "e2e:headless": "cross-env HEADLESS=true mocha",
-    "e2e:report": "cross-env HEADLESS=true REPORT_DIR=../docs/test-reports/e2e mocha",
     "e2e:live": "cross-env HEADLESS=true node --env-file=live.env node_modules/mocha/bin/mocha.js",
     "smoke": "mocha --config .mocharc.smoke.cjs",
     "smoke:live": "node --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.smoke.cjs",

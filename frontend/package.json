@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:report": "vitest run --coverage --config vitest.report.config.ts"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",
