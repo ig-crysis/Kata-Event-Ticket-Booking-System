@@ -1,4 +1,5 @@
-import type { Booking } from '../bookings/booking';
+import type { Booking, MyBooking } from '../bookings/booking';
+import { jazzNight } from './events';
 
 export const jazzBooking: Booking = {
   id: 'b1',
@@ -8,3 +9,5 @@ export const jazzBooking: Booking = {
   status: 'CONFIRMED',
   bookedAt: '2029-12-01T10:00:00.000Z',
 };
+
+export const myJazzBooking: MyBooking = { ...jazzBooking, event: jazzNight, canCancel: true };
