@@ -2,6 +2,11 @@ import type { TicketEvent } from './event';
 
 export type EventState = 'started' | 'soldOut' | 'fewSeats' | 'available';
 
-export function eventState(_event: TicketEvent, _now: number): EventState {
-  throw new Error('Not implemented');
+const FEW_SEATS = 10;
+
+/** Like the API, an event counts as started from its exact start time. */
+export function eventState({ startsAt, seatsAvailable }: TicketEvent, now: number): EventState {
+  if (Date.parse(startsAt) <= now) return 'started';
+  if (seatsAvailable === 0) return 'soldOut';
+  return seatsAvailable <= FEW_SEATS ? 'fewSeats' : 'available';
 }

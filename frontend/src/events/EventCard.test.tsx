@@ -57,6 +57,7 @@ describe('EventCard', () => {
   });
 
   it('writes the date in the language of the browser', () => {
+    vi.stubEnv('TZ', 'Europe/Berlin');
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
 
     expect(within(show()).getByTestId('event-date')).toHaveTextContent('5. Jan. 2030');

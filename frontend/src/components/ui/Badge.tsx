@@ -7,6 +7,7 @@ const tones = {
   theatre: 'bg-stock-theatre',
   other: 'bg-stock-other',
   alert: 'bg-serial text-white',
+  warning: 'bg-marigold',
   neutral: 'bg-line',
 };
 

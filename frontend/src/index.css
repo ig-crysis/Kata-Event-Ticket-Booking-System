@@ -81,3 +81,15 @@
     radial-gradient(circle var(--notch) at var(--tear) 100%, transparent 98%, #000) bottom / 100%
       51% no-repeat;
 }
+
+/* The same for a stub at the bottom: half circles in the left and right edge. */
+@utility ticket-notches-below {
+  --stub: 4.5rem;
+  --notch: 0.625rem;
+  --tear: calc(100% - var(--stub));
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear), transparent 98%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear), transparent 98%, #000) right / 51% 100%
+      no-repeat;
+}
