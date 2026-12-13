@@ -21,6 +21,7 @@ const backendEnv = isLocalApi ? readEnvFile(here('../../backend/.env')) : {};
 export const config = {
   baseUrl,
   apiUrl,
+  isLocalApi,
   headless: env.HEADLESS === 'true',
   admin: {
     email: env.ADMIN_EMAIL || backendEnv.ADMIN_EMAIL,

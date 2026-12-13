@@ -171,6 +171,9 @@ To include the admin login, use the values from `backend/.env.production.local`:
 node --env-file=../backend/.env.production.local --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.smoke.cjs
 ```
 
+One run of `smoke:live` uses 8 of the 30 logins and registrations that Render allows per address in 15 minutes,
+or 9 with the admin login. After a 429, wait 15 minutes. Do not raise the limit on Render.
+
 For another site, set the addresses yourself. The smoke test registers a user, searches, books one ticket and cancels it, and checks the
 website addresses and `CORS_ORIGIN`. It leaves one test account with one cancelled booking behind.
 
