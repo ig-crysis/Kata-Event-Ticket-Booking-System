@@ -337,7 +337,8 @@ Reproduced by a failing test first:
 - A demo user, and `npm run db:seed:live` and `npm run db:seed:demo:live` to fill the live database.
 - A "Waking up the server…" banner when an answer takes longer than 3 seconds.
 - One more try for GET requests when the server cannot be reached.
-- `npm run smoke` in `e2e/`, which checks a deployed site.
+- `npm run smoke` in `e2e/`, which checks a deployed site, and `smoke:live` and `e2e:live` for the live one.
+- The live site: <https://kata-ten-xi.vercel.app>, with a Live Demo section in the README.
 - [Deployment guide](DEPLOYMENT.md).
 
 ### Changed
@@ -352,6 +353,9 @@ Reproduced by a failing test first:
 After pulling this version, add `DIRECT_URL` to `backend/.env` and create `frontend/.env`. Both examples
 contain the values.
 
+### Fixed
+- Visitors of the live site shared one login limit, because `TRUSTED_PROXIES` was 1 instead of 3.
+
 ### Main files
 - `render.yaml`, `frontend/vercel.json`, `backend/prisma/schema.prisma`, `backend/src/config/config.ts`
 - `backend/prisma/demoEvents.ts`, `backend/prisma/demoUser.ts`
@@ -361,8 +365,8 @@ contain the values.
 ### Decisions
 - **Only GET requests are repeated.** A booking without an answer may still have been made, so repeating it
   could book twice.
-- **`TRUSTED_PROXIES` is 1 on Render, set in `render.yaml` and not in the code.** Render does not document the
-  number of its proxies, so `DEPLOYMENT.md` has a check for it.
+- **`TRUSTED_PROXIES` is 3 on Render, set in `render.yaml` and not in the code.** Render does not document the
+  number of its proxies, so the smoke test checks it.
 - The build on Render installs the dev dependencies, because TypeScript and the Prisma command line tool are
   needed there.
 - Render uses Node 24, the version used during development. CI keeps testing Node 20, the oldest supported one.

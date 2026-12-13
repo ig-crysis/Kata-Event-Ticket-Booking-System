@@ -1,5 +1,20 @@
 # Event Ticket Booking System
 
+## Live Demo
+
+| What    | Address |
+|---------|---------|
+| Website | <https://kata-ten-xi.vercel.app> |
+| API     | <https://event-ticket-booking-api-juqz.onrender.com/api/health> |
+
+Demo user: `demo@example.com` with the password `demo-password`. Everybody shares this account, so please do
+not enter anything private. The admin account is not public.
+
+- **The first request can take about a minute.** The API runs on a free plan and sleeps after 15 minutes
+  without visitors. The website shows "Waking up the server…" during that time.
+- The login, event and booking pages are still being built. Until then, use the demo user with the
+  [API](docs/API.md).
+
 ## Overview
 
 _TODO_
@@ -150,6 +165,8 @@ Run these in `e2e/`, with the backend and frontend running:
 | `npm run e2e:headless` | The same without a window                                               |
 | `npm run e2e:report`   | Without a window, and renews the committed test report                  |
 | `npm run smoke`        | Checks a site without a browser, see [Deployment](docs/DEPLOYMENT.md)   |
+| `npm run smoke:live`   | The same for the live site                                              |
+| `npm run e2e:live`     | The browser tests on the live site, without a window                    |
 
 ## Test Report
 

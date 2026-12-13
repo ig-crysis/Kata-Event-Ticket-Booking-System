@@ -11,6 +11,11 @@ Browser ──> Vercel: the website (frontend/), static files
 The browser loads the website from Vercel and then calls the API on Render directly. Vercel and Render both
 deploy `main` after every merge. Vercel also builds a preview for every pull request.
 
+| Service | Address |
+|---------|---------|
+| Website | <https://kata-ten-xi.vercel.app> |
+| API     | <https://event-ticket-booking-api-juqz.onrender.com> |
+
 ## Environment variables
 
 Secrets are typed into the dashboards only. They never belong in the repository, a chat or a screenshot.
@@ -27,7 +32,7 @@ Secrets are typed into the dashboards only. They never belong in the repository,
 | `CORS_ORIGIN`     | `https://your-site.vercel.app,http://localhost:5173`       | No     | Yes | Websites that may call the API, without a slash at the end |
 | `NODE_ENV`        | `production`                                               | No     | No  | Turns on the strict checks at start-up |
 | `NODE_VERSION`    | `24`                                                       | No     | No  | Node.js version |
-| `TRUSTED_PROXIES` | `1`                                                        | No     | No  | Proxies in front of the API, see [the check below](#check-the-number-of-proxies) |
+| `TRUSTED_PROXIES` | `3`                                                        | No     | No  | Proxies in front of the API, see [the check below](#check-the-number-of-proxies) |
 | `AUTH_RATE_LIMIT` | `30`                                                       | No     | No  | Login and registration requests per address in 15 minutes |
 | `JWT_EXPIRES_IN`  | `1h`                                                       | No     | No  | How long a login lasts |
 
@@ -144,12 +149,29 @@ about a minute. The website shows "Waking up the server…" when an answer takes
 server cannot be reached, reading requests are tried once more. Bookings and other changes are never repeated,
 because the first one may have arrived.
 
-A free uptime monitor that opens `/api/health` every 10 minutes prevents this. That uses about 720 to 744 of
+A free uptime monitor, such as UptimeRobot or cron-job.org, prevents this: let it open
+`https://event-ticket-booking-api-juqz.onrender.com/api/health` every 10 minutes. That uses about 720 to 744 of
 the 750 free hours per month, so it only works for one service per workspace.
 
 ## Check after a deployment
 
-Run the smoke test in `e2e/`. It registers a user, searches, books one ticket and cancels it, and checks the
+For the live site, run these in `e2e/`. The addresses come from `e2e/live.env`.
+
+```bash
+npm run smoke:live
+npm run e2e:live
+```
+
+Both register test accounts with unique addresses (`e2e-…@example.com`), which stay in the database. Tests that
+create events need the admin login, so they cannot run on the live site by accident.
+
+To include the admin login, use the values from `backend/.env.production.local`:
+
+```bash
+node --env-file=../backend/.env.production.local --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.smoke.cjs
+```
+
+For another site, set the addresses yourself. The smoke test registers a user, searches, books one ticket and cancels it, and checks the
 website addresses and `CORS_ORIGIN`. It leaves one test account with one cancelled booking behind.
 
 PowerShell:
@@ -176,16 +198,20 @@ Logging in, booking and cancelling in the browser follow with phases 10 to 12.
 
 ### Check the number of proxies
 
-The rate limit must count every visitor separately. The number of proxies on Render is not documented, and
-reports suggest that there is more than one, so check the value `1` once. This prints how the API recognises
-you (`pk`):
+The rate limit must count every visitor separately. Render does not document how many proxies it uses. The value
+`3` was found by testing the live site on 2026-12-13: with `1` the API saw Render's own proxies, so visitors
+shared one limit. Render may change this, so `npm run smoke:live` checks it (TC-LIVE-09).
+
+If that test fails, print how the API recognises you (`pk`):
 
 ```bash
 curl -s -o /dev/null -D - -X POST https://your-api.onrender.com/api/auth/login | grep -i ratelimit-policy
 ```
 
-1. Run it on two internet connections, such as at home and through a phone. The `pk` must differ. If it is the
-   same, or changes between two runs on one connection, `TRUSTED_PROXIES` is too low.
+Keep the `pk` private: it is a short hash of your address, and the address can be worked out from it.
+
+1. Run it several times, and on two internet connections, such as at home and through a phone. If the `pk`
+   changes on one connection or is the same on both, `TRUSTED_PROXIES` is too low.
 2. Run it again with `-H "X-Forwarded-For: 203.0.113.9"`. The `pk` must stay the same. If it changes,
    `TRUSTED_PROXIES` is too high and the limit can be avoided.
 

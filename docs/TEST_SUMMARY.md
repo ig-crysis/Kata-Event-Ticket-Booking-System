@@ -231,7 +231,7 @@ In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:headless`, `npm run
 | Lines      | 100%    | 98.3% (230/234) |
 
 Notes:
-- **Nothing has run on the live services yet.** They are set up after this phase is merged.
+- These results are from before the deployment. The results of the live site are below.
 - The build and start commands of `render.yaml` were run in a clean copy of the repository with
   `NODE_ENV=production` and an empty database: install, build, migrations, start and both seeds. The smoke and
   browser tests ran against that API and the built website.
@@ -241,3 +241,17 @@ Notes:
 - In the RED commit for the banner 17 tests failed instead of 7: one new test left its fake timers on when it
   failed, which broke 10 others. The next commit fixed the test.
 - No page calls the API yet, so the banner was checked in a browser by starting a request by hand.
+
+### Live site, 2026-12-13
+
+Commands run in `e2e/`: `npm run smoke:live`, `npm run e2e:live`.
+
+| Suite              | Total | Passed | Failed | Skipped |
+|--------------------|-------|--------|--------|---------|
+| Smoke              | 9     | 8      | 0      | 1       |
+| Browser (Selenium) | 3     | 3      | 0      | 0       |
+
+- TC-LIVE-09 failed first. With `TRUSTED_PROXIES=1` the API saw the addresses of Render's own proxies, so
+  visitors shared their login limit. It passes since the value is 3.
+- Skipped: TC-LIVE-08, because the admin password was not given to the test.
+- The runs left a few test accounts with cancelled bookings behind. They created no events.

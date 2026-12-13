@@ -20,8 +20,9 @@ services:
         value: 24
       - key: NODE_ENV
         value: production
+      # Render does not document this number. The live smoke test checks it (TC-LIVE-09).
       - key: TRUSTED_PROXIES
-        value: 1
+        value: 3
       - key: AUTH_RATE_LIMIT
         value: 30
       - key: JWT_EXPIRES_IN

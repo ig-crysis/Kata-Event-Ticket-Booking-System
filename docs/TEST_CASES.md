@@ -278,7 +278,8 @@ The Unit cases run with Vitest and React Testing Library.
 ## Phase 9: Live deployment
 
 The TC-LIVE cases call the API and the website without a browser (`npm run smoke` in `e2e/`). "Pass (local)"
-means that they passed against a production build on this computer. They still have to run on the live site.
+means that they passed against a production build on this computer, "Pass (live)" on the live site on
+2026-12-13.
 
 | ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
 |----|-------------|-----------------------------|---------------|-------|----------|--------|
@@ -296,11 +297,12 @@ means that they passed against a production build on this computer. They still h
 | TC-WAKE-01 | Slow answer | Unit | None | An answer takes longer than 3 seconds, also for a login and with a retry | The banner shows until the answer comes | Pass |
 | TC-WAKE-02 | Quick answer | Unit | None | An answer after 1 second | No banner | Pass |
 | TC-WAKE-03 | Several slow requests | Unit | None | Two requests, answered one after the other | The banner stays until the last answer | Pass |
-| TC-LIVE-01 | API is up | API | Deployed | `GET /api/health` | 200 | Pass (local) |
-| TC-LIVE-02 | Allowed websites | API | Deployed | Send the website and another site as `Origin` | Only the website is allowed | Pass (local) |
-| TC-LIVE-03 | Addresses of the website | API | Deployed | Open `/`, `/bookings` and `/admin` directly | The website each time | Pass (local) |
-| TC-LIVE-04 | Register and log in | API | Deployed | A new test user | Logged in as a regular user | Pass (local) |
-| TC-LIVE-05 | List and search | API | Demo data | List the events and search for one | It is found | Pass (local) |
-| TC-LIVE-06 | Book | API | Demo data | Book one ticket | Confirmed, one seat less | Pass (local) |
-| TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (local) |
-| TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local) |
+| TC-LIVE-01 | API is up | API | Deployed | `GET /api/health` | 200 | Pass (live) |
+| TC-LIVE-02 | Allowed websites | API | Deployed | Send the website and another site as `Origin` | Only the website is allowed | Pass (live) |
+| TC-LIVE-03 | Addresses of the website | API | Deployed | Open `/`, `/bookings` and `/admin` directly | The website each time | Pass (live) |
+| TC-LIVE-04 | Register and log in | API | Deployed | A new test user | Logged in as a regular user | Pass (live) |
+| TC-LIVE-05 | List and search | API | Demo data | List the events and search for one | It is found | Pass (live) |
+| TC-LIVE-06 | Book | API | Demo data | Book one ticket | Confirmed, one seat less | Pass (live) |
+| TC-LIVE-07 | Cancel | API | The booking | Cancel it | Cancelled, the seat is back | Pass (live) |
+| TC-LIVE-08 | Admin login | API | `ADMIN_*` set | Log in | Role `ADMIN` | Pass (local), not run live |
+| TC-LIVE-09 | Rate limit per visitor | API | Deployed | Six logins at once, each with a made-up `X-Forwarded-For` | Counted as one visitor | Pass (live) |
