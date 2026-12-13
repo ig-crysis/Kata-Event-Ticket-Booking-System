@@ -23,6 +23,8 @@
     "db:migrate:test": "tsx tests/helpers/runTestMigrations.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:demo": "tsx prisma/seedDemo.ts",
+    "db:seed:live": "tsx --env-file=.env.production.local prisma/seed.ts",
+    "db:seed:demo:live": "tsx --env-file=.env.production.local prisma/seedDemo.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
