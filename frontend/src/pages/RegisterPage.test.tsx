@@ -44,7 +44,7 @@ describe('RegisterPage', () => {
     await user.click(submit());
 
     expect(await screen.findByTestId('user-menu-button')).toHaveTextContent('Asha Rao');
-    expect(heading()).toHaveTextContent('Upcoming events');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Upcoming events');
     expect(window.location.pathname).toBe('/');
     expect(fetchMock.mock.lastCall?.[0]).toBe('http://api.test/api/auth/register');
     expect(sentBody()).toEqual({

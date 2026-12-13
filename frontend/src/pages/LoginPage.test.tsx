@@ -27,7 +27,9 @@ async function logIn(user: UserEvent) {
   await user.type(screen.getByLabelText('Email'), 'asha@example.com');
   await user.type(screen.getByLabelText('Password'), 'a password');
   await user.click(submit());
+  // The navigation changes a moment before the next page is there, so wait for both.
   await screen.findByTestId('user-menu-button');
+  await screen.findByRole('heading', { level: 1 });
 }
 
 describe('LoginPage', () => {
