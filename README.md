@@ -396,6 +396,8 @@ More about the way of working: [docs/METHODOLOGY.md](docs/METHODOLOGY.md). What 
 **How it can be checked**
 - Every commit that AI worked on names it as co-author, and says what AI generated.
 - The chats are in [`prompts/`](prompts), with personal details removed.
+- One more chat, which drafted answers to three application questions, was deleted and is not included. It
+  changed nothing in this project.
 - A person did these steps: merging every pull request, setting up Vercel, Render and Neon, and entering the
   secrets.
 
