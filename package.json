@@ -1,0 +1,12 @@
+{
+  "name": "event-ticket-booking",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Commands for all parts of the project. Each part has its own package.json.",
+  "scripts": {
+    "test:scripts": "node --test scripts/lib/reports.test.mjs scripts/lib/results.test.mjs scripts/lib/suites.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
