@@ -32,7 +32,7 @@ Secrets are typed into the dashboards only. They never belong in the repository,
 | `CORS_ORIGIN`     | `https://your-site.vercel.app,http://localhost:5173`       | No     | Yes | Websites that may call the API, without a slash at the end |
 | `NODE_ENV`        | `production`                                               | No     | No  | Turns on the strict checks at start-up |
 | `NODE_VERSION`    | `24`                                                       | No     | No  | Node.js version |
-| `TRUSTED_PROXIES` | `1`                                                        | No     | No  | Proxies in front of the API, see [the check below](#check-the-number-of-proxies) |
+| `TRUSTED_PROXIES` | `3`                                                        | No     | No  | Proxies in front of the API, see [the check below](#check-the-number-of-proxies) |
 | `AUTH_RATE_LIMIT` | `30`                                                       | No     | No  | Login and registration requests per address in 15 minutes |
 | `JWT_EXPIRES_IN`  | `1h`                                                       | No     | No  | How long a login lasts |
 
@@ -198,16 +198,20 @@ Logging in, booking and cancelling in the browser follow with phases 10 to 12.
 
 ### Check the number of proxies
 
-The rate limit must count every visitor separately. The number of proxies on Render is not documented, and
-reports suggest that there is more than one, so check the value `1` once. This prints how the API recognises
-you (`pk`):
+The rate limit must count every visitor separately. Render does not document how many proxies it uses. The value
+`3` was found by testing the live site on 2026-12-13: with `1` the API saw Render's own proxies, so visitors
+shared one limit. Render may change this, so `npm run smoke:live` checks it (TC-LIVE-09).
+
+If that test fails, print how the API recognises you (`pk`):
 
 ```bash
 curl -s -o /dev/null -D - -X POST https://your-api.onrender.com/api/auth/login | grep -i ratelimit-policy
 ```
 
-1. Run it on two internet connections, such as at home and through a phone. The `pk` must differ. If it is the
-   same, or changes between two runs on one connection, `TRUSTED_PROXIES` is too low.
+Keep the `pk` private: it is a short hash of your address, and the address can be worked out from it.
+
+1. Run it several times, and on two internet connections, such as at home and through a phone. If the `pk`
+   changes on one connection or is the same on both, `TRUSTED_PROXIES` is too low.
 2. Run it again with `-H "X-Forwarded-For: 203.0.113.9"`. The `pk` must stay the same. If it changes,
    `TRUSTED_PROXIES` is too high and the limit can be avoided.
 
