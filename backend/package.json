@@ -21,6 +21,8 @@
     "test:report": "jest --config jest.report.config.mjs --runInBand --coverage",
     "db:migrate": "prisma migrate dev",
     "db:migrate:test": "tsx tests/helpers/runTestMigrations.ts",
+    "db:create:e2e": "tsx tests/helpers/createE2eDatabase.ts",
+    "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:demo": "tsx prisma/seedDemo.ts",
     "db:seed:live": "tsx --env-file=.env.production.local prisma/seed.ts",
