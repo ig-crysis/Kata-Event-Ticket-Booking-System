@@ -241,3 +241,17 @@ Notes:
 - In the RED commit for the banner 17 tests failed instead of 7: one new test left its fake timers on when it
   failed, which broke 10 others. The next commit fixed the test.
 - No page calls the API yet, so the banner was checked in a browser by starting a request by hand.
+
+### Live site, 2026-12-13
+
+Commands run in `e2e/`: `npm run smoke:live`, `npm run e2e:live`.
+
+| Suite              | Total | Passed | Failed | Skipped |
+|--------------------|-------|--------|--------|---------|
+| Smoke              | 9     | 7      | 1      | 1       |
+| Browser (Selenium) | 3     | 3      | 0      | 0       |
+
+- **Failed: TC-LIVE-09.** With `TRUSTED_PROXIES=1` the API sees the addresses of Render's own proxies, so
+  visitors share their login limit.
+- Skipped: TC-LIVE-08, because the admin password was not given to the test.
+- The runs left a few test accounts with cancelled bookings behind. They created no events.

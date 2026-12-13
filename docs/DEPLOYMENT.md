@@ -11,6 +11,11 @@ Browser ──> Vercel: the website (frontend/), static files
 The browser loads the website from Vercel and then calls the API on Render directly. Vercel and Render both
 deploy `main` after every merge. Vercel also builds a preview for every pull request.
 
+| Service | Address |
+|---------|---------|
+| Website | <https://kata-ten-xi.vercel.app> |
+| API     | <https://event-ticket-booking-api-juqz.onrender.com> |
+
 ## Environment variables
 
 Secrets are typed into the dashboards only. They never belong in the repository, a chat or a screenshot.
@@ -144,12 +149,29 @@ about a minute. The website shows "Waking up the server…" when an answer takes
 server cannot be reached, reading requests are tried once more. Bookings and other changes are never repeated,
 because the first one may have arrived.
 
-A free uptime monitor that opens `/api/health` every 10 minutes prevents this. That uses about 720 to 744 of
+A free uptime monitor, such as UptimeRobot or cron-job.org, prevents this: let it open
+`https://event-ticket-booking-api-juqz.onrender.com/api/health` every 10 minutes. That uses about 720 to 744 of
 the 750 free hours per month, so it only works for one service per workspace.
 
 ## Check after a deployment
 
-Run the smoke test in `e2e/`. It registers a user, searches, books one ticket and cancels it, and checks the
+For the live site, run these in `e2e/`. The addresses come from `e2e/live.env`.
+
+```bash
+npm run smoke:live
+npm run e2e:live
+```
+
+Both register test accounts with unique addresses (`e2e-…@example.com`), which stay in the database. Tests that
+create events need the admin login, so they cannot run on the live site by accident.
+
+To include the admin login, use the values from `backend/.env.production.local`:
+
+```bash
+node --env-file=../backend/.env.production.local --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.smoke.cjs
+```
+
+For another site, set the addresses yourself. The smoke test registers a user, searches, books one ticket and cancels it, and checks the
 website addresses and `CORS_ORIGIN`. It leaves one test account with one cancelled booking behind.
 
 PowerShell:

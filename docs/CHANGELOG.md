@@ -337,7 +337,8 @@ Reproduced by a failing test first:
 - A demo user, and `npm run db:seed:live` and `npm run db:seed:demo:live` to fill the live database.
 - A "Waking up the server…" banner when an answer takes longer than 3 seconds.
 - One more try for GET requests when the server cannot be reached.
-- `npm run smoke` in `e2e/`, which checks a deployed site.
+- `npm run smoke` in `e2e/`, which checks a deployed site, and `smoke:live` and `e2e:live` for the live one.
+- The live site: <https://kata-ten-xi.vercel.app>, with a Live Demo section in the README.
 - [Deployment guide](DEPLOYMENT.md).
 
 ### Changed
