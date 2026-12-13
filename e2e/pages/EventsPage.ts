@@ -1,5 +1,8 @@
-import { byTestId, typeInto, waitForGone, waitForVisible } from '../support/waits';
+import type { WebElement } from 'selenium-webdriver';
+
+import { byTestId, typeInto, waitForGone, waitForText, waitForVisible } from '../support/waits';
 import { BasePage } from './BasePage';
+import { BookingDialog } from './BookingDialog';
 
 type TextFilter = 'search-input' | 'filter-venue' | 'filter-min-price' | 'filter-max-price';
 
@@ -52,6 +55,37 @@ export class EventsPage extends BasePage {
   async textOnCard(code: string, part: string): Promise<string> {
     const card = await waitForVisible(this.driver, `event-card-${code}`);
     return card.findElement(byTestId(part)).getText();
+  }
+
+  async waitForTextOnCard(code: string, part: string, text: string): Promise<void> {
+    await waitForText(() => this.textOnCard(code, part), text, this.driver);
+  }
+
+  async canBook(code: string): Promise<boolean> {
+    return (await this.bookButton(code)).isEnabled();
+  }
+
+  /** Why the button is off, as its tooltip says. */
+  async reasonNotToBook(code: string): Promise<string | null> {
+    return (await this.bookButton(code)).getAttribute('title');
+  }
+
+  async waitUntilNotBookable(code: string): Promise<void> {
+    await this.driver.wait(
+      async () => !(await this.canBook(code)),
+      20_000,
+      `The button of ${code} did not turn off`,
+    );
+  }
+
+  async startBooking(code: string): Promise<BookingDialog> {
+    await (await this.bookButton(code)).click();
+    return new BookingDialog(this.driver).waitUntilShown();
+  }
+
+  private async bookButton(code: string): Promise<WebElement> {
+    const card = await waitForVisible(this.driver, `event-card-${code}`);
+    return card.findElement(byTestId('book-button'));
   }
 
   async shownCodes(): Promise<string[]> {
