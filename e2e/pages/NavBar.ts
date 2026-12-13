@@ -22,6 +22,11 @@ export class NavBar {
     await (await waitForVisible(this.driver, item)).click();
   }
 
+  async logOut(): Promise<void> {
+    await (await waitForVisible(this.driver, 'user-menu-button')).click();
+    await (await waitForVisible(this.driver, 'logout-button')).click();
+  }
+
   async userName(): Promise<string> {
     return (await waitForVisible(this.driver, 'user-menu-button')).getText();
   }

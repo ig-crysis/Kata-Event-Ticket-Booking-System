@@ -55,10 +55,15 @@ export async function request<T>(
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-/** Registers a new user with a unique email address. */
-export async function createUser(name = 'Test User'): Promise<TestUser> {
+/** An account with a unique email address that is not registered yet. */
+export function newAccount(name = 'Test User') {
   const id = uniqueId();
-  const account = { name, email: `e2e-${id}@example.com`, password: `password-${id}` };
+  return { name, email: `e2e-${id}@example.com`, password: `password-${id}` };
+}
+
+/** Registers a new user with a unique email address. */
+export async function createUser(name?: string): Promise<TestUser> {
+  const account = newAccount(name);
   const session = await request<Session>('POST', '/auth/register', account);
   return { ...session, password: account.password };
 }

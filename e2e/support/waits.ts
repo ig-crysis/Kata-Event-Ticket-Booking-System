@@ -23,6 +23,13 @@ export async function waitForVisible(driver: WebDriver, testId: string): Promise
   ) as Promise<WebElement>;
 }
 
+/** Replaces what is in a field. */
+export async function typeInto(driver: WebDriver, testId: string, text: string): Promise<void> {
+  const field = await waitForVisible(driver, testId);
+  await field.clear();
+  await field.sendKeys(text);
+}
+
 export async function waitForGone(driver: WebDriver, testId: string): Promise<void> {
   await driver.wait(
     async () => (await driver.findElements(byTestId(testId))).length === 0,
