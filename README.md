@@ -137,6 +137,27 @@ into the login limit (429), raise `AUTH_RATE_LIMIT` in `backend/.env` and restar
 
 ## Running Tests
 
+Everything at once, from the main folder. It needs Docker, Google Chrome and the installed dependencies of
+`backend/`, `frontend/` and `e2e/`, but no `.env` file and no running servers:
+
+```bash
+docker compose up -d --wait db_test
+npm run test:all
+```
+
+| Command                 | What it does                                                          |
+|-------------------------|-----------------------------------------------------------------------|
+| `npm run test:all`      | All suites, and renews the reports in `docs/test-reports/`            |
+| `npm run test:backend`  | Only the backend tests, with their report                             |
+| `npm run test:frontend` | Only the frontend tests, with their report                            |
+| `npm run test:e2e`      | Only the browser tests, with their report                             |
+| `npm run test:scripts`  | The tests of these commands themselves                                |
+
+- A suite that fails does not stop the others, but the command fails at the end.
+- The browser tests start their own API (port 4100) and website (port 5273) with made-up passwords. They use
+  the database `tickets_e2e` in the `db_test` container, which is **deleted and made again for every run**.
+- CI runs the same suites for every push, and keeps the report of the browser tests as an artifact.
+
 Run these in `backend/`:
 
 | Command                    | What it does                                        |
@@ -145,7 +166,6 @@ Run these in `backend/`:
 | `npm run test:unit`        | Unit tests only, no database needed                 |
 | `npm run test:integration` | API and database tests against `DATABASE_URL_TEST`  |
 | `npm run test:coverage`    | All tests with coverage; fails below 90%            |
-| `npm run test:report`      | All tests, and renews the committed test report     |
 | `npm run lint`             | ESLint and Prettier check                           |
 
 Run these in `frontend/`:
@@ -163,17 +183,30 @@ Run these in `e2e/`, with the backend and frontend running:
 |------------------------|-------------------------------------------------------------------------|
 | `npm run e2e`          | Browser tests in a visible Chrome, with a report in `e2e/reports/tmp/`  |
 | `npm run e2e:headless` | The same without a window                                               |
-| `npm run e2e:report`   | Without a window, and renews the committed test report                  |
 | `npm run smoke`        | Checks a site without a browser, see [Deployment](docs/DEPLOYMENT.md)   |
 | `npm run smoke:live`   | The same for the live site                                              |
 | `npm run e2e:live`     | The browser tests on the live site, without a window                    |
 
 ## Test Report
 
-- Backend: [HTML report](docs/test-reports/backend/index.html) (download it and open it in a browser) and
-  [coverage](docs/test-reports/backend/coverage-summary.txt)
-- Browser tests: [HTML report](docs/test-reports/e2e/index.html)
-- Numbers per phase: [docs/TEST_SUMMARY.md](docs/TEST_SUMMARY.md)
+The last full run passed all 881 tests. GitHub shows the HTML reports as code, so download them and open them
+in a browser.
+
+| Suite              | Tests | Report | Coverage |
+|--------------------|-------|--------|----------|
+| Backend            | 424   | [HTML](docs/test-reports/backend/index.html) | [100% of lines](docs/test-reports/backend/coverage-summary.txt) |
+| Frontend           | 420   | [HTML](docs/test-reports/frontend/index.html) | [100% of lines](docs/test-reports/frontend/coverage-summary.txt) |
+| Browser (Selenium) | 37    | [HTML](docs/test-reports/e2e/index.html) | not measured |
+
+- Table of the last run, written by `npm run test:all`: [summary.md](docs/test-reports/summary.md)
+- Final numbers and those of each phase: [docs/TEST_SUMMARY.md](docs/TEST_SUMMARY.md)
+- All test cases: [docs/TEST_CASES.md](docs/TEST_CASES.md)
+
+![Backend report: 424 of 424 tests passed](docs/screenshots/test-report-backend.png)
+
+![Frontend report: 420 of 420 tests passed](docs/screenshots/test-report-frontend.png)
+
+![Browser report: 37 of 37 tests passed](docs/screenshots/test-report-e2e.png)
 
 ## Screenshots
 

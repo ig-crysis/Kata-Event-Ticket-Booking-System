@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Frontend test report</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  summary { cursor: pointer; padding: 0.25rem 0; font-weight: 600; }
+  ul { list-style: none; margin: 0 0 1rem; padding-left: 1rem; }
+  pre { white-space: pre-wrap; background: #fbeaea; padding: 0.5rem; }
+  small { color: #555; }
+  .failed { color: #a1122b; }
+  .skipped { color: #6b5500; }
+</style>
+</head>
+<body>
+<h1>Frontend test report</h1>
+<p><strong>420 tests: 420 passed, 0 failed, 0 skipped</strong><br>
+27 files, 2026-12-13 14:34 UTC</p>
+<details>
+<summary>frontend/src/App.test.tsx (24)</summary>
+
+<ul><li class="passed">✓ pages › / shows "Upcoming events" to an admin <small>625 ms</small></li>
+<li class="passed">✓ pages › /bookings shows "My bookings" to an admin <small>148 ms</small></li>
+<li class="passed">✓ pages › /admin shows "Manage events" to an admin <small>206 ms</small></li>
+<li class="passed">✓ pages › /login shows "Log in" to a visitor <small>75 ms</small></li>
+<li class="passed">✓ pages › /register shows "Create an account" to a visitor <small>49 ms</small></li>
+<li class="passed">✓ pages › / sends a visitor to the login page <small>61 ms</small></li>
+<li class="passed">✓ pages › /bookings sends a visitor to the login page <small>35 ms</small></li>
+<li class="passed">✓ pages › /admin sends a visitor to the login page <small>47 ms</small></li>
+<li class="passed">✓ pages › an unknown address leads back to the events <small>212 ms</small></li>
+<li class="passed">✓ pages › have a header, a main part and a footer <small>65 ms</small></li>
+<li class="passed">✓ pages › show when the server is waking up <small>33 ms</small></li>
+<li class="passed">✓ pages › let keyboard users skip the navigation <small>125 ms</small></li>
+<li class="passed">✓ navigation › offers visitors to log in or create an account <small>59 ms</small></li>
+<li class="passed">✓ navigation › shows a user the events and their bookings, but not the admin pages <small>92 ms</small></li>
+<li class="passed">✓ navigation › shows an admin the admin pages too <small>104 ms</small></li>
+<li class="passed">✓ navigation › marks the current page only <small>206 ms</small></li>
+<li class="passed">✓ navigation › goes to the events with the logo <small>164 ms</small></li>
+<li class="passed">✓ user menu › shows who is logged in <small>115 ms</small></li>
+<li class="passed">✓ user menu › logs out <small>227 ms</small></li>
+<li class="passed">✓ user menu › closes with Esc and gives the focus back <small>273 ms</small></li>
+<li class="passed">✓ user menu › closes with a click elsewhere <small>155 ms</small></li>
+<li class="passed">✓ mobile menu › opens and closes <small>203 ms</small></li>
+<li class="passed">✓ mobile menu › closes after choosing a page <small>159 ms</small></li>
+<li class="passed">✓ mobile menu › closes with Esc <small>154 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/admin/AddSeatsDialog.test.tsx (20)</summary>
+
+<ul><li class="passed">✓ AddSeatsDialog › shows how many seats there are now <small>280 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › adds the seats and hands over the updated event <small>260 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › does not send "" seats <small>169 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › does not send "0" seats <small>200 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › does not send "-5" seats <small>377 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › does not send "1.5" seats <small>308 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › does not send "2147483648" seats <small>355 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › sends the largest number that the API takes <small>352 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › shows why it was refused, and can be tried again <small>582 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › shows what the API says about the field at the field <small>209 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › sends once on a double click, and stays open until the answer comes <small>402 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › closes without adding seats <small>105 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › does not send again when the connection breaks, and compares the seats <small>316 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › does not send again when something before the API answers, and compares the seats <small>448 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › does not send again when the API fails, and compares the seats <small>429 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › does not send again when the answer cannot be read, and compares the seats <small>285 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › keeps the number from before when the page passes the newer event <small>267 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › says that the number is loading, and can be closed meanwhile <small>328 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › passes on the newer event also when the dialog was closed before it came <small>313 ms</small></li>
+<li class="passed">✓ AddSeatsDialog › without a clear answer › says what to do when the number cannot be loaded either <small>251 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/admin/DeleteDialog.test.tsx (9)</summary>
+
+<ul><li class="passed">✓ DeleteDialog › says which event is deleted and what that means <small>333 ms</small></li>
+<li class="passed">✓ DeleteDialog › keeps the event if that is the answer <small>171 ms</small></li>
+<li class="passed">✓ DeleteDialog › deletes the event <small>113 ms</small></li>
+<li class="passed">✓ DeleteDialog › is done too when the event is already gone <small>166 ms</small></li>
+<li class="passed">✓ DeleteDialog › says why an event with bookings stays, and cannot be tried again <small>302 ms</small></li>
+<li class="passed">✓ DeleteDialog › can be tried again when there is no answer <small>319 ms</small></li>
+<li class="passed">✓ DeleteDialog › can be tried again when the API fails <small>136 ms</small></li>
+<li class="passed">✓ DeleteDialog › can be tried again when something before the API answers <small>203 ms</small></li>
+<li class="passed">✓ DeleteDialog › sends once on a double click, and stays open until the answer comes <small>270 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/admin/eventForm.test.ts (75)</summary>
+
+<ul><li class="passed">✓ timeZoneName › names the time zone Asia/Kolkata <small>30 ms</small></li>
+<li class="passed">✓ timeZoneName › names the time zone America/New_York <small>10 ms</small></li>
+<li class="passed">✓ toFormValues › turns an event into texts <small>3 ms</small></li>
+<li class="passed">✓ toFormValues › shows a start in winter in the time zone of the person <small>2 ms</small></li>
+<li class="passed">✓ toFormValues › shows a start in summer in the time zone of the person <small>1 ms</small></li>
+<li class="passed">✓ toFormValues › shows a start in the evening before in the time zone of the person <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › accepts an event that is complete <small>4 ms</small></li>
+<li class="passed">✓ checkEvent › asks for everything that is missing, except the description <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "   " <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "AB" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "AAAAAAAAAAAAAAAAAAAAA" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "JAZZ 1" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "JÄZZ" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code "abc" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the code " aaaaaaaaaaaaaaaaaaaa " <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the name <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the venue <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the description <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › refuses a category that does not exist <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "free" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "499,50" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "1e3" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "-1" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "0.001" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "0.0000001" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "99999999.99" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "100000000" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "0" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price " .5 " <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the price "499.50" <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "" <small>2 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "ten" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "-1" <small>2 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "1.5" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "2147483647" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "2147483648" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the seats "0" <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-01-01T05:29 in India <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-01-01T05:30 in India <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-01-01T05:31 in India <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 0030-01-05T19:30 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-02-30T19:30 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-01-05 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 10000-01-01T05:29 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 10000-01-01T05:30 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 999999-01-01T05:30 in India <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2029-12-31T19:00 in New York <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2029-12-31T19:01 in New York <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 9999-12-31T18:59 in New York <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 9999-12-31T19:00 in New York <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-03-10T02:30 in New York <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › checks the start 2030-03-10T03:00 in New York <small>0 ms</small></li>
+<li class="passed">✓ checkEvent › while editing › accepts the old start when it has passed <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › while editing › wants another start to be in the future <small>1 ms</small></li>
+<li class="passed">✓ checkEvent › while editing › does not accept an empty start <small>1 ms</small></li>
+<li class="passed">✓ toNewEvent › turns the texts into what the API takes <small>1 ms</small></li>
+<li class="passed">✓ toNewEvent › sends no text when the description is empty <small>1 ms</small></li>
+<li class="passed">✓ toNewEvent › sends a start in winter in UTC <small>1 ms</small></li>
+<li class="passed">✓ toNewEvent › sends a start in summer in UTC <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › is empty when nothing changed <small>2 ms</small></li>
+<li class="passed">✓ toEventChanges › is empty when the same values are only written in another way <small>2 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the code when only that changed <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the name when only that changed <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the venue when only that changed <small>0 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the category when only that changed <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the startsAt when only that changed <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the price when only that changed <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › sends only the description when only that changed <small>2 ms</small></li>
+<li class="passed">✓ toEventChanges › sends new seats with the number that the admin last saw <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › removes a description that was cleared <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › does not take the line breaks of another system for a change <small>1 ms</small></li>
+<li class="passed">✓ toEventChanges › does not cut off the seconds of the start when nobody changed it <small>2 ms</small></li>
+<li class="passed">✓ toEventChanges › does not move a start in the hour that comes twice when the clocks go back <small>3 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/admin/EventFormDialog.test.tsx (27)</summary>
+
+<ul><li class="passed">✓ EventFormDialog › to create an event › starts empty and names the time zone of the start <small>337 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › sends the event and passes on the answer <small>215 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › shows what is missing and sends nothing <small>147 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › refuses a start that has passed <small>215 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › shows at the code that another event uses it <small>291 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › shows the errors of the API at their fields <small>288 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › shows another refusal above the form <small>174 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › does not send again when the connection breaks, because the event may exist <small>239 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › does not send again when something before the API answers, because the event may exist <small>247 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › does not send again when the API fails, because the event may exist <small>293 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › does not send again when the answer cannot be read, because the event may exist <small>231 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › sends once when it is submitted twice <small>126 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › stays open until the answer comes <small>303 ms</small></li>
+<li class="passed">✓ EventFormDialog › to create an event › closes with Esc and with both buttons <small>198 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › starts with the event <small>35 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › sends only what changed and passes on the answer <small>137 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › only closes when nothing changed <small>129 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › can change an event that has started, as long as its start stays <small>103 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › can be tried again when the connection breaks <small>205 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › can be tried again when something before the API answers <small>212 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › can be tried again when the API fails <small>284 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › can be tried again when the answer cannot be read <small>282 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › when seats were booked meanwhile › shows the new number, keeps what was typed and saves with the next try <small>297 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › when seats were booked meanwhile › compares the seats with the new number from then on <small>351 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › when seats were booked meanwhile › keeps the old number when the event cannot be loaded <small>196 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › when seats were booked meanwhile › stays busy until the event is loaded <small>249 ms</small></li>
+<li class="passed">✓ EventFormDialog › to edit an event › ignores a newer event from the page, so old seats cannot look like new ones <small>151 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/auth/AuthProvider.test.tsx (16)</summary>
+
+<ul><li class="passed">✓ AuthProvider › starts without a user <small>58 ms</small></li>
+<li class="passed">✓ AuthProvider › remembers the user after a reload <small>7 ms</small></li>
+<li class="passed">✓ AuthProvider › knows an admin <small>6 ms</small></li>
+<li class="passed">✓ AuthProvider › treats the damaged session not json as logged out <small>17 ms</small></li>
+<li class="passed">✓ AuthProvider › treats the damaged session null as logged out <small>8 ms</small></li>
+<li class="passed">✓ AuthProvider › treats the damaged session {} as logged out <small>7 ms</small></li>
+<li class="passed">✓ AuthProvider › treats the damaged session {"token":"abc"} as logged out <small>6 ms</small></li>
+<li class="passed">✓ AuthProvider › treats the damaged session {"user":{"name":"Asha"}} as logged out <small>6 ms</small></li>
+<li class="passed">✓ AuthProvider › login stores the user and the token <small>19 ms</small></li>
+<li class="passed">✓ AuthProvider › register stores the user and the token <small>37 ms</small></li>
+<li class="passed">✓ AuthProvider › stays logged out and passes the error on when the login fails <small>22 ms</small></li>
+<li class="passed">✓ AuthProvider › forgets the user on logout <small>20 ms</small></li>
+<li class="passed">✓ AuthProvider › follows a logout in another tab <small>6 ms</small></li>
+<li class="passed">✓ AuthProvider › when the API refuses the token › logs out and says why <small>363 ms</small></li>
+<li class="passed">✓ AuthProvider › when the API refuses the token › keeps a newer session that started while the request was on its way <small>8 ms</small></li>
+<li class="passed">✓ useAuth explains what is missing without a provider <small>18 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/auth/guards.test.tsx (7)</summary>
+
+<ul><li class="passed">✓ ProtectedRoute › shows the page to a logged-in user <small>81 ms</small></li>
+<li class="passed">✓ ProtectedRoute › sends visitors to the login page, which learns where they wanted to go <small>23 ms</small></li>
+<li class="passed">✓ ProtectedRoute › leaves the page when the user logs out <small>13 ms</small></li>
+<li class="passed">✓ ProtectedRoute › leaves the page when the user has an expired session <small>22 ms</small></li>
+<li class="passed">✓ AdminRoute › shows the page to an admin <small>10 ms</small></li>
+<li class="passed">✓ AdminRoute › sends other users to the events and says why, once <small>279 ms</small></li>
+<li class="passed">✓ AdminRoute › sends visitors to the login page <small>6 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/auth/validation.test.ts (20)</summary>
+
+<ul><li class="passed">✓ validateRegistration › accepts a complete account <small>3 ms</small></li>
+<li class="passed">✓ validateRegistration › asks for everything that is missing <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks the name "   " <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks the name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks the name "  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  " <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses the email asha <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses the email asha@example <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses the email asha@@example.com <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses the email a..b@example.com <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses the email asha rao@example.com <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › accepts the email " asha@example.com " <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › accepts the email "Asha.Rao+tickets@mail.example.co.in" <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of 7 characters <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of 8 characters <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of only spaces <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of 72 bytes <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of 73 bytes <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › checks a password of 25 characters of 3 bytes <small>0 ms</small></li>
+<li class="passed">✓ validateRegistration › refuses two different passwords <small>0 ms</small></li>
+<li class="passed">✓ validateLogin › only asks for both values <small>1 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/bookings/BookingDialog.test.tsx (17)</summary>
+
+<ul><li class="passed">✓ BookingDialog › shows the event and starts with one ticket <small>997 ms</small></li>
+<li class="passed">✓ BookingDialog › counts the tickets from 1 to the seats that are left, with the total <small>707 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send "" tickets <small>381 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send "0" tickets <small>457 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send "1.5" tickets <small>478 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send "4" tickets <small>469 ms</small></li>
+<li class="passed">✓ BookingDialog › books, shows the total of the API and the new number of seats <small>620 ms</small></li>
+<li class="passed">✓ BookingDialog › takes the seats off the card while the event loads again <small>306 ms</small></li>
+<li class="passed">✓ BookingDialog › says when the event sold out meanwhile <small>392 ms</small></li>
+<li class="passed">✓ BookingDialog › corrects the number of seats when there are too few, so that it can be tried again <small>652 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send again when the connection breaks, because it may be booked <small>386 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send again when something before the API answers, because it may be booked <small>488 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send again when the API fails, because it may be booked <small>407 ms</small></li>
+<li class="passed">✓ BookingDialog › does not send again when the answer cannot be read, because it may be booked <small>390 ms</small></li>
+<li class="passed">✓ BookingDialog › stays open until the answer comes <small>365 ms</small></li>
+<li class="passed">✓ BookingDialog › closes with Esc and gives the focus back <small>259 ms</small></li>
+<li class="passed">✓ BookingDialog › turns off when the event starts while it is open <small>206 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/bookings/CancelDialog.test.tsx (9)</summary>
+
+<ul><li class="passed">✓ cancelling a booking › has no button on a cancelled booking <small>205 ms</small></li>
+<li class="passed">✓ cancelling a booking › has no button on a booking that the API does not allow to cancel <small>94 ms</small></li>
+<li class="passed">✓ cancelling a booking › has no button any more when the event has started <small>102 ms</small></li>
+<li class="passed">✓ cancelling a booking › asks first, and keeps the booking if that is the answer <small>759 ms</small></li>
+<li class="passed">✓ cancelling a booking › cancels the booking and moves it to the cancelled ones <small>287 ms</small></li>
+<li class="passed">✓ cancelling a booking › shows why it was refused, and loads the bookings again <small>304 ms</small></li>
+<li class="passed">✓ cancelling a booking › can be tried again without an answer, because tickets only go back once <small>342 ms</small></li>
+<li class="passed">✓ cancelling a booking › keeps the bookings on the page when they cannot be loaded again <small>240 ms</small></li>
+<li class="passed">✓ cancelling a booking › stays open until the answer comes <small>264 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/events/EventCard.test.tsx (26)</summary>
+
+<ul><li class="passed">✓ eventState › with 11 seats at 1893851999999 is available <small>3 ms</small></li>
+<li class="passed">✓ eventState › with 10 seats at 1893851999999 is fewSeats <small>0 ms</small></li>
+<li class="passed">✓ eventState › with 1 seats at 1893851999999 is fewSeats <small>0 ms</small></li>
+<li class="passed">✓ eventState › with 0 seats at 1893851999999 is soldOut <small>0 ms</small></li>
+<li class="passed">✓ eventState › with 11 seats at 1893852000000 is started <small>0 ms</small></li>
+<li class="passed">✓ eventState › with 5 seats at 1893855600000 is started <small>0 ms</small></li>
+<li class="passed">✓ eventState › with 0 seats at 1893852000000 is started <small>0 ms</small></li>
+<li class="passed">✓ reasonNotToBook › with 1 seats at 1893851999999 is null <small>0 ms</small></li>
+<li class="passed">✓ reasonNotToBook › with 0 seats at 1893851999999 is This event is sold out <small>0 ms</small></li>
+<li class="passed">✓ reasonNotToBook › with 1 seats at 1893852000000 is This event has already started <small>0 ms</small></li>
+<li class="passed">✓ reasonNotToBook › with 0 seats at 1893852000000 is This event has already started <small>0 ms</small></li>
+<li class="passed">✓ EventCard › shows what somebody needs to choose an event <small>432 ms</small></li>
+<li class="passed">✓ EventCard › shows the local date and time in Asia/Kolkata <small>22 ms</small></li>
+<li class="passed">✓ EventCard › shows the local date and time in Pacific/Auckland <small>16 ms</small></li>
+<li class="passed">✓ EventCard › writes the date in the language of the browser <small>20 ms</small></li>
+<li class="passed">✓ EventCard › shows the price 0 as Free <small>14 ms</small></li>
+<li class="passed">✓ EventCard › shows the price 1200 as ₹1,200 <small>14 ms</small></li>
+<li class="passed">✓ EventCard › shows the price 0.5 as ₹0.50 <small>21 ms</small></li>
+<li class="passed">✓ EventCard › with 10 seats it says "Few seats left" <small>15 ms</small></li>
+<li class="passed">✓ EventCard › with 1 seats it says "Few seats left" <small>14 ms</small></li>
+<li class="passed">✓ EventCard › with 0 seats it says "Sold out" <small>14 ms</small></li>
+<li class="passed">✓ EventCard › says "Started" from the first moment of the event <small>16 ms</small></li>
+<li class="passed">✓ EventCard › has a button to book <small>110 ms</small></li>
+<li class="passed">✓ EventCard › turns the button off when it is sold out, and says why <small>102 ms</small></li>
+<li class="passed">✓ EventCard › turns the button off when it is started, and says why <small>60 ms</small></li>
+<li class="passed">✓ EventCard › gives every category its own name and colour <small>87 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/events/filters.test.ts (24)</summary>
+
+<ul><li class="passed">✓ filters in the web address › come back the same <small>3 ms</small></li>
+<li class="passed">✓ filters in the web address › leave out what is not used, and keep other parameters <small>1 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore nothing <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore an unknown category <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore a day that does not exist <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore something that is no day <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore a price that is no number <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore a negative price <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore days in the wrong order <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › ignore prices in the wrong order <small>0 ms</small></li>
+<li class="passed">✓ filters in the web address › keep the rest when one filter is wrong <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › accepts no filters, all filters and equal limits <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › compares prices as numbers, not as text <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › explains limits in the wrong order <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › refuses the price -1 <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › refuses the price 1e3 <small>0 ms</small></li>
+<li class="passed">✓ checkFilters › refuses the price abc <small>0 ms</small></li>
+<li class="passed">✓ toSearchQuery › is empty without filters, also when a text is only spaces <small>0 ms</small></li>
+<li class="passed">✓ toSearchQuery › passes the other filters on as they are <small>0 ms</small></li>
+<li class="passed">✓ toSearchQuery › sends the whole day of somebody in Asia/Kolkata (2030-01-05) <small>1 ms</small></li>
+<li class="passed">✓ toSearchQuery › sends the whole day of somebody in America/New_York (2030-01-05) <small>0 ms</small></li>
+<li class="passed">✓ toSearchQuery › sends the whole day of somebody in America/New_York (2030-03-10) <small>0 ms</small></li>
+<li class="passed">✓ toSearchQuery › sends the whole day of somebody in Africa/Cairo (2030-04-26) <small>0 ms</small></li>
+<li class="passed">✓ countFilters › counts what is in use <small>0 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/events/sorting.test.ts (7)</summary>
+
+<ul><li class="passed">✓ "" in the web address means date <small>1 ms</small></li>
+<li class="passed">✓ "sort=price" in the web address means price <small>0 ms</small></li>
+<li class="passed">✓ "sort=price-desc" in the web address means price-desc <small>0 ms</small></li>
+<li class="passed">✓ "sort=name" in the web address means date <small>0 ms</small></li>
+<li class="passed">✓ sorts by date, and equal prices by date <small>1 ms</small></li>
+<li class="passed">✓ sorts by price, and equal prices by date <small>0 ms</small></li>
+<li class="passed">✓ sorts by price-desc, and equal prices by date <small>0 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/events/useEvents.test.ts (10)</summary>
+
+<ul><li class="passed">✓ useEvents › loads the events that match the filters <small>47 ms</small></li>
+<li class="passed">✓ useEvents › never lets an older, slower answer replace a newer one <small>7 ms</small></li>
+<li class="passed">✓ useEvents › ignores an older answer that comes first, and an older failure <small>13 ms</small></li>
+<li class="passed">✓ useEvents › keeps the old events while new ones are loading <small>13 ms</small></li>
+<li class="passed">✓ useEvents › does not ask again when nothing changed <small>15 ms</small></li>
+<li class="passed">✓ useEvents › loads one event again, and an older answer never replaces a newer one <small>14 ms</small></li>
+<li class="passed">✓ useEvents › replaces, adds and removes an event <small>20 ms</small></li>
+<li class="passed">✓ useEvents › ignores the answer of a reload that started before the event was saved <small>4 ms</small></li>
+<li class="passed">✓ useEvents › keeps an event that cannot be loaded again <small>26 ms</small></li>
+<li class="passed">✓ useEvents › says why it failed and can try again <small>154 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/forms/useForm.test.tsx (2)</summary>
+
+<ul><li class="passed">✓ useForm › sends once when the form is submitted twice in the same instant <small>65 ms</small></li>
+<li class="passed">✓ useForm › can send again after a failure <small>38 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/pages/AdminPage.test.tsx (18)</summary>
+
+<ul><li class="passed">✓ AdminPage › shows the events in a table, with dates in the own time zone <small>740 ms</small></li>
+<li class="passed">✓ AdminPage › says that only upcoming events are listed <small>99 ms</small></li>
+<li class="passed">✓ AdminPage › sorts by date, and the other way round <small>521 ms</small></li>
+<li class="passed">✓ AdminPage › finds "ham" in the names and codes <small>236 ms</small></li>
+<li class="passed">✓ AdminPage › finds " derby-1 " in the names and codes <small>298 ms</small></li>
+<li class="passed">✓ AdminPage › finds "" in the names and codes <small>74 ms</small></li>
+<li class="passed">✓ AdminPage › says when there is nothing to show for "nothing" <small>241 ms</small></li>
+<li class="passed">✓ AdminPage › says when there is nothing to show for "" <small>60 ms</small></li>
+<li class="passed">✓ AdminPage › creates an event and shows it in the table <small>364 ms</small></li>
+<li class="passed">✓ AdminPage › loads the list again when creating an event got no answer <small>296 ms</small></li>
+<li class="passed">✓ AdminPage › edits an event and shows the answer in its row <small>295 ms</small></li>
+<li class="passed">✓ AdminPage › loads the event again after editing it was given up, because it may have worked <small>393 ms</small></li>
+<li class="passed">✓ AdminPage › shows booked seats in the row when the API refuses the old number <small>435 ms</small></li>
+<li class="passed">✓ AdminPage › adds seats to an event <small>450 ms</small></li>
+<li class="passed">✓ AdminPage › shows the current seats in the row when adding seats got no answer <small>379 ms</small></li>
+<li class="passed">✓ AdminPage › deletes an event <small>282 ms</small></li>
+<li class="passed">✓ AdminPage › keeps an event that cannot be deleted because of its bookings <small>354 ms</small></li>
+<li class="passed">✓ AdminPage › shows placeholders first, and loads again after a failure <small>169 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/pages/BookingsPage.test.tsx (8)</summary>
+
+<ul><li class="passed">✓ BookingsPage › shows everything about a booking, with what was paid <small>629 ms</small></li>
+<li class="passed">✓ BookingsPage › has a tab for upcoming, past and cancelled bookings, each in a useful order <small>490 ms</small></li>
+<li class="passed">✓ BookingsPage › opens the tab of the web address ?show=past <small>56 ms</small></li>
+<li class="passed">✓ BookingsPage › opens the tab of the web address ?show=nonsense <small>44 ms</small></li>
+<li class="passed">✓ BookingsPage › moves a booking to the past at the moment its event starts <small>54 ms</small></li>
+<li class="passed">✓ BookingsPage › leads to the events when there are no bookings <small>245 ms</small></li>
+<li class="passed">✓ BookingsPage › says when only this tab is empty <small>47 ms</small></li>
+<li class="passed">✓ BookingsPage › shows placeholders first, and loads again after a failure <small>142 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/pages/EventsPage.test.tsx (16)</summary>
+
+<ul><li class="passed">✓ EventsPage › list › shows placeholders, then the events <small>360 ms</small></li>
+<li class="passed">✓ EventsPage › list › says when there are no events at all <small>85 ms</small></li>
+<li class="passed">✓ EventsPage › list › explains a failure and tries again <small>724 ms</small></li>
+<li class="passed">✓ EventsPage › list › can be sorted by price <small>265 ms</small></li>
+<li class="passed">✓ EventsPage › list › notices that an event starts while the page is open <small>96 ms</small></li>
+<li class="passed">✓ EventsPage › turns "Book" off at the moment the event starts <small>110 ms</small></li>
+<li class="passed">✓ EventsPage › search › waits until the person stops typing <small>174 ms</small></li>
+<li class="passed">✓ EventsPage › search › keeps what is typed while the results change <small>1251 ms</small></li>
+<li class="passed">✓ EventsPage › search › starts at once with Enter <small>180 ms</small></li>
+<li class="passed">✓ EventsPage › filters › are combined in the web address and in the request <small>1898 ms</small></li>
+<li class="passed">✓ EventsPage › filters › come from the web address when the page opens <small>76 ms</small></li>
+<li class="passed">✓ EventsPage › filters › follow the web address when it changes <small>178 ms</small></li>
+<li class="passed">✓ EventsPage › filters › can be cleared, also while something is typed, and keep the order <small>791 ms</small></li>
+<li class="passed">✓ EventsPage › filters › say when nothing matches, and can be cleared there <small>186 ms</small></li>
+<li class="passed">✓ EventsPage › filters › explain a wrong limit and still use the others <small>1184 ms</small></li>
+<li class="passed">✓ EventsPage › filters › are behind a button on a phone, which says how many are in use <small>155 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/pages/LoginPage.test.tsx (11)</summary>
+
+<ul><li class="passed">✓ LoginPage › logs in and opens the events <small>1782 ms</small></li>
+<li class="passed">✓ LoginPage › returns to the page that the person wanted <small>804 ms</small></li>
+<li class="passed">✓ LoginPage › still knows that page after a look at the register page <small>1000 ms</small></li>
+<li class="passed">✓ LoginPage › asks for both values without asking the server <small>87 ms</small></li>
+<li class="passed">✓ LoginPage › shows the answer 401 above the form <small>876 ms</small></li>
+<li class="passed">✓ LoginPage › shows the answer 429 above the form <small>618 ms</small></li>
+<li class="passed">✓ LoginPage › shows that it is busy <small>675 ms</small></li>
+<li class="passed">✓ LoginPage › helps password managers <small>41 ms</small></li>
+<li class="passed">✓ LoginPage › sends people who are logged in to the events <small>72 ms</small></li>
+<li class="passed">✓ LoginPage › opens the events for the next person after a logout on /bookings <small>1049 ms</small></li>
+<li class="passed">✓ LoginPage › opens the events for the next person after a logout on /admin <small>971 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/pages/RegisterPage.test.tsx (11)</summary>
+
+<ul><li class="passed">✓ RegisterPage › creates the account, logs in and opens the events <small>2227 ms</small></li>
+<li class="passed">✓ RegisterPage › shows what is wrong without asking the server, and goes to the first mistake <small>858 ms</small></li>
+<li class="passed">✓ RegisterPage › removes a mistake when that field changes <small>196 ms</small></li>
+<li class="passed">✓ RegisterPage › notices that the passwords match when the first one is corrected <small>1526 ms</small></li>
+<li class="passed">✓ RegisterPage › says at the email field that the address is taken <small>1229 ms</small></li>
+<li class="passed">✓ RegisterPage › shows the mistakes that only the server found at their fields <small>1173 ms</small></li>
+<li class="passed">✓ RegisterPage › shows other problems above the form, until the next try <small>1435 ms</small></li>
+<li class="passed">✓ RegisterPage › can be used with the keyboard, and sends the form only once <small>1205 ms</small></li>
+<li class="passed">✓ RegisterPage › helps password managers <small>39 ms</small></li>
+<li class="passed">✓ RegisterPage › leads to the login page <small>158 ms</small></li>
+<li class="passed">✓ RegisterPage › sends people who are logged in to the events <small>105 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/toast/ToastProvider.test.tsx (5)</summary>
+
+<ul><li class="passed">✓ ToastProvider › announces a message politely and an error at once <small>518 ms</small></li>
+<li class="passed">✓ ToastProvider › removes a message after 5 seconds and an error after 10 <small>115 ms</small></li>
+<li class="passed">✓ ToastProvider › can be dismissed <small>91 ms</small></li>
+<li class="passed">✓ ToastProvider › shows the same message once, and restarts its time <small>100 ms</small></li>
+<li class="passed">✓ useToast explains what is missing without a provider <small>13 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/lib/apiClient.test.ts (22)</summary>
+
+<ul><li class="passed">✓ API client › requests › gets JSON from the address of the API <small>9 ms</small></li>
+<li class="passed">✓ API client › requests › encodes query values and leaves out those without a value <small>1 ms</small></li>
+<li class="passed">✓ API client › requests › sends a JSON body with post <small>2 ms</small></li>
+<li class="passed">✓ API client › requests › sends a JSON body with put <small>1 ms</small></li>
+<li class="passed">✓ API client › requests › can post without a body and accepts an empty answer <small>1 ms</small></li>
+<li class="passed">✓ API client › login token › is sent when there is one <small>0 ms</small></li>
+<li class="passed">✓ API client › login token › is left out when nobody is logged in <small>0 ms</small></li>
+<li class="passed">✓ API client › errors › become an ApiError with the code, message and details of the API <small>1 ms</small></li>
+<li class="passed">✓ API client › errors › have no details when the API sends none <small>1 ms</small></li>
+<li class="passed">✓ API client › errors › get a plain message when the answer is a web page <small>1 ms</small></li>
+<li class="passed">✓ API client › errors › get a plain message when the answer is other JSON <small>0 ms</small></li>
+<li class="passed">✓ API client › errors › get a plain message when the answer is null <small>1 ms</small></li>
+<li class="passed">✓ API client › errors › get the same message when a successful answer is not JSON <small>1 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › a GET is tried once more after 2 seconds <small>6 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › a GET gives up after the second try <small>1 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › a booking is never sent twice, because the first try may have arrived <small>1 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › a change is never sent twice, because the first try may have arrived <small>1 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › a deletion is never sent twice, because the first try may have arrived <small>1 ms</small></li>
+<li class="passed">✓ API client › when the server cannot be reached › an error from the server is not a reason to try again <small>1 ms</small></li>
+<li class="passed">✓ API client › expired session › is reported with the refused token, and the request still fails <small>2 ms</small></li>
+<li class="passed">✓ API client › expired session › is not reported for a wrong password, also when someone is still logged in <small>1 ms</small></li>
+<li class="passed">✓ API client › expired session › is not reported for other errors <small>1 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/lib/apiUrl.test.ts (11)</summary>
+
+<ul><li class="passed">✓ VITE_API_URL › can be http://localhost:4000/api <small>2 ms</small></li>
+<li class="passed">✓ VITE_API_URL › can be https://tickets-api.example.com/api <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › may have a slash at the end <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › is required (undefined) <small>1 ms</small></li>
+<li class="passed">✓ VITE_API_URL › is required ("") <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › is required (" ") <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › cannot be https://tickets-api.example.com <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › cannot be tickets-api.example.com/api <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › cannot be /api <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › cannot be ftp://tickets-api.example.com/api <small>0 ms</small></li>
+<li class="passed">✓ VITE_API_URL › cannot be https://tickets-api.example.com/api?x=1 <small>0 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/components/layout/WakingBanner.test.tsx (5)</summary>
+
+<ul><li class="passed">✓ WakingBanner › appears when a request takes longer than 3 seconds, until the answer comes <small>426 ms</small></li>
+<li class="passed">✓ WakingBanner › never appears for a quick answer <small>10 ms</small></li>
+<li class="passed">✓ WakingBanner › also appears for a slow login, and goes away when it fails <small>24 ms</small></li>
+<li class="passed">✓ WakingBanner › stays until the last slow request is answered <small>20 ms</small></li>
+<li class="passed">✓ WakingBanner › counts the time of a retry too <small>18 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/components/ui/Button.test.tsx (5)</summary>
+
+<ul><li class="passed">✓ Button › does not submit a form unless asked to <small>425 ms</small></li>
+<li class="passed">✓ Button › calls onClick <small>101 ms</small></li>
+<li class="passed">✓ Button › ignores clicks and says it is busy while loading, but keeps its name and focus <small>171 ms</small></li>
+<li class="passed">✓ Button › does not submit its form while loading <small>75 ms</small></li>
+<li class="passed">✓ Button › can be disabled <small>91 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/components/ui/Field.test.tsx (6)</summary>
+
+<ul><li class="passed">✓ Input › is found by its label <small>79 ms</small></li>
+<li class="passed">✓ Input › describes the field with its hint and its error <small>332 ms</small></li>
+<li class="passed">✓ Input › gives each field its own id, also with equal labels <small>14 ms</small></li>
+<li class="passed">✓ Input › names its error for the UI tests <small>12 ms</small></li>
+<li class="passed">✓ Select › has a label, options and an error like an input <small>97 ms</small></li>
+<li class="passed">✓ Textarea › has a label, a hint and an error like an input <small>79 ms</small></li></ul>
+</details>
+<details>
+<summary>frontend/src/components/ui/Modal.test.tsx (9)</summary>
+
+<ul><li class="passed">✓ Modal › is not there while closed <small>52 ms</small></li>
+<li class="passed">✓ Modal › is a named dialog that takes the focus when it opens <small>418 ms</small></li>
+<li class="passed">✓ Modal › keeps the focus inside, in both directions <small>419 ms</small></li>
+<li class="passed">✓ Modal › closes with Esc and gives the focus back <small>143 ms</small></li>
+<li class="passed">✓ Modal › closes with the close button and gives the focus back <small>256 ms</small></li>
+<li class="passed">✓ Modal › closes with a click beside it and gives the focus back <small>131 ms</small></li>
+<li class="passed">✓ Modal › stays open for clicks inside it <small>149 ms</small></li>
+<li class="passed">✓ Modal › keeps the focus on a field while the page behind it changes <small>128 ms</small></li>
+<li class="passed">✓ Modal › stops the page behind it from scrolling <small>120 ms</small></li></ul>
+</details>
+</body>
+</html>
