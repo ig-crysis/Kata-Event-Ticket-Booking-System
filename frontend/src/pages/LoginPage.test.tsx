@@ -1,8 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 
 import { App } from '../App';
-import { errorResponse, jsonResponse, storeSession, userSession } from '../test/sessions';
+import {
+  adminSession,
+  errorResponse,
+  jsonResponse,
+  storeSession,
+  userSession,
+} from '../test/sessions';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -114,5 +120,21 @@ describe('LoginPage', () => {
     open('/login');
 
     expect(address()).toBe('/');
+  });
+
+  it.each([
+    ['/bookings', userSession],
+    ['/admin', adminSession],
+  ])('opens the events for the next person after a logout on %s', async (path, session) => {
+    storeSession(session);
+    const user = open(path);
+    await user.click(screen.getByTestId('user-menu-button'));
+    await user.click(screen.getByTestId('logout-button'));
+    expect(address()).toBe('/login');
+
+    await logIn(user);
+
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
