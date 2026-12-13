@@ -175,3 +175,36 @@ Notes:
 - `npm audit` reports 4 high findings for production installs. All come from the Prisma command line tool
   (`prisma` 6, through `effect` and `deepmerge-ts`), which does not run inside the API. The proposed fix is
   a new major version of Prisma.
+
+## Phase 8: Frontend foundation and Selenium harness
+
+Commands run in `frontend/`: `npm run lint`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e`, `npm run e2e:headless`, `npm run e2e:report`.
+In `backend/`: `npm test` (nothing was changed there).
+
+| Suite              | Test files | Total   | Passed  | Failed | Skipped |
+|--------------------|------------|---------|---------|--------|---------|
+| Backend            | 43         | 395     | 395     | 0      | 0       |
+| Frontend (Vitest)  | 8          | 87      | 87      | 0      | 0       |
+| Browser (Selenium) | 1          | 3       | 3       | 0      | 0       |
+| **All**            | **52**     | **485** | **485** | **0**  | **0**   |
+
+| Frontend coverage | Result          |
+|-------------------|-----------------|
+| Statements        | 98.3% (232/236) |
+| Branches          | 95.5% (127/133) |
+| Functions         | 96.7% (89/92)   |
+| Lines             | 98.0% (200/204) |
+
+Report: [browser tests](test-reports/e2e/index.html).
+
+Notes:
+- Not covered are components that no page uses yet (badge, skeleton, plain card) and the default API address.
+- The browser tests ran in Chrome 158 on Windows, locally. CI runs the frontend tests but not the browser
+  tests.
+- The Selenium cases cover pages that already existed, so they had no RED step. A test that fails on purpose
+  was used to check that the report shows the screenshot and the address; it is not committed.
+- The helpers that create and delete an event as the admin were checked the same way.
+- The pages were looked at in a browser at 1280 and 375 pixels wide.
+- `npm audit` finds nothing in `frontend/`. In `e2e/` it reports moderate findings in packages used by Mocha,
+  which only run during tests.

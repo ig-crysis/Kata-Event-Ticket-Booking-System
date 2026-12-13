@@ -1,0 +1,26 @@
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
+interface ApiErrorOptions {
+  status: number;
+  code: string;
+  details?: FieldError[];
+}
+
+/** A request that failed. The message can be shown to the user. */
+export class ApiError extends Error {
+  /** HTTP status, or 0 when there was no answer. */
+  readonly status: number;
+  readonly code: string;
+  readonly details: FieldError[];
+
+  constructor(message: string, { status, code, details = [] }: ApiErrorOptions) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
