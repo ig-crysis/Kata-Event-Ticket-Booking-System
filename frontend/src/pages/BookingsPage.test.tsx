@@ -135,11 +135,19 @@ describe('BookingsPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Upcoming events');
   });
 
-  it('says when only this tab is empty', async () => {
-    mockApi(listed(myJazzBooking));
-    open('/bookings?show=cancelled');
+  it.each([
+    ['upcoming', 'No upcoming bookings', 'Tickets that you book appear here.'],
+    ['past', 'No past bookings', 'Bookings appear here when their event has started.'],
+    ['cancelled', 'No cancelled bookings', 'Bookings that you cancel appear here.'],
+  ])('says what belongs in the empty tab "%s"', async (name, title, text) => {
+    const other = name === 'upcoming' ? booking('b1', '2020-01-01T10:00:00.000Z', past) : undefined;
+    mockApi(listed(other ?? myJazzBooking));
+    open(`/bookings?show=${name}`);
 
-    expect(await screen.findByTestId('bookings-empty')).toHaveTextContent('No cancelled bookings');
+    const empty = await screen.findByTestId('bookings-empty');
+
+    expect(empty).toHaveTextContent(title);
+    expect(empty).toHaveTextContent(text);
   });
 
   it('shows placeholders first, and loads again after a failure', async () => {

@@ -24,13 +24,16 @@ describe('ToastProvider', () => {
   const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
   it('announces a message politely and an error at once', () => {
+    // Screen readers only announce changes inside a polite region that was there before.
+    const region = screen.getByRole('status');
+
     press('Succeed');
     press('Fail');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Tickets booked');
+    expect(region).toContainElement(screen.getByTestId('toast-success'));
+    expect(region).toHaveTextContent('Tickets booked');
     expect(screen.getByRole('alert')).toHaveTextContent('Something broke');
-    expect(screen.getByTestId('toast-success')).toBeInTheDocument();
-    expect(screen.getByTestId('toast-error')).toBeInTheDocument();
+    expect(region).not.toContainElement(screen.getByTestId('toast-error'));
   });
 
   it('removes a message after 5 seconds and an error after 10', () => {
@@ -38,9 +41,9 @@ describe('ToastProvider', () => {
     press('Fail');
 
     wait(4999);
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByTestId('toast-success')).toBeInTheDocument();
     wait(1);
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('toast-success')).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toBeInTheDocument();
     wait(5000);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -59,9 +62,9 @@ describe('ToastProvider', () => {
     press('Succeed');
     wait(4000);
 
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getAllByTestId('toast-success')).toHaveLength(1);
     wait(1000);
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('toast-success')).not.toBeInTheDocument();
   });
 });
 
