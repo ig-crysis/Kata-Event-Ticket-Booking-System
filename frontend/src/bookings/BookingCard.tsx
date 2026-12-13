@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
 import { formatDateTime, formatPrice } from '../lib/format';
 import type { MyBooking } from './booking';
 
@@ -13,8 +14,14 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+interface BookingCardProps {
+  booking: MyBooking;
+  /** Without it there is no button to cancel. */
+  onCancel?: () => void;
+}
+
 /** A booking: a card on a phone, a row on a wide screen. */
-export function BookingCard({ booking }: { booking: MyBooking }) {
+export function BookingCard({ booking, onCancel }: BookingCardProps) {
   const { id, event, tickets, totalPrice, bookedAt, status } = booking;
   const isConfirmed = status === 'CONFIRMED';
 
@@ -52,6 +59,17 @@ export function BookingCard({ booking }: { booking: MyBooking }) {
           </time>
         </Detail>
       </dl>
+      {onCancel && (
+        <Button
+          variant="secondary"
+          className="justify-self-start"
+          aria-label={`Cancel booking for ${event.name}`}
+          data-testid="cancel-button"
+          onClick={onCancel}
+        >
+          Cancel
+        </Button>
+      )}
     </article>
   );
 }

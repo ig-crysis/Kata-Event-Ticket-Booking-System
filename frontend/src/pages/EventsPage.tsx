@@ -14,7 +14,7 @@ import { countFilters, readFilters, writeFilters } from '../events/filters';
 import { readSorting, sortEvents } from '../events/sorting';
 import { useEvents } from '../events/useEvents';
 import { useFilterDraft } from '../events/useFilterDraft';
-import { formatPrice } from '../lib/format';
+import { formatPrice, ticketCount } from '../lib/format';
 import { useNow } from '../lib/useNow';
 import { useToast } from '../toast/toastContext';
 
@@ -52,9 +52,8 @@ export function EventsPage() {
     takeSeats(event.id, tickets);
     reloadEvent(event.id);
     // The total comes from the API, because the price can change while the dialog is open.
-    const count = tickets === 1 ? '1 ticket' : `${tickets} tickets`;
     showToast(
-      `You booked ${count} for ${event.name}. Total: ${formatPrice(totalPrice)}`,
+      `You booked ${ticketCount(tickets)} for ${event.name}. Total: ${formatPrice(totalPrice)}`,
       'success',
     );
   };
