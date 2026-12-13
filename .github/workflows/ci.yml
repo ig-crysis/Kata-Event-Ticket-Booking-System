@@ -83,6 +83,8 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    env:
+      VITE_API_URL: http://localhost:4000/api
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
