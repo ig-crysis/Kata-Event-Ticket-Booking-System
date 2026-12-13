@@ -363,3 +363,31 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-UI-EVT-07 | No results | UI-Selenium | As above | Search for nonsense, then clear | "No events match your filters", then all events | Pass |
 | TC-UI-EVT-08 | Clear filters | UI-Selenium | Filters in use | Clear | All events, empty fields, clean address | Pass |
 | TC-UI-EVT-09 | Reload | UI-Selenium | Filters in use | Reload the page | The same filters and result | Pass |
+
+## Phase 12: Booking flow and My Bookings
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-BTN-01 | When an event can be booked | Unit | Fixed time | 1 and 0 seats; just before and exactly at the start | Only with seats and before the start; otherwise the reason | Pass |
+| TC-BTN-02 | Button on the card | Unit | None | Click it; show a sold-out and a started event | It opens the event, or it is off and says why | Pass |
+| TC-BTN-03 | The event starts while the page is open | Unit | Fixed time, 24 seconds before the start | Wait | On until the last millisecond, then off | Pass |
+| TC-BDLG-01 | Number of tickets | Unit | 3 seats | Use plus and minus; type nothing, 0, 1.5 and 4 | From 1 to 3 with the total; otherwise a message and no request | Pass |
+| TC-BDLG-02 | Successful booking | Unit | The price changes meanwhile | Book 2 tickets | The toast shows the total of the API, the dialog closes, the card has the new seats and price | Pass |
+| TC-BDLG-03 | Refused booking | Unit | Sold out or too few seats meanwhile | Book | The reason is in the dialog, the event is loaded again | Pass |
+| TC-BDLG-04 | Booking without a clear answer | Unit | No connection, 502, 500, unreadable answer | Book | Sent once; "may have been made" with a link to My Bookings | Pass |
+| TC-BDLG-05 | Closing and starting | Unit | Open dialog | Press Esc, also while sending; let the event start | It closes, but not while sending; it turns off at the start | Pass |
+| TC-RELOAD-01 | Load one event again | Unit | Two reloads | The older one is answered last; a reload fails | The newest answer counts; the event stays | Pass |
+| TC-MYB-01 | Details of a booking | Unit | The price changed after the booking | Open My Bookings | All details, with the price that was paid | Pass |
+| TC-MYB-02 | Tabs | Unit | Upcoming, past and cancelled bookings | Use the tabs; open an address with a tab | Each booking in its tab, in a useful order | Pass |
+| TC-MYB-03 | The event starts while the page is open | Unit | Fixed time | Wait | The booking moves to "Past" | Pass |
+| TC-MYB-04 | Loading, no bookings, failure | Unit | None | Open the page with each answer | Placeholders, a link to the events, or "Try again" | Pass |
+| TC-CANC-01 | Who can cancel | Unit | Cancelled, not allowed, started | Look for the button | No button | Pass |
+| TC-CANC-02 | Cancel a booking | Unit | Booking | Keep it; then cancel with a double click | Asked first; sent once; status "Cancelled" and a toast | Pass |
+| TC-CANC-03 | Refused or without an answer | Unit | Booking | Cancel | The reason is in the dialog, the bookings are loaded again, trying again is possible | Pass |
+| TC-UI-BOOK-01 | Book 2 tickets | UI-Selenium | 50 seats | Book 2 tickets, open My Bookings | 48 seats left; the booking has the correct total | Pass |
+| TC-UI-BOOK-02 | More tickets than seats | UI-Selenium | 3 seats | Use plus, then type 4 | Plus stops at 3; a message; no booking | Pass |
+| TC-UI-BOOK-03 | Sold out | UI-Selenium | 0 seats | Look at the card | The button is off and says why | Pass |
+| TC-UI-BOOK-04 | Started | UI-Selenium | The event starts in 10 seconds | Keep the page open | The button turns off by itself | Pass |
+| TC-UI-BOOK-05 | Cancel | UI-Selenium | 2 of 50 seats booked | Cancel the booking | Status "Cancelled"; 50 seats on the dashboard | Pass |
+| TC-UI-BOOK-06 | Cancelled booking | UI-Selenium | Cancelled booking | Open the tab "Cancelled" | No button to cancel | Pass |
+| TC-UI-BOOK-07 | Bookings of another user | UI-Selenium | User A has a booking | Log in as user B | No bookings | Pass |

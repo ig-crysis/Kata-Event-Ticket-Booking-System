@@ -198,8 +198,7 @@ The admin login is skipped unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set too
 - [ ] The browser console shows no errors.
 - [ ] The log in Render shows no errors.
 - [ ] After a change of `TRUSTED_PROXIES`, or once at the beginning: the check below.
-
-Booking and cancelling in the browser follow with phase 12.
+- [ ] Booking a ticket works, and cancelling it under "My bookings" gives the seat back.
 
 ### Check the number of proxies
 

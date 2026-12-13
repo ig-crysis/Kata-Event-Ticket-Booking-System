@@ -320,3 +320,35 @@ Notes:
   events, so they are skipped there.
 - The Selenium specs were written after the page, so they had no RED step.
 - The page was looked at in a browser at 1440, 800 and 375 pixels wide.
+
+## Phase 12: Booking flow and My Bookings
+
+Commands run in `frontend/`: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:coverage`.
+In `e2e/`: `npm run lint`, `npm run typecheck`, `npm run e2e:report`. In `backend/`: `npm test`.
+
+| Suite              | Test files | Total   | Passed  | Failed | Skipped |
+|--------------------|------------|---------|---------|--------|---------|
+| Backend            | 43         | 413     | 413     | 0      | 0       |
+| Frontend (Vitest)  | 22         | 268     | 268     | 0      | 0       |
+| Browser (Selenium) | 4          | 28      | 28      | 0      | 0       |
+| **All**            | **69**     | **709** | **709** | **0**  | **0**   |
+
+| Coverage   | Frontend        |
+|------------|-----------------|
+| Statements | 99.5% (730/734) |
+| Branches   | 96.6% (393/407) |
+| Functions  | 100% (269/269)  |
+| Lines      | 100% (603/603)  |
+
+The backend code did not change in this phase.
+
+Notes:
+- Every GREEN commit was green in CI before the next commit was made.
+- **The first commit of the phase has no message.** A script overwrote the text. The commit was undone with
+  `git revert` and its tests were committed again, so the history has one extra red commit.
+- The browser tests ran on this computer, not on the live site. They need an admin to create their events, so
+  they are skipped there.
+- The Selenium specs were written after the pages, so they had no RED step.
+- The API lists only upcoming events. For "Started", the browser test creates an event that starts 10 seconds
+  later and keeps the page open.
+- The pages were looked at in a browser at 1440 and 375 pixels wide.
