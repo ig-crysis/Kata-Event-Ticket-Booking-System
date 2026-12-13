@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-import { readApiUrl } from './src/lib/apiUrl';
+import { readApiUrl } from './src/lib/apiUrl.ts';
 
-export default defineConfig(({ mode }) => {
-  // Vitest sets its own address below.
-  if (mode !== 'test') readApiUrl(loadEnv(mode, '.').VITE_API_URL);
+export default defineConfig(({ mode, isPreview }) => {
+  // Vitest sets its own address below, and a preview shows what is already built.
+  if (mode !== 'test' && !isPreview) readApiUrl(loadEnv(mode, '.').VITE_API_URL);
 
   return {
     plugins: [react(), tailwindcss()],
