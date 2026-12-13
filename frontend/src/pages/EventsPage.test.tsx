@@ -101,6 +101,19 @@ describe('EventsPage', () => {
     });
   });
 
+  it('turns "Book" off at the moment the event starts', async () => {
+    vi.useFakeTimers({ now: Date.parse(jazzNight.startsAt) - 24_000 });
+    open();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    const button = within(screen.getByTestId('event-card-JAZZ-1')).getByTestId('book-button');
+
+    await act(() => vi.advanceTimersByTimeAsync(23_999));
+    expect(button).toBeEnabled();
+
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(button).toBeDisabled();
+  });
+
   describe('search', () => {
     it('waits until the person stops typing', async () => {
       vi.useFakeTimers();
