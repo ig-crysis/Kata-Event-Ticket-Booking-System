@@ -438,3 +438,36 @@ contain the values.
 - Sorting happens in the browser, because the API sends all matching events at once.
 - A limit that makes no sense is explained and not used. The other filters still work.
 - There is no page for a single event. The description can be shown in the booking dialog of phase 12.
+
+## Phase 12: Booking flow and My Bookings
+
+### Added
+- "Book" on every card. It is off, and says why, when the event is sold out or has started. It also turns off
+  by itself at the start of the event.
+- A dialog to book: number of tickets, total price, and the reason when the API refuses.
+- My Bookings with the tabs "Upcoming", "Past" and "Cancelled".
+- Cancelling, with a question first.
+- Browser tests TC-UI-BOOK-01 to 07.
+
+### Changed
+- The page knows the exact start of the next event, instead of looking only every 10 seconds.
+
+### Main files
+- `frontend/src/bookings/`: `BookingDialog.tsx`, `CancelDialog.tsx`, `BookingCard.tsx`, `useBookings.ts`,
+  `bookingTabs.ts`
+- `frontend/src/pages/`: `EventsPage.tsx`, `BookingsPage.tsx`
+- `frontend/src/events/`: `eventState.ts`, `useEvents.ts`; `frontend/src/lib/useNow.ts`
+- `e2e/specs/booking.spec.ts`, `e2e/pages/BookingDialog.ts`, `e2e/pages/BookingsPage.ts`
+
+### Endpoints used
+- `POST /api/events/:id/book`, `GET /api/events/:id`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel`.
+  The API did not change.
+
+### Decisions
+- **A booking without a clear answer is never sent again.** This also counts for errors of 500 and above. The
+  form goes away, and a link leads to My Bookings.
+- **A cancellation can be sent again**, because the API cancels a booking only once.
+- **The total in the message comes from the API.** The total in the dialog is only a calculation beforehand.
+- After every booking error the event is loaded again, so the number of seats is right.
+- The button to cancel follows `canCancel` of the API, and also goes away when the event starts meanwhile.
+- My Bookings is one list that is a row on a wide screen and a card on a phone.

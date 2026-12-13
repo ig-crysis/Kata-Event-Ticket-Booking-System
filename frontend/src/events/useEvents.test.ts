@@ -87,6 +87,35 @@ describe('useEvents', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('loads one event again, and an older answer never replaces a newer one', async () => {
+    const answer = holdAnswers();
+    const { result } = renderSearch('night');
+    await answer(0, jsonResponse(200, [jazzNight, rockNight]));
+    act(() => result.current.reloadEvent('e1'));
+    act(() => result.current.reloadEvent('e1'));
+    expect(fetchMock.mock.lastCall?.[0]).toBe('http://api.test/api/events/e1');
+
+    await answer(2, jsonResponse(200, { ...jazzNight, seatsAvailable: 5 }));
+    await answer(1, jsonResponse(200, { ...jazzNight, seatsAvailable: 9 }));
+
+    expect(result.current.events).toEqual([{ ...jazzNight, seatsAvailable: 5 }, rockNight]);
+  });
+
+  it('keeps an event that cannot be loaded again', async () => {
+    const answer = holdAnswers();
+    const { result } = renderSearch('night');
+    await answer(0, jsonResponse(200, [jazzNight]));
+    act(() => result.current.takeSeats('e1', 20));
+
+    act(() => result.current.reloadEvent('e1'));
+    await answer(1, errorResponse(500, 'INTERNAL_ERROR', 'Something went wrong'));
+
+    expect(result.current).toMatchObject({
+      events: [{ ...jazzNight, seatsAvailable: 100 }],
+      error: null,
+    });
+  });
+
   it('says why it failed and can try again', async () => {
     fetchMock.mockResolvedValueOnce(errorResponse(500, 'INTERNAL_ERROR', 'Something went wrong'));
     const { result } = renderSearch('jazz');

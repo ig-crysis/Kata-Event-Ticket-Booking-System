@@ -30,6 +30,26 @@ export async function typeInto(driver: WebDriver, testId: string, text: string):
   await field.sendKeys(text);
 }
 
+/** Waits until something that changes by itself has this text. */
+export async function waitForText(
+  read: () => Promise<string>,
+  text: string,
+  driver: WebDriver,
+): Promise<void> {
+  await driver.wait(
+    async () => {
+      try {
+        return (await read()) === text;
+      } catch (reason) {
+        if (reason instanceof error.StaleElementReferenceError) return false;
+        throw reason;
+      }
+    },
+    TIMEOUT_MS,
+    `The text did not become "${text}"`,
+  );
+}
+
 export async function waitForGone(driver: WebDriver, testId: string): Promise<void> {
   await driver.wait(
     async () => (await driver.findElements(byTestId(testId))).length === 0,

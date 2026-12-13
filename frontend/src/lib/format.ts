@@ -24,3 +24,7 @@ export function formatPrice(price: number): string {
     maximumFractionDigits: 2,
   }).format(price);
 }
+
+export function ticketCount(tickets: number): string {
+  return tickets === 1 ? '1 ticket' : `${tickets} tickets`;
+}

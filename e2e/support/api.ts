@@ -97,6 +97,28 @@ export async function createEvent(changes: Partial<NewEvent> = {}): Promise<Test
   return request<TestEvent>('POST', '/events', event, token);
 }
 
+interface ApiBooking {
+  id: string;
+  eventId: string;
+  canCancel: boolean;
+}
+
+export async function bookTickets(
+  { token }: Session,
+  eventId: string,
+  tickets: number,
+): Promise<ApiBooking> {
+  return request<ApiBooking>('POST', `/events/${eventId}/book`, { tickets }, token);
+}
+
+/** Cancels what is still booked, because an event with confirmed bookings cannot be deleted. */
+export async function cancelAllBookings({ token }: Session): Promise<void> {
+  const bookings = await request<ApiBooking[]>('GET', '/bookings/me', undefined, token);
+  for (const { id, canCancel } of bookings) {
+    if (canCancel) await request('POST', `/bookings/${id}/cancel`, undefined, token);
+  }
+}
+
 /** Deletes an event. The API refuses this while the event has a confirmed booking. */
 export async function deleteEvent(id: string): Promise<void> {
   const { token } = await loginAdmin();

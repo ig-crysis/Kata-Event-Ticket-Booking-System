@@ -1,9 +1,11 @@
 import { CalendarDays, MapPin } from 'lucide-react';
+import { useId } from 'react';
 
 import { Badge, type BadgeTone } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
 import { formatDateTime, formatPrice } from '../lib/format';
 import { categoryNames, type EventCategory, type TicketEvent } from './event';
-import { type EventState, eventState } from './eventState';
+import { type EventState, eventState, reasonNotToBook } from './eventState';
 
 const looks: Record<EventCategory, { badge: BadgeTone; stub: string }> = {
   CONCERT: { badge: 'concert', stub: 'bg-stock-concert' },
@@ -28,12 +30,15 @@ interface EventCardProps {
   event: TicketEvent;
   /** The current time in milliseconds. */
   now: number;
+  onBook: (event: TicketEvent) => void;
 }
 
 /** An event as a printed ticket, with the price on the stub. */
-export function EventCard({ event, now }: EventCardProps) {
+export function EventCard({ event, now, onBook }: EventCardProps) {
   const state = eventState(event, now);
+  const stateId = useId();
   const look = looks[event.category];
+  const reason = reasonNotToBook(event, now);
   const stateBadge = state === 'available' ? null : stateBadges[state];
 
   return (
@@ -47,7 +52,7 @@ export function EventCard({ event, now }: EventCardProps) {
             {categoryNames[event.category]}
           </Badge>
           {stateBadge && (
-            <Badge tone={stateBadge.tone} data-testid="event-state">
+            <Badge id={stateId} tone={stateBadge.tone} data-testid="event-state">
               {stateBadge.text}
             </Badge>
           )}
@@ -76,12 +81,24 @@ export function EventCard({ event, now }: EventCardProps) {
       <div
         className={`flex h-(--stub) shrink-0 items-center justify-between gap-3 border-t-2 border-dashed border-ink/40 px-5 ${look.stub}`}
       >
-        <p className="font-poster text-3xl font-extrabold" data-testid="event-price">
-          {formatPrice(event.price)}
-        </p>
-        <p className="text-right text-sm font-semibold" data-testid="event-seats">
-          {seatsText(event.seatsAvailable)}
-        </p>
+        <div>
+          <p className="font-poster text-3xl leading-none font-extrabold" data-testid="event-price">
+            {formatPrice(event.price)}
+          </p>
+          <p className="mt-1 text-sm font-semibold" data-testid="event-seats">
+            {seatsText(event.seatsAvailable)}
+          </p>
+        </div>
+        <Button
+          disabled={reason !== null}
+          title={reason ?? undefined}
+          aria-label={`Book ${event.name}`}
+          aria-describedby={stateBadge ? stateId : undefined}
+          data-testid="book-button"
+          onClick={() => onBook(event)}
+        >
+          Book
+        </Button>
       </div>
     </article>
   );

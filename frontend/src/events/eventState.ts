@@ -10,3 +10,10 @@ export function eventState({ startsAt, seatsAvailable }: TicketEvent, now: numbe
   if (seatsAvailable === 0) return 'soldOut';
   return seatsAvailable <= FEW_SEATS ? 'fewSeats' : 'available';
 }
+
+/** Why nobody can book this event right now, or null when it can be booked. */
+export function reasonNotToBook(event: TicketEvent, now: number): string | null {
+  const state = eventState(event, now);
+  if (state === 'started') return 'This event has already started';
+  return state === 'soldOut' ? 'This event is sold out' : null;
+}

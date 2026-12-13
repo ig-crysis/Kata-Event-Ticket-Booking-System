@@ -24,3 +24,14 @@ export class ApiError extends Error {
     this.details = details;
   }
 }
+
+/** Whether the request may have worked all the same, because the API did not clearly refuse it. */
+export function mayHaveWorked(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false;
+  return error.status === 0 || error.status >= 500 || error.code === 'UNEXPECTED_RESPONSE';
+}
+
+/** What went wrong, for the person. */
+export function messageOf(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+}
