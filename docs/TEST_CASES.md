@@ -377,10 +377,10 @@ means that they passed against a production build on this computer, "Pass (live)
 | TC-BDLG-04 | Booking without a clear answer | Unit | No connection, 502, 500, unreadable answer | Book | Sent once; "may have been made" with a link to My Bookings | Pass |
 | TC-BDLG-05 | Closing and starting | Unit | Open dialog | Press Esc, also while sending; let the event start | It closes, but not while sending; it turns off at the start | Pass |
 | TC-RELOAD-01 | Load one event again | Unit | Two reloads | The older one is answered last; a reload fails | The newest answer counts; the event stays | Pass |
-| TC-MYB-01 | Details of a booking | Unit | The price changed after the booking | Open My Bookings | All details, with the price that was paid | Pass |
-| TC-MYB-02 | Tabs | Unit | Upcoming, past and cancelled bookings | Use the tabs; open an address with a tab | Each booking in its tab, in a useful order | Pass |
-| TC-MYB-03 | The event starts while the page is open | Unit | Fixed time | Wait | The booking moves to "Past" | Pass |
-| TC-MYB-04 | Loading, no bookings, failure | Unit | None | Open the page with each answer | Placeholders, a link to the events, or "Try again" | Pass |
+| TC-MYB-09 | Details of a booking | Unit | The price changed after the booking | Open My Bookings | All details, with the price that was paid | Pass |
+| TC-MYB-10 | Tabs | Unit | Upcoming, past and cancelled bookings | Use the tabs; open an address with a tab | Each booking in its tab, in a useful order | Pass |
+| TC-MYB-11 | The event starts while the page is open | Unit | Fixed time | Wait | The booking moves to "Past" | Pass |
+| TC-MYB-12 | Loading, no bookings, failure | Unit | None | Open the page with each answer | Placeholders, a link to the events, or "Try again" | Pass |
 | TC-CANC-01 | Who can cancel | Unit | Cancelled, not allowed, started | Look for the button | No button | Pass |
 | TC-CANC-02 | Cancel a booking | Unit | Booking | Keep it; then cancel with a double click | Asked first; sent once; status "Cancelled" and a toast | Pass |
 | TC-CANC-03 | Refused or without an answer | Unit | Booking | Cancel | The reason is in the dialog, the bookings are loaded again, trying again is possible | Pass |
