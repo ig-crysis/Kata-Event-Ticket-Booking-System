@@ -3,7 +3,7 @@
 A website where people find events, book tickets and cancel them, and where admins manage the events. It was
 built test-first, in small steps that can be followed in the commit history.
 
-[Live demo](#live-demo) | [Getting started](#getting-started) | [Running tests](#running-tests) |
+[Live demo](#live-demo) | [Launch video](#launch-video) | [Getting started](#getting-started) | [Running tests](#running-tests) |
 [Screenshots](#screenshots) | [Development journey](#development-journey) | [My AI usage](#my-ai-usage)
 
 ## Live Demo
@@ -23,6 +23,10 @@ not enter anything private. The admin account is not public.
   Admins can also create, edit and delete events and add seats.
 
 How it is hosted, set up and checked is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+### Launch video
+
+[Watch the 30-second launch video](https://drive.google.com/file/d/1eGQU3p02o3Zu7K4BEC5tchnhX_9iNOhL/view?usp=drive_link) on Google Drive.
 
 ## Overview
 
