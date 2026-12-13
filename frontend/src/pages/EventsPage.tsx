@@ -1,16 +1,22 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
+import type { Booking } from '../bookings/booking';
+import { BookingDialog } from '../bookings/BookingDialog';
 import { Page } from '../components/layout/Page';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Select } from '../components/ui/Field';
+import type { TicketEvent } from '../events/event';
 import { EventGrid, EventGridPlaceholder } from '../events/EventGrid';
 import { FilterForm } from '../events/FilterForm';
 import { countFilters, readFilters, writeFilters } from '../events/filters';
 import { readSorting, sortEvents } from '../events/sorting';
 import { useEvents } from '../events/useEvents';
 import { useFilterDraft } from '../events/useFilterDraft';
+import { formatPrice } from '../lib/format';
 import { useNow } from '../lib/useNow';
+import { useToast } from '../toast/toastContext';
 
 const eventCount = (count: number) => (count === 1 ? '1 event' : `${count} events`);
 
@@ -21,7 +27,10 @@ export function EventsPage() {
   const sorting = readSorting(params);
   const hasFilters = countFilters(filters) > 0;
 
-  const { events, error, isLoading, retry } = useEvents(filters);
+  const { events, error, isLoading, retry, takeSeats, reloadEvent } = useEvents(filters);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const chosen = events?.find(({ id }) => id === chosenId);
+  const showToast = useToast();
   const now = useNow((events ?? []).map(({ startsAt }) => Date.parse(startsAt)));
   const draft = useFilterDraft(filters, (next) =>
     setParams((current) => writeFilters(current, next), { replace: true }),
@@ -37,6 +46,18 @@ export function EventsPage() {
       },
       { replace: true },
     );
+
+  const finishBooking = (event: TicketEvent, { tickets, totalPrice }: Booking) => {
+    setChosenId(null);
+    takeSeats(event.id, tickets);
+    reloadEvent(event.id);
+    // The total comes from the API, because the price can change while the dialog is open.
+    const count = tickets === 1 ? '1 ticket' : `${tickets} tickets`;
+    showToast(
+      `You booked ${count} for ${event.name}. Total: ${formatPrice(totalPrice)}`,
+      'success',
+    );
+  };
 
   const results = () => {
     if (error) {
@@ -61,7 +82,7 @@ export function EventsPage() {
           events={sortEvents(events, sorting)}
           now={now}
           isLoading={isLoading}
-          onBook={() => undefined}
+          onBook={({ id }) => setChosenId(id)}
         />
       );
     }
@@ -113,6 +134,15 @@ export function EventsPage() {
         </div>
       </div>
       {results()}
+      {chosen && (
+        <BookingDialog
+          event={chosen}
+          now={now}
+          onClose={() => setChosenId(null)}
+          onBooked={(booking) => finishBooking(chosen, booking)}
+          onFailed={() => reloadEvent(chosen.id)}
+        />
+      )}
     </Page>
   );
 }

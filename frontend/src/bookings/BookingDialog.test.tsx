@@ -172,7 +172,7 @@ describe('BookingDialog', () => {
       'Your booking may have been made',
     );
     expect(screen.queryByTestId('booking-confirm')).not.toBeInTheDocument();
-    fireEvent.submit(screen.getByTestId('booking-form'));
+    expect(screen.queryByTestId('booking-form')).not.toBeInTheDocument();
     await waitFor(() => expect(card()).toHaveTextContent('119 seats left'));
     expect(requests.filter(({ route }) => route === BOOK)).toHaveLength(1);
 
@@ -212,7 +212,10 @@ describe('BookingDialog', () => {
     fireEvent.click(screen.getByTestId('book-button'));
     expect(confirm()).toBeEnabled();
 
-    await act(() => vi.advanceTimersByTimeAsync(24_000));
+    // In two steps, because React only renders at the end of each one.
+    await act(() => vi.advanceTimersByTimeAsync(23_999));
+    expect(confirm()).toBeEnabled();
+    await act(() => vi.advanceTimersByTimeAsync(1));
 
     expect(confirm()).toBeDisabled();
     expect(dialog()).toHaveTextContent('This event has already started');

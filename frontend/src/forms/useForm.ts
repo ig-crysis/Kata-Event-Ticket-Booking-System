@@ -96,6 +96,8 @@ export function useForm<Values extends TextValues<Values>>({
   };
 
   return {
+    values,
+    change,
     formError,
     isSending,
     form: {

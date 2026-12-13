@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { api } from '../lib/api';
 import { ApiError } from '../lib/apiError';
@@ -51,13 +51,38 @@ export function useEvents(filters: EventFilters): EventList {
     };
   }, [request]);
 
+  /** The newest reload of each event. */
+  const reloads = useRef(new Map<string, number>());
+
+  const changeEvent = (eventId: string, change: (event: TicketEvent) => TicketEvent) =>
+    setAnswer(
+      (current) =>
+        current && {
+          ...current,
+          events:
+            current.events?.map((event) => (event.id === eventId ? change(event) : event)) ?? null,
+        },
+    );
+
+  const reloadEvent = (eventId: string) => {
+    const reload = (reloads.current.get(eventId) ?? 0) + 1;
+    reloads.current.set(eventId, reload);
+    api.get<TicketEvent>(`/events/${eventId}`).then(
+      (event) => {
+        if (reloads.current.get(eventId) === reload) changeEvent(eventId, () => event);
+      },
+      () => undefined, // What is shown may be old, but it is better than nothing.
+    );
+  };
+
   const isLoading = answer?.request !== request;
   return {
     events: answer?.events ?? null,
     error: isLoading ? null : (answer?.error ?? null),
     isLoading,
     retry: () => setAttempt((count) => count + 1),
-    takeSeats: () => undefined,
-    reloadEvent: () => undefined,
+    takeSeats: (eventId, seats) =>
+      changeEvent(eventId, (event) => ({ ...event, seatsAvailable: event.seatsAvailable - seats })),
+    reloadEvent,
   };
 }
