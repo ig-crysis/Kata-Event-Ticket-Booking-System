@@ -13,6 +13,8 @@
     "e2e:live": "cross-env HEADLESS=true node --env-file=live.env node_modules/mocha/bin/mocha.js",
     "smoke": "mocha --config .mocharc.smoke.cjs",
     "smoke:live": "node --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.smoke.cjs",
+    "screenshots": "cross-env HEADLESS=true mocha --config .mocharc.screenshots.cjs",
+    "screenshots:live": "cross-env HEADLESS=true node --env-file=live.env node_modules/mocha/bin/mocha.js --config .mocharc.screenshots.cjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."

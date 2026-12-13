@@ -67,6 +67,10 @@ export async function createUser(name?: string): Promise<TestUser> {
   return { ...session, password: account.password };
 }
 
+export function logIn(account: { email: string; password: string }): Promise<Session> {
+  return request<Session>('POST', '/auth/login', account);
+}
+
 let adminSession: Promise<Session> | undefined;
 
 /** Logs in the seeded admin, once for the whole run. */
@@ -75,7 +79,7 @@ export function loginAdmin(): Promise<Session> {
   if (!email || !password) {
     throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD, see .env.example');
   }
-  adminSession ??= request<Session>('POST', '/auth/login', { email, password });
+  adminSession ??= logIn({ email, password });
   return adminSession;
 }
 

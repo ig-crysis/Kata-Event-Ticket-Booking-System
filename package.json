@@ -8,6 +8,7 @@
     "test:backend": "node scripts/testAll.mjs backend",
     "test:frontend": "node scripts/testAll.mjs frontend",
     "test:e2e": "node scripts/testAll.mjs e2e",
+    "screenshots": "node scripts/takeScreenshots.mjs",
     "test:scripts": "node --test scripts/lib/reports.test.mjs scripts/lib/results.test.mjs scripts/lib/suites.test.mjs"
   },
   "engines": {
