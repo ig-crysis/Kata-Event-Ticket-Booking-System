@@ -11,9 +11,10 @@ interface EventGridProps {
   now: number;
   /** Newer events are on their way. */
   isLoading: boolean;
+  onBook: (event: TicketEvent) => void;
 }
 
-export function EventGrid({ events, now, isLoading }: EventGridProps) {
+export function EventGrid({ events, now, isLoading, onBook }: EventGridProps) {
   return (
     <ul
       aria-busy={isLoading}
@@ -22,7 +23,7 @@ export function EventGrid({ events, now, isLoading }: EventGridProps) {
     >
       {events.map((event) => (
         <li key={event.id}>
-          <EventCard event={event} now={now} />
+          <EventCard event={event} now={now} onBook={onBook} />
         </li>
       ))}
     </ul>
