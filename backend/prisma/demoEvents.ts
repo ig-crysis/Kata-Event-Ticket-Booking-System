@@ -154,8 +154,19 @@ export function demoEvents(now: Date): NewEvent[] {
 
 /** Adds the events that are missing, and moves those that have started to a new date. */
 export async function seedDemoEvents(
-  _prisma: PrismaClient,
-  _now: Date,
+  prisma: PrismaClient,
+  now: Date,
 ): Promise<{ added: number; moved: number }> {
-  throw new Error('Not implemented');
+  const events = demoEvents(now);
+  const { count: added } = await prisma.event.createMany({ data: events, skipDuplicates: true });
+
+  let moved = 0;
+  for (const { code, startsAt } of events.filter((event) => event.startsAt > now)) {
+    const { count } = await prisma.event.updateMany({
+      where: { code, startsAt: { lte: now } },
+      data: { startsAt },
+    });
+    moved += count;
+  }
+  return { added, moved };
 }

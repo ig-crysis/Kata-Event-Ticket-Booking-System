@@ -11,8 +11,12 @@ export const DEMO_USER = {
 
 /** Creates a regular user. Safe to run again: an existing account is left untouched. */
 export async function seedDemoUser(
-  _users: UserRepository,
-  _hasher: PasswordHasher,
+  users: UserRepository,
+  hasher: PasswordHasher,
 ): Promise<SeedResult> {
-  throw new Error('Not implemented');
+  const { name, email, password } = DEMO_USER;
+  if (await users.findByEmail(email)) return 'already exists';
+
+  await users.create({ name, email, passwordHash: await hasher.hash(password), role: 'USER' });
+  return 'created';
 }
