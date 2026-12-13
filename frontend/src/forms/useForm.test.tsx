@@ -27,7 +27,9 @@ const submitTwiceAtOnce = () =>
   });
 
 describe('useForm', () => {
-  beforeEach(() => send.mockReset());
+  beforeEach(() => {
+    send.mockReset();
+  });
 
   it('sends once when the form is submitted twice in the same instant', async () => {
     send.mockReturnValue(new Promise(() => undefined));
