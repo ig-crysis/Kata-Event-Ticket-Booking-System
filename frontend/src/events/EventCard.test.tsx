@@ -1,10 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 
 import { jazzNight } from '../test/events';
 import { categoryNames, eventCategories, type TicketEvent } from './event';
 import { EventCard } from './EventCard';
-import { eventState, reasonNotToBook } from './eventState';
+import { eventState } from './eventState';
 
 const START = Date.parse(jazzNight.startsAt);
 const HOUR_MS = 60 * 60 * 1000;
@@ -23,25 +22,9 @@ describe('eventState', () => {
   });
 });
 
-describe('reasonNotToBook', () => {
-  it.each([
-    [1, START - 1, null],
-    [0, START - 1, 'This event is sold out'],
-    [1, START, 'This event has already started'],
-    [0, START, 'This event has already started'],
-  ])('with %i seats at %i is %s', (seatsAvailable, now, reason) => {
-    expect(reasonNotToBook({ ...jazzNight, seatsAvailable }, now)).toBe(reason);
-  });
-});
-
 describe('EventCard', () => {
-  const onBook = vi.fn();
-  beforeEach(() => {
-    onBook.mockReset();
-  });
-
   const show = (changes: Partial<TicketEvent> = {}, now = START - HOUR_MS) => {
-    render(<EventCard event={{ ...jazzNight, ...changes }} now={now} onBook={onBook} />);
+    render(<EventCard event={{ ...jazzNight, ...changes }} now={now} />);
     return screen.getByTestId(`event-card-${jazzNight.code}`);
   };
 
@@ -107,36 +90,9 @@ describe('EventCard', () => {
     expect(within(show({}, START)).getByTestId('event-state')).toHaveTextContent('Started');
   });
 
-  it('has a button to book', async () => {
-    const button = within(show()).getByRole('button', { name: 'Book Jazz Night' });
-
-    await userEvent.click(button);
-
-    expect(onBook).toHaveBeenCalledExactlyOnceWith(jazzNight);
-  });
-
-  it.each([
-    ['sold out', { seatsAvailable: 0 }, START - 1, 'This event is sold out', 'Sold out'],
-    ['started', {}, START, 'This event has already started', 'Started'],
-  ])(
-    'turns the button off when it is %s, and says why',
-    async (_case, changes, now, why, badge) => {
-      const button = within(show(changes, now)).getByTestId('book-button');
-
-      expect(button).toBeDisabled();
-      expect(button).toHaveAttribute('title', why);
-      expect(button).toHaveAccessibleDescription(badge);
-
-      await userEvent.click(button);
-      expect(onBook).not.toHaveBeenCalled();
-    },
-  );
-
   it('gives every category its own name and colour', () => {
     const looks = eventCategories.map((category) => {
-      const { unmount } = render(
-        <EventCard event={{ ...jazzNight, category }} now={0} onBook={onBook} />,
-      );
+      const { unmount } = render(<EventCard event={{ ...jazzNight, category }} now={0} />);
       const badge = screen.getByTestId('event-category');
       expect(badge).toHaveTextContent(categoryNames[category]);
       const { className } = badge;

@@ -28,7 +28,6 @@ interface EventCardProps {
   event: TicketEvent;
   /** The current time in milliseconds. */
   now: number;
-  onBook: (event: TicketEvent) => void;
 }
 
 /** An event as a printed ticket, with the price on the stub. */

@@ -56,14 +56,7 @@ export function EventsPage() {
     }
     if (!events) return <EventGridPlaceholder />;
     if (events.length > 0) {
-      return (
-        <EventGrid
-          events={sortEvents(events, sorting)}
-          now={now}
-          isLoading={isLoading}
-          onBook={() => undefined}
-        />
-      );
+      return <EventGrid events={sortEvents(events, sorting)} now={now} isLoading={isLoading} />;
     }
     if (!hasFilters) {
       return (
