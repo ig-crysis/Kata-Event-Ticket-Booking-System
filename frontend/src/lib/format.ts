@@ -9,7 +9,9 @@ export function formatDateTime(isoDate: string): string {
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(isoDate));
+  })
+    .format(new Date(isoDate))
+    .replace(/\s(?=[ap]m\b)/i, '\u00a0'); // Keeps "8:00 PM" on one line.
 }
 
 export function formatPrice(price: number): string {
