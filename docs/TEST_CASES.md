@@ -6,8 +6,8 @@ At the end of every phase, the test cases written in that phase are added here a
 columns `ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status`.
 IDs follow `TC-<AREA>-<NN>`, for example `TC-AUTH-01`, `TC-BOOK-07` or `TC-UI-BOOK-03`.
 
-Every case is marked Pass or Fail. After the full regression of Phase 14 all 356 cases pass. The cases of the
-live site (TC-LIVE) were run in Phase 9 and not again in Phase 14.
+Every case is marked Pass or Fail. After the last full run in Phase 15 all 365 cases pass. The cases of
+the live site (TC-LIVE) were run again in Phase 15, except TC-LIVE-08, which needs the live admin.
 
 ## Phase 0: Repository skeleton
 
@@ -450,3 +450,17 @@ The TC-RUN and TC-REP cases test the helpers of `npm run test:all`.
 | TC-REP-03 | Frontend report | Unit | Results of Vitest | Make the page | Totals, every test and every error; titles are never read as HTML | Pass |
 | TC-E2EDB-01 | Local e2e database | Unit | None | Use `tickets_e2e` on this computer | Accepted | Pass |
 | TC-E2EDB-02 | Any other database | Unit | None | No address, another server, the development or test database, an option that leads elsewhere | Refused without showing the password; nothing is deleted | Pass |
+
+## Phase 15: Polish and delivery
+
+| ID | Description | Type (Unit/API/UI-Selenium) | Preconditions | Steps | Expected | Status |
+|----|-------------|-----------------------------|---------------|-------|----------|--------|
+| TC-PAGE-01 | Go to another page | Unit | Logged in, scrolled down | Follow a link in the menu | The focus is on the content and the page starts at the top | Pass |
+| TC-PAGE-02 | Go back | Unit | Two pages visited | Use the back button | The browser decides the position | Pass |
+| TC-PAGE-03 | Change a filter | Unit | Dashboard | Change only the query of the address | The focus stays in the field | Pass |
+| TC-A11Y-01 | Messages are announced | Unit | No message yet | Show a success and an error | The success appears in a region that was already there; the error is an alert | Pass |
+| TC-A11Y-02 | Empty tabs of My bookings | Unit | No bookings in a tab | Open each tab | Every tab has its own fitting text | Pass |
+| TC-UI-LAYOUT-01 | No sideways scrolling | UI-Selenium | Admin | Open the pages at 375, 768 and 1280 px | No page is wider than the screen | Pass |
+| TC-UI-LAYOUT-02 | Filters on a phone | UI-Selenium | User, 375 px | Open the filters | Every field stays inside its column | Pass |
+| TC-UI-LAYOUT-03 | Chosen tab | UI-Selenium | User | Open My bookings | The line below the tab has a contrast of at least 3:1 | Pass |
+| TC-UI-LAYOUT-04 | Focus in a message | UI-Selenium | Message shown | Move the focus to its button | The focus ring is not cut off | Pass |

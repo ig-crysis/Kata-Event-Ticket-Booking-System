@@ -282,14 +282,14 @@ Run these in `e2e/`, with the backend and frontend running:
 
 ## Test Report
 
-The last full run passed all 881 tests. GitHub shows the HTML reports as code, so download them and open them
+The last full run passed all 890 tests. GitHub shows the HTML reports as code, so download them and open them
 in a browser.
 
 | Suite              | Tests | Report | Coverage |
 |--------------------|-------|--------|----------|
 | Backend            | 424   | [HTML](docs/test-reports/backend/index.html) | [100% of lines](docs/test-reports/backend/coverage-summary.txt) |
-| Frontend           | 420   | [HTML](docs/test-reports/frontend/index.html) | [100% of lines](docs/test-reports/frontend/coverage-summary.txt) |
-| Browser (Selenium) | 37    | [HTML](docs/test-reports/e2e/index.html) | not measured |
+| Frontend           | 425   | [HTML](docs/test-reports/frontend/index.html) | [100% of lines](docs/test-reports/frontend/coverage-summary.txt) |
+| Browser (Selenium) | 41    | [HTML](docs/test-reports/e2e/index.html) | not measured |
 
 - Table of the last run, written by `npm run test:all`: [summary.md](docs/test-reports/summary.md)
 - Final numbers and those of each phase: [docs/TEST_SUMMARY.md](docs/TEST_SUMMARY.md)
@@ -297,9 +297,9 @@ in a browser.
 
 ![Backend report: 424 of 424 tests passed](docs/screenshots/test-report-backend.png)
 
-![Frontend report: 420 of 420 tests passed](docs/screenshots/test-report-frontend.png)
+![Frontend report: 425 of 425 tests passed](docs/screenshots/test-report-frontend.png)
 
-![Browser report: 37 of 37 tests passed](docs/screenshots/test-report-e2e.png)
+![Browser report: 41 of 41 tests passed](docs/screenshots/test-report-e2e.png)
 
 ## Screenshots
 
