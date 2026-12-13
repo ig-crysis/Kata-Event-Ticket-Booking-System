@@ -35,6 +35,7 @@ async function logIn(user: UserEvent) {
 describe('LoginPage', () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, []))); // For the events.
     vi.stubGlobal('fetch', fetchMock);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -44,8 +45,8 @@ describe('LoginPage', () => {
 
     expect(heading()).toHaveTextContent('Upcoming events');
     expect(screen.getByTestId('user-menu-button')).toHaveTextContent('Asha Rao');
-    expect(fetchMock.mock.lastCall?.[0]).toBe('http://api.test/api/auth/login');
-    expect(JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body))).toEqual({
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://api.test/api/auth/login');
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
       email: 'asha@example.com',
       password: 'a password',
     });

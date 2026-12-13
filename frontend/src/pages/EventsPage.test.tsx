@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { App } from '../App';
@@ -104,15 +104,17 @@ describe('EventsPage', () => {
   describe('search', () => {
     it('waits until the person stops typing', async () => {
       vi.useFakeTimers();
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       open();
       await act(() => vi.advanceTimersByTimeAsync(0));
 
-      await user.type(screen.getByLabelText('Search by name'), 'jazz');
+      for (const value of ['j', 'ja', 'jazz']) {
+        fireEvent.change(screen.getByLabelText('Search by name'), { target: { value } });
+        await act(() => vi.advanceTimersByTimeAsync(299));
+      }
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(query()).toEqual({});
 
-      await act(() => vi.advanceTimersByTimeAsync(300));
+      await act(() => vi.advanceTimersByTimeAsync(1));
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(lastQuery()).toEqual({ q: 'jazz' });
@@ -134,10 +136,11 @@ describe('EventsPage', () => {
 
     it('starts at once with Enter', async () => {
       vi.useFakeTimers();
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       open();
+      const input = screen.getByLabelText('Search by name');
 
-      await user.type(screen.getByLabelText('Search by name'), 'jazz{Enter}');
+      fireEvent.change(input, { target: { value: 'jazz' } });
+      fireEvent.submit(input);
       await act(() => vi.advanceTimersByTimeAsync(0));
 
       expect(lastQuery()).toEqual({ q: 'jazz' });
