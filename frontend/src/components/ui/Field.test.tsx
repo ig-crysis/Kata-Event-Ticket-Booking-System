@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import { Input, Select } from './Field';
+import { Input, Select, Textarea } from './Field';
 
 describe('Input', () => {
   it('is found by its label', () => {
@@ -50,5 +50,27 @@ describe('Select', () => {
     expect(select).toBeInvalid();
     expect(select).toHaveAccessibleDescription('Choose a category');
     expect(screen.getByRole('option', { name: 'Concert' })).toBeInTheDocument();
+  });
+});
+
+describe('Textarea', () => {
+  it('has a label, a hint and an error like an input', () => {
+    render(
+      <Textarea
+        label="Description"
+        hint="What visitors should know"
+        error="Description is too long"
+        data-testid="description"
+        defaultValue={'An evening\nof live jazz'}
+      />,
+    );
+
+    const textarea = screen.getByRole('textbox', { name: 'Description' });
+    expect(textarea).toHaveValue('An evening\nof live jazz');
+    expect(textarea).toBeInvalid();
+    expect(textarea).toHaveAccessibleDescription(
+      'What visitors should know Description is too long',
+    );
+    expect(screen.getByTestId('description-error')).toHaveTextContent('Description is too long');
   });
 });

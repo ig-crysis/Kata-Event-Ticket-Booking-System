@@ -77,3 +77,7 @@ export function Select({ label, hint, error, ...rest }: FieldProps & ComponentPr
     </FieldLayout>
   );
 }
+
+export function Textarea(_props: FieldProps & ComponentProps<'textarea'>) {
+  return null;
+}
