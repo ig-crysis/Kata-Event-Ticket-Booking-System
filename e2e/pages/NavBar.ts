@@ -22,7 +22,9 @@ export class NavBar {
     await (await waitForVisible(this.driver, item)).click();
   }
 
-  async logOut(): Promise<void> {
+  /** On a phone the user menu is inside the main menu. */
+  async logOut(isPhone = false): Promise<void> {
+    if (isPhone) await (await waitForVisible(this.driver, 'mobile-menu-button')).click();
     await (await waitForVisible(this.driver, 'user-menu-button')).click();
     await (await waitForVisible(this.driver, 'logout-button')).click();
   }
